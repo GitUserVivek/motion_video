@@ -23,5 +23,7 @@ logs/
 # Local tunnel credentials
 ng.json
 .ngrok/
+# Local GitHub credentials
+creds.json
 # Runtime PID files
 .pids/
