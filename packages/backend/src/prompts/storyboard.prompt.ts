@@ -4,11 +4,18 @@ import { formatContentAnalysisForStoryboard } from './content-analysis.prompt.js
 /**
  * Storyboard instructions.
  *
- * The old prompt inferred a topic from a handful of keywords and handed the
- * model a canned icon list. This version gives it the actual narration analysis
- * instead and asks for a concrete visual brief, asset queries and a scene
- * purpose for every scene. Subtitles are injected by the backend, not invented
- * here, and all child animation timings are scene-relative.
+ * Key improvements over the previous version:
+ * - Scene boundaries are driven by narrative meaning (steps, comparisons, topic
+ *   changes) not by an arbitrary equal-division rule.
+ * - Each scene specifies a "purpose" and a "visualBrief" that describes what is
+ *   actually happening in the narration — not a generic icon or placeholder.
+ * - Visual pattern selection (ProcessFlow, ComparisonChart, Timeline, etc.) is
+ *   tied to what the narration is doing at that moment.
+ * - Explicit rules prevent repeated identical layouts across consecutive scenes.
+ * - Child animation timings are scene-relative (starting at 0), not absolute,
+ *   so the backend can inject them without offset arithmetic.
+ * - No default "three-card keyword layout". The model must justify every visual
+ *   against the narration text.
  */
 export function buildStoryboardPrompt(
   script: string,
@@ -17,7 +24,13 @@ export function buildStoryboardPrompt(
   analysis?: ContentAnalysis,
 ): string {
   const totalFrames = Math.ceil((audioDurationMs / 1000) * config.fps);
-  const sceneCount = Math.min(8, Math.max(4, Math.ceil(audioDurationMs / 6500)));
+  const targetDurationSec = audioDurationMs / 1000;
+
+  // Scene count: derived from the narration's natural segments, not from time alone.
+  // We allow 4–8 scenes; the model decides how many the content actually needs.
+  const minScenes = 4;
+  const maxScenes = Math.min(8, Math.max(minScenes, Math.ceil(targetDurationSec / 6)));
+
   const analysisBlock = analysis
     ? formatContentAnalysisForStoryboard(analysis)
     : 'No structured analysis available. Derive the domain and key terms from the narration.';
@@ -32,89 +45,183 @@ export function buildStoryboardPrompt(
     'SpeechBubble', 'AnnotatedCallout', 'ComparisonChart', 'SummaryScene',
   ];
 
-  return `You are a professional educational video storyboard planner. Plan a ${Math.round(audioDurationMs / 1000)}-second video from the narration below. Every visual must explain that scene's words; a pretty but unrelated icon is a failure.
+  const targetLang = languageName(config.language);
+  const isDevanagari = normalizeLanguage(config.language) === 'mr';
 
-SCRIPT (the only narration the viewer hears):
+  return `You are a professional educational video storyboard planner. Your job is to convert the narration below into a JSON storyboard where every visual directly explains the words being spoken at that moment.
+
+SCRIPT (the ONLY content this video may contain):
 ${script}
 
-CONTENT ANALYSIS (derived from this narration):
+CONTENT ANALYSIS (derived from this narration — use it to understand what to show):
 ${analysisBlock}
 
 VIDEO SPECS:
-- Total frames: ${totalFrames}
-- FPS: ${config.fps}
-- Aspect ratio: ${config.aspectRatio}
-- Theme: ${config.animationTheme}
-- Scenes to create: ${sceneCount}
-- On-screen text language: ${languageName(config.language)}${normalizeLanguage(config.language) === 'mr' ? ' (Devanagari script)' : ''}
+- Total frames: ${totalFrames}  |  Duration: ${targetDurationSec.toFixed(1)}s  |  FPS: ${config.fps}
+- Aspect ratio: ${config.aspectRatio}  |  Theme: ${config.animationTheme}
+- Target scenes: ${minScenes}–${maxScenes} (choose based on how many distinct ideas the narration contains)
+- On-screen text language: ${targetLang}${isDevanagari ? ' (Devanagari script — use the same words as the narration)' : ''}
 
-SCENE RULES:
-1. Each scene teaches ONE idea from the script and follows the script order.
-2. Set a short "purpose": hook | define | process | compare | example | data | recap | ending.
-3. Set "visualBrief" to a specific, drawable description of what should be on screen. Name the objects, people, arrows, values or relationship — not "a nice visual".
-4. Set 1-3 "keyTerms" copied from the narration or analysis. These are the only concepts the scene's artwork may depict.
-5. Set 1-3 "assetQueries": concrete illustration searches derived from the visual brief (e.g. "profit and loss statement", "water cycle diagram"), not generic words like "idea" or "business".
-6. Set "animationIntent" (what moves or reveals) and "transition" (cut, slide, fade, wipe).
-7. Use a composition that matches the purpose:
-   - process → ProcessFlow or AnimatedDiagram
-   - compare → SplitScreenComparison or ComparisonChart
-   - numbers → AnimatedNumber or NumberCounter
-   - timeline → Timeline
-   - definition/parts → AnnotatedCallout or ConceptDiagram
-   - recap → SummaryScene
-   - opening hook → QuestionCard or SpeechBubble
-8. Do NOT force AnimatedText into every scene. Add a title (3-8 words, never the narration) only when it names the scene's idea. Do not add a Subtitle child: the backend injects captions from measured audio.
-9. Do not use a generic calculator, plant, cloud, server, lightbulb or random icon unless the narration or analysis explicitly names that object/idea. Text-labelled diagrams are better than a wrong object.
-10. Avoid overcrowding: one visual focus plus one short title is enough. No wall of text.
-11. The final scene MUST contain EndScreen with a short recap. It should cover only the closing sentence, not the remaining lesson.
-12. No scene may exceed 240 frames (8 seconds) unless one caption cue is itself longer. Distribute sentences across scenes; never make the first scenes short and dump the rest into the final scene.
-13. Use the Teacher presenter in at most three teaching scenes (hook, definition, example, process or comparison). Do not put a presenter in the ending scene. The backend selects the instructor matching the chosen voice.
-14. Write every piece of text the viewer reads (titles, labels, chart values, keyTerms) in ${languageName(config.language)}${normalizeLanguage(config.language) === 'mr' ? ', in Devanagari script, using the same wording as the narration' : ''}. Only "assetQueries" stays in English, because the illustration search services are English-language indexes.
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SCENE BOUNDARY RULES (read carefully)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Create a new scene when the narration does ONE of these:
+  1. Introduces a new concept, term, or entity.
+  2. Begins a new step in a process or sequence.
+  3. Switches from one side of a comparison to the other.
+  4. Marks a clear temporal shift (then, next, after that, finally).
+  5. Delivers the main conclusion or takeaway.
 
-FRAME TIMING (MANDATORY):
-- Scene "startFrame" and "endFrame" are absolute video frames.
-- Every child "startFrame" is RELATIVE to its own scene, starting at 0.
-- A child must start at least 2 frames into its scene and before the scene ends.
-- Scene frames must be contiguous, first starts at 0, last ends at ${totalFrames}.
+Do NOT create a new scene just because:
+  - You have shown one fact.
+  - Equal time has passed.
+  - You want to display the next keyword.
 
-AVAILABLE COMPONENTS:
+A short hook + a long explanation + a brief summary is a valid 3-scene video.
+A 7-step process narration might need 7 scenes — that is also valid.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+REQUIRED FIELDS PER SCENE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Every scene must include:
+  "purpose"      — one of: hook | define | process | compare | example | data | explain | recap | ending
+  "visualBrief"  — a specific description of what is on screen: name the objects, arrows, values or
+                   relationships. NOT "a nice visual" or "an illustration of the topic".
+                   Bad:  "a visual showing the concept of profit"
+                   Good: "a shop receipt with COST = ₹80, SELLING PRICE = ₹100, PROFIT = ₹20 highlighted in green"
+  "keyTerms"     — 1–3 terms copied verbatim from the narration or analysis
+  "assetQueries" — 1–3 English search strings for illustrations (e.g. "profit and loss receipt", "water cycle diagram")
+  "animationIntent" — what moves or is revealed and in what order
+  "transition"   — cut | fade | slide | wipe
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+VISUAL PATTERN SELECTION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Choose the child components based on what the narration is doing:
+
+  Narration describes a PROCESS or SEQUENCE
+    → ProcessFlow with the actual step labels from the narration
+    → Or AnimatedDiagram with an equation or flow
+
+  Narration COMPARES two things
+    → SplitScreenComparison with the actual items on each side
+    → Or ComparisonChart with real values from the narration
+
+  Narration gives a DEFINITION or INTRODUCES a concept
+    → AnnotatedCallout pointing at an object or diagram
+    → Or ConceptDiagram with the concept and its parts
+    → Or AnimatedDiagram
+
+  Narration contains a TIMELINE or HISTORICAL SEQUENCE
+    → Timeline with the actual events and dates from the narration
+
+  Narration contains MEASURED VALUES or STATISTICS
+    → AnimatedNumber or NumberCounter with the real value
+    → Never invent a number that is not in the narration
+
+  Narration asks a QUESTION or creates curiosity
+    → QuestionCard with the actual question text
+    → Or SpeechBubble
+
+  Narration CONCLUDES or RECAPS
+    → SummaryScene listing only the points the narration actually made
+    → Final scene MUST use EndScreen
+
+  Narration INTRODUCES a character or speaker
+    → Teacher (at most 3 scenes total; never in the ending scene)
+
+  HOOK or OPENING
+    → Bold AnimatedText headline + one strong visual (not Teacher)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+VISUAL VARIETY RULES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- No two consecutive scenes may use the same palette.
+- No two consecutive scenes may have identical child component sets.
+- No scene may use AnimatedText as its ONLY content (except the hook, which may pair it with one visual).
+- Rotate through these palettes: sky, violet, coral, teal, sunshine, rose, mint, indigo
+  Assign them in order; skip a palette only if the previous scene used it.
+- Rotate background patterns: grid, dots, waves, none — cycle in this order.
+- Use at least 3 distinct primary visual components across all scenes.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+WHAT NOT TO DO
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Do NOT put a calculator, plant, cloud, server, lightbulb or any object unless the narration names it.
+- Do NOT use AnimatedText to repeat the narration verbatim — write a SHORT title (3–8 words) that names the idea.
+- Do NOT add Subtitle children — the backend injects captions from measured audio timings.
+- Do NOT invent statistics, percentages, dates or scientific claims not in the narration.
+- Do NOT use "three keyword cards" as a layout. If you have three keywords, explain them with a diagram or a process flow.
+- Do NOT set every scene to the same palette, the same pattern, or the same layout.
+- Do NOT overcrowd: one primary visual + one short title is enough. Add a second visual only if the narration requires it.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+FRAME TIMING
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+- Scene startFrame and endFrame are ABSOLUTE video frames.
+- Scene frames must be CONTIGUOUS: first scene starts at 0, last ends at ${totalFrames}.
+- Distribute frames proportionally to the amount of narration in each scene.
+- Do not make the first scene very short and dump the rest into the final scene.
+- Max scene duration: 240 frames (8 seconds). Split longer scenes.
+- Min scene duration: 60 frames (2 seconds).
+- Every child "startFrame" is RELATIVE to its own scene (scene-local, starts at 0).
+- A child must start at ≥ 2 frames into its scene.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+COMPONENT PROP CONTRACTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SplitScreenComparison: { "left": {"content":"...","label":"..."}, "right": {"content":"...","label":"..."}, "comparisonLabel":"vs" }
+ProcessFlow:           { "steps": [{"label":"..."}], "direction":"vertical" }
+AnimatedDiagram:       { "items":[{"icon":"leaf","label":"...","position":{"x":0,"y":0}}] }  OR  { "equation":"2H₂+O₂→2H₂O" }
+Timeline:              { "events":[{"year":"1850","label":"..."}] }
+ComparisonChart:       { "left":{"label":"...","value":80}, "right":{"label":"...","value":100}, "unit":"₹" }
+ConceptDiagram:        { "items":[{"icon":"leaf","label":"..."}] }
+SummaryScene:          { "points":["...","..."] }
+EndScreen:             { "title":"...", "subtitle":"..." }
+AnimatedText:          { "text":"3–8 word title", "animation":"words", "fontSize":72, "top":"10%", "startFrame":4 }
+Teacher:               { "state":"wave"|"point"|"thinking"|"idle", "top":"75%", "left":"8%", "size":110 }
+NumberCounter:         { "target":42, "suffix":"%", "label":"...", "startFrame":10 }
+EducationalObject types (only when narration names one):
+  book | apple | globe | atom | lightbulb | calculator | pencil | star | leaf | plant | sun | water |
+  cloud | rocket | heart | cell | microscope | brain | bone | skeleton | dna | neuron | circuit |
+  server | network | equation | chart | timeline
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+AVAILABLE COMPONENTS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 ${availableComponents.join(', ')}
 
-COMPONENT PROP CONTRACTS (use exactly these shapes):
-- SplitScreenComparison: { "left": { "content": "...", "label": "..." }, "right": { "content": "...", "label": "..." }, "comparisonLabel": "vs" }
-- ProcessFlow: { "steps": [{ "label": "..." }], "direction": "vertical" }
-- AnimatedDiagram: { "items": [{ "icon": "leaf", "label": "...", "position": { "x": 0, "y": 0 } }] } or { "equation": "2H2 + O2 -> 2H2O" } (a displayed equation must be balanced and use symbols, not compound names)
-- EndScreen: { "title": "...", "subtitle": "..." }
-- ConceptDiagram: { "items": [{ "icon": "leaf", "label": "..." }] }
-- AnimatedText: { "text": "...", "animation": "words" }
-- Teacher: { "state": "wave" | "point" | "thinking" | "idle", "top": "78%", "left": "8%", "size": 105 }
-
-EducationalObject types (only when the narration names one):
-book, apple, globe, atom, lightbulb, calculator, pencil, star, leaf, plant, sun, water, cloud, rocket, heart, cell, microscope, brain, bone, skeleton, dna, neuron, circuit, server, network, equation, chart, timeline
-
-RETURN ONLY VALID JSON (no markdown fences):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+OUTPUT FORMAT — RETURN ONLY VALID JSON (no markdown fences, no commentary):
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 {
   "scenes": [
     {
       "id": "scene-1",
       "startFrame": 0,
-      "endFrame": 120,
+      "endFrame": 150,
       "purpose": "hook",
-      "visualBrief": "A shop owner comparing two receipts; one has a loss in red, the other a profit in green.",
+      "visualBrief": "A shop owner looking at two receipts: one marked LOSS in red, one marked PROFIT in green.",
       "keyTerms": ["profit", "loss"],
-      "assetQueries": ["profit and loss statement", "shop receipts"],
-      "animationIntent": "reveal the loss receipt first, then slide the profit receipt beside it",
+      "assetQueries": ["profit and loss receipt", "shopkeeper comparing receipts"],
+      "animationIntent": "loss receipt appears first, profit receipt slides in beside it",
       "transition": "fade",
       "component": "BackgroundScene",
-      "props": { "theme": "${config.animationTheme}" },
+      "props": { "palette": "sunshine", "pattern": "grid" },
       "children": [
         {
           "component": "AnimatedText",
-          "props": { "text": "Profit or Loss?", "animation": "words", "fontSize": 58, "top": "12%", "startFrame": 4 }
+          "props": { "text": "Profit or Loss?", "animation": "words", "fontSize": 76, "top": "10%", "startFrame": 4 }
         },
         {
           "component": "SplitScreenComparison",
-          "props": { "left": { "content": "Loss" }, "right": { "content": "Profit" }, "startFrame": 12, "top": "52%" }
+          "props": {
+            "left":  { "content": "Cost ₹80", "label": "LOSS" },
+            "right": { "content": "Revenue ₹100", "label": "PROFIT" },
+            "comparisonLabel": "vs",
+            "startFrame": 18,
+            "top": "48%"
+          }
         }
       ]
     }

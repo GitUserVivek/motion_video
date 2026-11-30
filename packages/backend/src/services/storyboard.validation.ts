@@ -412,6 +412,197 @@ export class StoryboardValidator {
 
     return recommendations;
   }
+
+  /**
+   * Checks for visual variety problems: consecutive duplicate palettes, repeated
+   * component sets, text-only scenes, and insufficient distinct primary visuals.
+   */
+  checkVisualVariety(
+    plan: StoryboardPlan,
+  ): Array<{ sceneId: string; message: string; severity: 'warning' | 'blocking' }> {
+    const issues: Array<{ sceneId: string; message: string; severity: 'warning' | 'blocking' }> = [];
+    const scenes = plan.scenes;
+
+    const primaryComponentNames = new Set<ComponentName>([
+      'ConceptDiagram', 'EducationalObject', 'ObjectGroup', 'ImageScene',
+      'SplitScreenComparison', 'ComparisonChart', 'AnnotatedCallout',
+      'ProcessFlow', 'Timeline', 'SummaryScene', 'AnimatedDiagram',
+      'AnimatedNumber', 'NumberCounter', 'MultiplicationTable',
+      'HighlightedRegion', 'ObjectZoom', 'Callout', 'QuestionCard',
+      'KineticTypography', 'SpeechBubble', 'Teacher',
+    ]);
+
+    // Check consecutive scenes for identical palettes and identical component sets
+    for (let i = 1; i < scenes.length; i++) {
+      const prev = scenes[i - 1]!;
+      const curr = scenes[i]!;
+
+      const prevPalette = prev.props['palette'];
+      const currPalette = curr.props['palette'];
+      if (
+        typeof prevPalette === 'string' &&
+        typeof currPalette === 'string' &&
+        prevPalette === currPalette
+      ) {
+        issues.push({
+          sceneId: curr.id,
+          message: `Consecutive scenes share the same palette "${currPalette}" (previous: ${prev.id})`,
+          severity: 'warning',
+        });
+      }
+
+      const prevComponents = new Set(
+        (prev.children ?? [])
+          .filter((c) => c.component !== 'Subtitle')
+          .map((c) => c.component),
+      );
+      const currComponents = new Set(
+        (curr.children ?? [])
+          .filter((c) => c.component !== 'Subtitle')
+          .map((c) => c.component),
+      );
+      if (
+        prevComponents.size > 0 &&
+        currComponents.size === prevComponents.size &&
+        [...currComponents].every((name) => prevComponents.has(name))
+      ) {
+        issues.push({
+          sceneId: curr.id,
+          message: `Consecutive scenes ${prev.id} and ${curr.id} have identical non-Subtitle child component sets`,
+          severity: 'warning',
+        });
+      }
+    }
+
+    // Check whether ALL scenes use only AnimatedText as a visual
+    const allTextOnly = scenes.every((scene) => {
+      const nonSubtitle = (scene.children ?? []).filter((c) => c.component !== 'Subtitle');
+      return nonSubtitle.length === 0 || nonSubtitle.every((c) => c.component === 'AnimatedText');
+    });
+    if (allTextOnly && scenes.length > 0) {
+      issues.push({
+        sceneId: scenes[0]?.id ?? 'scene-1',
+        message: 'All scenes use AnimatedText as the only visual child — no primary visuals present',
+        severity: 'blocking',
+      });
+    }
+
+    // Count distinct primary visual component types across all scenes
+    const distinctPrimaries = new Set<string>();
+    for (const scene of scenes) {
+      for (const child of scene.children ?? []) {
+        if (primaryComponentNames.has(child.component as ComponentName)) {
+          distinctPrimaries.add(child.component);
+        }
+      }
+    }
+    if (distinctPrimaries.size < 2) {
+      issues.push({
+        sceneId: scenes[0]?.id ?? 'scene-1',
+        message: `Fewer than 2 distinct primary visual component types across all scenes (found: ${distinctPrimaries.size})`,
+        severity: 'blocking',
+      });
+    }
+
+    return issues;
+  }
+
+  /**
+   * Checks that each scene's visual matches its stated purpose (compare, process,
+   * data) and that the final scene closes with an EndScreen.
+   */
+  checkNarrationAlignment(
+    plan: StoryboardPlan,
+  ): Array<{ sceneId: string; message: string; severity: 'warning' | 'blocking' }> {
+    const issues: Array<{ sceneId: string; message: string; severity: 'warning' | 'blocking' }> = [];
+    const scenes = plan.scenes;
+
+    const primaryComponentNames = new Set<ComponentName>([
+      'ConceptDiagram', 'EducationalObject', 'ObjectGroup', 'ImageScene',
+      'SplitScreenComparison', 'ComparisonChart', 'AnnotatedCallout',
+      'ProcessFlow', 'Timeline', 'SummaryScene', 'AnimatedDiagram',
+      'AnimatedNumber', 'NumberCounter', 'MultiplicationTable',
+      'HighlightedRegion', 'ObjectZoom', 'Callout', 'QuestionCard',
+      'KineticTypography', 'SpeechBubble', 'Teacher',
+    ]);
+
+    for (const scene of scenes) {
+      const children = scene.children ?? [];
+      const childComponents = new Set(children.map((c) => c.component));
+
+      // Scene has only AnimatedText children and no primary visual
+      const nonSubtitle = children.filter((c) => c.component !== 'Subtitle');
+      const hasPrimary = nonSubtitle.some((c) => primaryComponentNames.has(c.component as ComponentName));
+      const isTextOnly =
+        nonSubtitle.length > 0 &&
+        nonSubtitle.every((c) => c.component === 'AnimatedText') &&
+        !hasPrimary;
+      if (isTextOnly) {
+        issues.push({
+          sceneId: scene.id,
+          message: 'Scene has only AnimatedText children with no primary visual component',
+          severity: 'warning',
+        });
+      }
+
+      const purpose = (scene.purpose ?? '').toLowerCase();
+
+      if (purpose === 'compare') {
+        if (!childComponents.has('SplitScreenComparison') && !childComponents.has('ComparisonChart')) {
+          issues.push({
+            sceneId: scene.id,
+            message: "Scene purpose is 'compare' but has no SplitScreenComparison or ComparisonChart",
+            severity: 'warning',
+          });
+        }
+      }
+
+      if (purpose === 'process') {
+        if (
+          !childComponents.has('ProcessFlow') &&
+          !childComponents.has('AnimatedDiagram') &&
+          !childComponents.has('Timeline')
+        ) {
+          issues.push({
+            sceneId: scene.id,
+            message: "Scene purpose is 'process' but has no ProcessFlow, AnimatedDiagram, or Timeline",
+            severity: 'warning',
+          });
+        }
+      }
+
+      if (purpose === 'data') {
+        if (
+          !childComponents.has('AnimatedNumber') &&
+          !childComponents.has('NumberCounter') &&
+          !childComponents.has('ComparisonChart')
+        ) {
+          issues.push({
+            sceneId: scene.id,
+            message: "Scene purpose is 'data' but has no AnimatedNumber, NumberCounter, or ComparisonChart",
+            severity: 'warning',
+          });
+        }
+      }
+    }
+
+    // Final scene must have an EndScreen
+    const lastScene = scenes[scenes.length - 1];
+    if (lastScene) {
+      const hasEndScreen =
+        lastScene.component === 'EndScreen' ||
+        (lastScene.children ?? []).some((c) => c.component === 'EndScreen');
+      if (!hasEndScreen) {
+        issues.push({
+          sceneId: lastScene.id,
+          message: 'Final scene has no EndScreen component',
+          severity: 'blocking',
+        });
+      }
+    }
+
+    return issues;
+  }
 }
 
 export const storyboardValidator = new StoryboardValidator();

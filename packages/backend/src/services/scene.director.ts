@@ -1098,3 +1098,143 @@ export function directStoryboard(
     changes,
   };
 }
+
+// ─── Visual variety enforcement ──────────────────────────────────────────────
+
+const PALETTE_ORDER: ReadonlyArray<PaletteId> = [
+  'sky', 'violet', 'coral', 'teal', 'sunshine', 'rose', 'mint', 'indigo',
+];
+
+function nextPalette(current: PaletteId, avoid: PaletteId): PaletteId {
+  const idx = PALETTE_ORDER.indexOf(current);
+  for (let i = 1; i < PALETTE_ORDER.length; i++) {
+    const candidate = PALETTE_ORDER[(idx + i) % PALETTE_ORDER.length];
+    if (candidate && candidate !== avoid) return candidate;
+  }
+  return PALETTE_ORDER[0] ?? 'sky';
+}
+
+/**
+ * Post-processing pass that enforces the visual variety rules described in
+ * the Remotion Motion Design Skill:
+ *
+ * 1. No two consecutive scenes share the same palette.
+ * 2. No scene uses AnimatedText as its only visual (except the opening hook).
+ * 3. At least 3 distinct primary visual components appear across the video.
+ * 4. Any scene whose narration matches a CompositionIntent but lacks a
+ *    composition visual gets one added.
+ *
+ * This runs after `directStoryboard` so it operates on the already-corrected
+ * storyboard, not the raw model output.
+ */
+export function enforceVisualVariety(
+  plan: StoryboardPlan,
+  script: string,
+): DirectedStoryboard {
+  const changes: string[] = [];
+  const scenes: SceneInstruction[] = plan.scenes.map((scene) => ({ ...scene, children: [...(scene.children ?? [])] }));
+
+  // 1. Fix consecutive identical palettes
+  for (let i = 1; i < scenes.length; i++) {
+    const prev = scenes[i - 1]!;
+    const curr = scenes[i]!;
+    const prevPalette = (prev.props['palette'] ?? 'sky') as PaletteId;
+    const currPalette = (curr.props['palette'] ?? 'sky') as PaletteId;
+    if (currPalette === prevPalette) {
+      const fixed = nextPalette(currPalette, prevPalette);
+      scenes[i] = { ...curr, props: { ...curr.props, palette: fixed } };
+      changes.push(`scene ${i + 1}: palette changed from ${currPalette} to ${fixed} (consecutive duplicate)`);
+    }
+  }
+
+  // 2. Detect scenes where only AnimatedText children exist (no primary visual)
+  const primaryComponents = new Set<ComponentName>([
+    'ConceptDiagram', 'EducationalObject', 'ObjectGroup', 'ImageScene',
+    'SplitScreenComparison', 'ComparisonChart', 'AnnotatedCallout',
+    'ProcessFlow', 'Timeline', 'SummaryScene', 'AnimatedDiagram',
+    'AnimatedNumber', 'NumberCounter', 'MultiplicationTable',
+    'HighlightedRegion', 'ObjectZoom', 'Callout', 'QuestionCard',
+    'KineticTypography', 'SpeechBubble', 'Teacher',
+  ]);
+
+  const distinctPrimaries = new Set<string>();
+  for (const scene of scenes) {
+    for (const child of scene.children ?? []) {
+      if (primaryComponents.has(child.component as ComponentName)) {
+        distinctPrimaries.add(child.component);
+      }
+    }
+  }
+
+  // 3. For each scene lacking a primary visual, try to add a composition
+  for (let i = 0; i < scenes.length; i++) {
+    const scene = scenes[i]!;
+    const purpose = (scene.purpose ?? '').toLowerCase();
+    if (purpose === 'ending') continue; // EndScreen handles itself
+
+    const hasPrimary = (scene.children ?? []).some(
+      (child) => primaryComponents.has(child.component as ComponentName),
+    );
+    if (hasPrimary) continue;
+
+    // Get the narration for this scene from its subtitle entries
+    const narration = sceneNarration(scene) || script;
+    const intent = detectIntent(narration);
+    if (!intent) continue;
+
+    const composition = buildComposition(intent, narration, scene, scene.children ?? []);
+    if (!composition) continue;
+
+    const existing = scene.children ?? [];
+    // Remove any children the composition replaces
+    const kept = existing.filter(
+      (child) => !composition.replace.has(child.component as ComponentName),
+    );
+    scenes[i] = {
+      ...scene,
+      children: [...kept, composition.child],
+    };
+    changes.push(`scene ${i + 1}: added ${composition.child.component} (${intent} intent, was text-only)`);
+    distinctPrimaries.add(composition.child.component);
+  }
+
+  // 4. If still fewer than 3 distinct primary visuals, add EducationalObjects
+  //    to scenes that are still text-only (not hook, not ending)
+  if (distinctPrimaries.size < 3) {
+    for (let i = 0; i < scenes.length && distinctPrimaries.size < 3; i++) {
+      const scene = scenes[i]!;
+      const purpose = (scene.purpose ?? '').toLowerCase();
+      if (purpose === 'hook' || purpose === 'ending') continue;
+
+      const hasPrimary = (scene.children ?? []).some(
+        (child) => primaryComponents.has(child.component as ComponentName),
+      );
+      if (hasPrimary) continue;
+
+      const narration = sceneNarration(scene) || script;
+      const objectType = pickTopicObject(narration);
+      const newChild: SceneChild = {
+        component: 'EducationalObject',
+        props: {
+          type: objectType,
+          size: 160,
+          top: '52%',
+          left: '50%',
+          startFrame: 8,
+          animation: 'bounce',
+        },
+      };
+      scenes[i] = {
+        ...scene,
+        children: [...(scene.children ?? []), newChild],
+      };
+      changes.push(`scene ${i + 1}: added EducationalObject (${objectType}) for visual variety`);
+      distinctPrimaries.add('EducationalObject');
+    }
+  }
+
+  return {
+    storyboard: { ...plan, scenes },
+    changes,
+  };
+}

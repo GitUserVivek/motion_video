@@ -1,312 +1,821 @@
-# Output review and fix status — Marathi video jobs
 
-Reviewed and fixed on 2026-11-25. Both jobs were produced **before** the Marathi script-prompt rewrite, so their narration is the "before" picture, not a regression.
+# Universal Video Generation Quality Improvement Instructions
 
-| | Job A | Job B |
-|---|---|---|
-| URL | `https://cover-ended-growing.ngrok-free.dev/output/1155d951-0488-408a-a2da-92de6cb72468/` | `https://cover-ended-growing.ngrok-free.dev/output/6f6cd6ff-df53-47a1-a79a-e4dfb12c4360/` |
-| Topic | प्रकाशसंश्लेषण कसे होते? (photosynthesis) | प्रकाशसंश्लेषण (photosynthesis) |
-| Status at review | **failed** — `validation_failed`, no `video.mp4` | completed, `video.mp4` present |
-| Duration | 57.24 s audio / 1,718 frames | 14.93 s audio / 448 frames |
-| Scenes / captions | 8 scenes / 7 cues | 4 scenes / 2 cues |
-| Quality at review | — | `passed: true`, 3 frozen segments / 4.73 s (32%) |
+## Objective
 
-**Method:** `validation-report.json`, `quality-report.json`, `content-analysis.json`, `storyboard.json`, `subtitles.json`, `subtitle-report.json`, `timing-report.json` and `assets.json` were read for both jobs; WAV durations were measured; four sampled frames of Job B were inspected. The audio was **not** listened to, so pronunciation is still unverified.
+Improve the existing AI video-generation pipeline so it consistently
+produces professional-quality, visually engaging, narratively accurate
+videos for ANY topic entered by a user.
 
----
+The system must be topic-independent.
 
-## Follow-up review — jobs `90a6cfd5` (English) and `a3c62997` (Marathi)
+It should work with:
+- Educational explainers
+- Technical tutorials
+- Software and product demonstrations
+- Business presentations
+- Marketing and promotional videos
+- Historical documentaries
+- Science and technology videos
+- News and informational videos
+- Storytelling and narrative videos
+- Social media content
+- Concept explanations
+- Process demonstrations
+- Any other valid user-provided subject
 
-Both reports were re-read on 2026-11-25 after the fixes above. Neither failure was caused by the content fixes; one was a false positive introduced by the new math check, the other was the new freeze gate correctly rejecting a slideshow.
+IMPORTANT:
 
-| | `90a6cfd5-66b2-4a67-bfac-5581e4786340` | `a3c62997-9015-444d-a9fd-918964d9fda6` |
-|---|---|---|
-| Topic / language | How a car runs internally / English | photosynthesis / Marathi |
-| Status | rendered, then **rejected by quality** | **failed** at `validation_failed`, no `video.mp4` |
-| Failure | `15.8 s of frozen picture is more than 30% of the video` (30.7% of 51.5 s, 9 segments) | blocking `math`: `Displayed chemical equation is not balanced: … CO2 + H2O → glucose + O2` |
-| Editorial | `passed: true`, 8 warnings | not reached |
+Do not implement fixes specifically for the topic in the currently
+reviewed video.
 
-### 12. Math check read planning prose — fixed
+The current output is an example used to identify weaknesses in the
+generation pipeline.
 
-The blocking message came from **`scene-4.visualBrief`**, not from a displayed prop: `"Animated equation showing CO2 + H2O → glucose + O2"`. `validateMath()` walked every string in the scene, so a drawing instruction was judged as an on-screen formula. Only `scene.props` and child `props` are now scanned; planning fields (`visualBrief`, `keyTerms`, `assetQueries`, `animationIntent`, …) and narration are not. A genuine displayed equation is still checked and still blocks.
+Fix the underlying systems responsible for these weaknesses so that
+future videos benefit regardless of their subject.
 
-The storyboard prompt example was itself an unbalanced word equation (`CO2 + H2O -> glucose + O2`), so the model was copying an invalid template. It is now `2H2 + O2 -> 2H2O`, with a note that displayed equations must balance and use symbols.
-
-Test: `content.test.ts` — a `visualBrief` containing an unbalanced equation produces no math issue.
-
-### 13. Frozen picture in diagram scenes — fixed in code, not re-rendered
-
-`ffmpeg` freeze detection segments matched the static scenes: scenes 9–11 are `ConceptDiagram` only and hold still for ~15 s once the entrance animation ends; the background shape drift is too small to register. `EduVideo.tsx` now applies a scene-local camera move (`cameraMovement` is honoured: `zoomIn`, `zoomOut`, `panLeft`, `panRight`; absent or `static` gets a minimal push-in) around the backdrop and visual layers. Captions, the progress meter and the scene wipe stay outside the transform, so text is never scaled or blurred.
-
-**Not verified:** the renderer needs headless Chrome, which this environment does not have, so the new motion was not measured against `freezedetect`. If a re-render still reports frozen time, the next lever is the drift amount, not the quality gate.
-
-## Status summary
-
-| # | Issue | Status |
-|---|---|---|
-| 1 | Duplicate Marathi title/bubble blocks Job A | **Fixed** for Marathi; overlaps still block if a duplicate survives |
-| 2 | Captions cut mid-sentence at scene boundaries | **Improved** — split, snap and one-word-tail merge; a short end card can still force one crossing |
-| 3 | Wrong artwork (`पान` → CO₂, DNA for water) | **Improved** — Marathi mapping and stricter downloads |
-| 4 | Empty diagrams and English fillers | **Fixed** |
-| 5 | Marathi grammar and meaning | **Not verifiable here** — prompt was already rewritten; no Marathi model installed |
-| 6 | English label and unbalanced equation on screen | **Fixed** for the hard-coded label and invalid equations |
-| 7 | Titles repeat narration / split across scenes | **Fixed for duplicates**; a split hook question can still occur |
-| 8 | Cross-language warnings at score 0.35 | **Fixed** |
-| 9 | Requested duration and 38-frame end card | **Improved** — warning and minimum end card; no hard duration enforcement |
-| 10 | 32% frozen video passed quality | **Fixed** — frozen picture over 30% now fails |
-| 11 | Asset audit counts unrendered images | **Open** — see below |
+Preserve the existing project architecture and Remotion Motion Design
+Skill. Do not unnecessarily rewrite working modules.
 
 ---
 
-## P0
+# 1. ROOT CAUSE ANALYSIS
 
-### 1. Duplicate Marathi title/bubble — fixed
+Before modifying the code, inspect the entire video-generation pipeline.
 
-The failing scene had an `AnimatedText` and a `SpeechBubble` with the same Marathi sentence, 84% overlapped. Both duplicate detectors used `[^a-z0-9%]`, which erases Devanagari, so neither could see the duplicate.
+Identify how the system currently performs:
 
-- New `packages/backend/src/services/text.language.ts` provides one Unicode normaliser and tokeniser (`\p{L}\p{M}\p{N}`), used by `scene.director.ts` and `layout.validation.ts`.
-- Devanagari vowel signs are combining marks (`\p{M}`), not letters; stripping them had turned `आहे` into `आह`. This was found by the new regression test and fixed in every tokeniser.
-- `dedupeNarration` now removes the repeated bubble before layout, so this class of failure no longer reaches the blocking overlap check.
-- Tests: `editorial.test.ts` — Marathi duplicate title/caption layout test and Marathi bubble dedupe director test.
+1. User prompt interpretation.
+2. Script and narration generation.
+3. Content analysis.
+4. Storyboard generation.
+5. Scene selection and segmentation.
+6. Visual concept selection.
+7. Asset discovery and retrieval.
+8. Asset relevance verification.
+9. Scene composition.
+10. Animation generation.
+11. Subtitle generation.
+12. Timing and synchronization.
+13. Remotion composition generation.
+14. Video rendering.
+15. Output validation and reporting.
 
-**Remaining:** layout duplicates/overlaps that survive the director are still blocking. Validation still happens after TTS, so a failure there still wastes the audio step.
+Find the actual root causes behind the observed quality problems.
 
-### 2. Captions cut mid-sentence — improved
+Do not fix only the current rendered output.
 
-`subtitle.service.ts` now:
+Do not introduce topic-specific conditions such as:
 
-- splits long cues at sentence punctuation, commas, Devanagari danda and safe connector boundaries into chunks of at most 7 words / 64 characters, with proportional sub-timing;
-- merges a one-word tail into the previous chunk instead of flashing it;
-- suppresses one-word slivers when clipping with word timings;
-- snaps scene boundaries to nearby caption edges (±1.5 s, minimum 30 frames, never below one second) before `alignToScenes()`.
+- If the topic is photosynthesis, create a leaf.
+- If the topic is chemistry, create molecules.
+- If the topic is business, create a dashboard.
 
-`render.worker.ts` calls `splitLongCues()` before building the storyboard.
-
-A simulation with Job B's two cues and four scenes now turns the 12.6 s cue into four readable cues, removes the one-word tail, and moves two boundaries onto caption edges. Tests: `subtitles.test.ts` — Marathi long-sentence split, boundary snap, sliver removal.
-
-**Remaining:** with Job B's 2.9 s closing card, the final boundary (`12.0 s`) is more than 2.5 s away from the nearest caption edge, beyond the 1.5 s snap window. One cue can therefore still cross that boundary and be clipped, and a 19-word sentence can still break into grammatical phrases without a finite verb. There is no continuation marker.
-
----
-
-## P1
-
-### 3. Wrong artwork — improved
-
-- `text.language.ts` maps Marathi label words to artwork vocabulary (`पान → leaf`, `सूर्य → sun`, `पाणी → water`, `कार्बन डाइऑक्साइड → carbon/dioxide`, …).
-- `asset.library.ts` uses those mapped tokens for Marathi labels.
-- Downloaded assets now need a score of at least 2 against the label/icon context; a narration-only match is no longer enough to attach an image.
-
-This removes the "no English tokens, so pick any unused file" path that put a CO₂ molecule in the `पान` tile. Tests: `text.language.test.ts` mapping tests; asset matching tests.
-
-**Remaining:** a candidate whose source title contradicts the query (DNA for "water", sucrose for "glucose", a Finnish equation image) is not detected by a dedicated title-contradiction check. The stricter score makes it less likely, not impossible.
-
-### 4. Empty diagrams and English fillers — fixed
-
-- `storyboard.repair.ts` drops empty `AnimatedDiagram`, `ConceptDiagram` and `SplitScreenComparison` children.
-- `layout.validation.ts` makes empty `AnimatedDiagram`, `ConceptDiagram`, `ProcessFlow` and `SplitScreenComparison` blocking.
-- `CONCEPT_FILLERS` in `storyboard.visuals.ts` are now Marathi.
-- Unknown icon ids are mapped to `book` during repair, and layout warns if one still arrives. `ConceptDiagram` icons are checked too.
-
-Tests: repair tests for empty panels and invalid icons; layout tests.
-
-### 5. Marathi grammar — not verifiable here
-
-The writing guide already added to `script-generate.prompt.ts` targets the reported errors: verb agreement, gender, case endings, no invented words, a Marathi exemplar and a self-check; Marathi temperature is 0.45. Both reviewed jobs predate that change.
-
-On-screen wording mistakes that the model repeated are now normalised in `fixMarathiWording()`:
-
-- `सूर्याचे प्रकाश शोषण` → `सूर्यप्रकाशाचे शोषण`
-- `सूर्याचे प्रकाश` → `सूर्यप्रकाश`
-- `पाणी वाहतुकी` → `पाण्याची वाहतूक`
-- `कार्बन डाइऑक्साइड` → `कार्बन डायऑक्साइड`
-- `ग्लुकोज` → `ग्लूकोज`
-
-Tests: `text.language.test.ts` and `storyboard.repair.test.ts`.
-
-**Not verified:** the local environment has no Qwen3-8B GGUF (only Qwen2.5-7B outside the project), so a real Marathi generation was not rerun. Grammar quality still depends on the model; only the prompt and label-level rules are covered by code.
-
-### 6. English label and wrong equation — fixed
-
-- The hard-coded `THE SHAPE EQUATION` was removed from `AnimatedDiagram.tsx`.
-- `math.check.ts` has `isBalancedChemicalEquation()`, which parses elements and rejects word formulas and unbalanced equations **that are actually displayed** (planning prose is no longer scanned — see issue 12).
-- `storyboard.repair.ts` drops an invalid chemical equation instead of showing it; `validateMath()` reports it.
-- Process-flow step icons with unknown ids are removed so the renderer uses a valid glyph.
-- The label wording fixes from issue 5 apply to titles, labels and process steps; captions are injected after this pass.
-
-Tests: balanced/unbalanced equation unit test, an on-screen unbalanced equation test, and repair tests for invalid equations and icons.
-
-**Remaining:** a *valid* equation is still rendered as plain text, not with subscripts (`CO₂`). The panel is omitted only when the equation is invalid.
-
-### 7. Titles repeat narration — fixed for duplicates
-
-Unicode normalisation now lets `isUsableTitle()` and the duplicate guards compare Devanagari. Marathi dangling-title checks reject titles ending in `नाही`, `आहे`, `आणि`, `म्हणजे`, `की` and similar fragments. The director removes a repeated bubble and the image/visual duplicate path is covered by tests.
-
-**Remaining:** the hook question split across two scene titles is not automatically rejoined; each scene title is only checked for being a dangling fragment.
-
-### 8. Cross-language scoring — fixed
-
-`content.validation.ts` and `storyboard.validation.ts` tokenise Unicode text. When the narration is Devanagari and the analysis has no Devanagari terms, the "topic is only weakly represented" warning is suppressed instead of scoring the script at zero. Tests: `validation.test.ts` cross-language test; `storyboardValidator` relevance test still passes.
+Instead, build a reusable system that understands the supplied content
+and determines which visual representation is appropriate.
 
 ---
 
-## P2
+# 2. IMPROVE TOPIC UNDERSTANDING
 
-### 9. Duration and end card — improved
+The generation pipeline must understand the user's subject before
+creating the storyboard.
 
-- `content.validation.ts` warns when requested and actual duration differ materially.
-- `timing.service.ts` adds `ensureEndScreenDuration()`; a closing card shorter than 75 frames (2.5 s) borrows frames from the previous scene, keeping scene boundaries contiguous.
-- The storyboard pipeline calls it, and snaps scene boundaries to caption edges.
+Do not treat the input as a collection of keywords.
 
-Tests: `timing.test.ts` end-card extension.
+Build a content-understanding stage that extracts:
 
-**Remaining:** the requested 40/60/90 s target is still not enforced; a short narration produces a short video with a warning. Scene distribution is not driven directly by sentence count.
+- Main subject.
+- Subtopics.
+- Important entities.
+- Concepts.
+- Relationships between concepts.
+- Processes and workflows.
+- Cause-and-effect relationships.
+- Comparisons.
+- Chronological events.
+- Supporting evidence.
+- Important facts.
+- Key takeaways.
+- Narrative progression.
 
-### 10. Frozen quality gate — fixed
+The extracted information must preserve the original meaning.
 
-`quality.service.ts` now:
+For example, when the source describes a process, identify the
+individual steps and their relationships.
 
-- warns above 12% frozen picture;
-- **fails above 30%** (Job B's 4.73 s of 14.93 s is 32%, so it would now fail);
-- requires editorial `passed` as well as technical checks for the overall `passed`.
+When it describes a comparison, identify the actual differences.
 
-No automated test covers the ffmpeg freeze path in this environment. The gate stays at 30%; the fix for the jobs it rejected is motion in the renderer (see issue 13), not a looser threshold.
+When it describes a historical event, identify the timeline.
 
-### 11. Asset audit counts unrendered images — open
+When it describes a technical concept, identify its architecture,
+components, dependencies, and interactions.
 
-`assets.json` records every artwork decision, including rejected candidates with `reason`. The downloaded count still follows attached `assetUses`, not a second scan of rendered `image` props, so an asset attached to a component that is later overlaid or not painted can still be counted. Fixing this properly needs the audit to verify each recorded data URL against the final component tree; that is not implemented.
+When it describes a story, preserve its characters, events,
+continuity, and narrative progression.
 
-The canal-lock/DNA/sucrose selections from Job B are now unlikely because of the Marathi mapping and score ≥2 rule, but the audit bookkeeping itself is unchanged.
+Do not force all topics into the same content structure.
 
----
+## Acceptance criteria
 
-## Follow-up review — job `1c112276` (artwork)
-
-Report read on 2026-11-25: `https://cover-ended-growing.ngrok-free.dev/output/1c112276-ddf2-4960-a62b-0f7f7ac45c36/`. The job itself **passed** — validation `passed: true`, quality `passed: true` (47.7 s, 1080×1920, 0 frozen, 0 black) — so the complaint is the artwork, not the render.
-
-`assets.json` and the editorial tally show the real problem: **0 downloaded, 0 library, 0 user, 32 built-in glyphs**. Every tile in the video is a vector glyph. The seven files that were downloaded and offered were all rejected by the verifier:
-
-| Query | File it picked | Why it was wrong |
-|---|---|---|
-| `3D shape differences` | `human-ne-cells-exhibit-species-specific-differences-in-cell-shape.jpg` | a cell-biology micrograph |
-| `corner edges` | NASA `The Inner Rings` | a Saturn photo |
-| `understanding parts` | NASA `Snowman` | a Pluto photo |
-| `face corner` | Cleveland `First a pool of water, then a prostitute…` | an Odilon Redon painting |
-| `matter` | OpenMoji brain | an emoji, not the scene's idea |
-| `geometric shape transformation` | `Geometric enhancements.JPG` | a study figure about shape perception |
-
-Two causes, both in the pipeline rather than in that one job:
-
-1. the searches were descriptions of the *slide* (`3D cube transforming into box animation`, `step-by-step counting process`, `face corner`, `matter`), and because the model's own queries came first they consumed the two-per-scene budget, so the scene's concrete nouns (`cube`, `box`, `faces`) were never searched;
-2. the verifier judged file names and tags only, and a rejection was final — the tile fell straight back to its glyph even when a better file was already on disk.
-
-### 14. Artwork sources, searching and verification — fixed
-
-**More sources.** Two keyless providers were added to `asset.discovery.ts`, both tested live from this machine before wiring them in:
-
-- **Openverse** (`api.openverse.org`) — the broadest CC-licensed pool outside Wikimedia, filtered to `mature=false` and `cc0,by,by-sa`;
-- **Metropolitan Museum Open Access** (`collectionapi.metmuseum.org/public/collection/v1.1`) — CC0 only, for humanities scenes. The old `v1` search was retired upstream on 2026-10-01, so the code uses `v1.1`.
-
-Default provider order is now `openmoji,iconify,wikimedia,openverse,met,cleveland,nasa`. Iconify moved to second place because a diagram tile is better illustrated by an exact vector glyph than by a stock photo that shares one word with the scene.
-
-**Searches name things, not slides.** `compactQuery()` reduces a descriptive phrase to its content nouns (`3D cube transforming into box animation` → `cube box`), the scene's key terms come before the model's phrases, and a part word is anchored to the video's subject (`faces` → `cube faces`, `edges` → `cube edges`). Without the anchor, `edges` found a photo of stones at a bus station; with it, Wikimedia returns `Parallelohedron edges cube.png` and Rubik's-cube edge diagrams.
-
-**A separate model checks the picture.** `vision.service.ts` gained `audit()`: when `VISION_API_URL`/`VISION_MODEL` is configured, each accepted candidate's actual image is sent to that model with the element being illustrated (`label`, scene key terms, narration), and it answers `{match, reason}`. The verdict is cached and is *not* used on `ASSET_VERIFY=tags`. Since the follow-up change described in the next section, the vision endpoint is the only model that judges artwork; the script model is not asked about images at all. A captioning model that answers with a description instead of JSON is handled by `captionVerdict()`, which accepts the picture when the model itself named a needed concept and rejects it when none appear. A guard was added to the deterministic verifier as well: emoji sets are searched first, and `grinning face` was being attached to a geometry tile called `Face` on the shared word; facial-expression markers are now their own semantic field, so an emoji face is rejected in a geometry scene.
-
-**Rejected is not final.** `matchAssetImages()` returns the ranked candidates instead of one best file. `pickVerifiedMatch()` in `storyboard.visuals.ts` verifies them in order (up to `ASSET_MAX_CANDIDATES`, default 4) and keeps the first that passes; every rejection is written to `assets.json` as `candidate`/`reason`, plus `tried` for the alternatives. A tile only falls back to its glyph when nothing in the pool passes.
-
-**Verified offline** by replaying this job's real `storyboard.json` through the compiled services:
-
-- searches are now `cube, box, cube faces, cube edges, rubik cube, cube vertices, shape, …` instead of `3D cube transforming into box animation`, `face corner`, `matter`;
-- 13 files downloaded from the new source list, 9 tiles took real artwork (was 0), and every previously attached mistake is now rejected with a reason (emoji `grinning face`, stones at a bus station, a war memorial, a Comet-marked cube figure);
-- 23 tiles still fall back to their glyph because their labels are abstract parts (`Vertex`, `Sides`, `Lines`) or caption fragments and no candidate passed.
-
-**Not verified:** a re-render of the job (no `video.mp4` produced here — bundled Chrome is missing `libnspr4` and there is no `ffmpeg`), and the vision audits themselves, because no `VISION_API_URL` is configured in this environment; the replay ran the text verifier.
-
-**Remaining, separate issue:** several diagram labels are caption fragments (`scene-7` tiles `and`, `For example, imagine holding a cube`). That is `buildConceptItems()` wording, not artwork selection, and it is not changed here.
-
-## Job `c38e520b` (Marathi Pythagoras) — no artwork used, and nothing verified by a model
-
-Report read on 2026-11-25: `https://cover-ended-growing.ngrok-free.dev/output/c38e520b-dac1-4014-9542-7b5318afeb50/`. The render itself is fine (38.1 s, 1080×1920, 0 black, 0 frozen), but **every one of the 13 tiles is a built-in glyph** (book/leaf icons): `assets.json` lists 10 downloaded files and 13 selections, all `source: "builtin"`, `asset: null`.
-
-So no, no asset was correct, and no, nothing was verified by a model — the verifier never saw a single candidate. Replayed this job's own `storyboard.json` with its 10 downloaded files in `resources/auto/`, using the current build: **0 candidates** were offered for the tiles, so neither the deterministic tags nor the semantic judge ran on them.
-
-Cause: the tile labels are Marathi words (`बाजू`, `त्रिकोण`, `कोन`, `हिपोटेन्यूस`), and `mappedTokens()` knew no geometry vocabulary, so `textTokens('त्रिकोण')` was empty. `matchAssetImages()` only offers a downloaded file when it matches the tile's icon or label (hard requirement for `auto/` files), so English-named diagrams such as `LabeledTriangle.svg` and `Right angled triangle.svg` could never be candidates, even though they were already downloaded and are exactly right for those tiles.
-
-**Fixed:** the Marathi→artwork vocabulary in `text.language.ts` now covers geometry (`त्रिकोण`→triangle, `कोन`→angle, `कर्ण`→hypotenuse, `पिथागोरस`→pythagorean/theorem, `बाजू`→side, plus square/rectangle/circle/cube), and the semantic-judge prompt shows that English meaning next to a non-Latin label. Replaying the same storyboard now attaches **3 real diagrams** (`right-angled-triangle`, `triangle-right-circumscribed`) instead of 0, with the rest still glyphs because their labels are caption fragments (`लाडू दीवाळी`, `त्याची खालच्या`), not concepts.
-
-**The model call that used to fail is out of the artwork path.** The old semantic judge asked the script model for a verdict with `num_predict: 120`; on the reasoning build in that environment it came back empty three times and logged `Semantic judge disabled for this run … using deterministic tags from here on` (visible in the GTA job earlier the same day). Artwork is now judged by the vision endpoint (see below), so the script model's empty replies can no longer switch artwork verification off.
-
-**Still open:** the deployed server is running pre-`165287c` code — the job's logged searches are un-compacted (`triangle with labeled hypotenuse`) and there is no `scene searches anchored on …` line, so the restart happened before the artwork work. Rebuild and restart before judging these fixes. Diagram labels for Marathi scenes remain caption fragments (`buildConceptItems`), so most tiles still have no concept for any picture to match.
+- The system understands complete concepts rather than isolated words.
+- Related information stays together.
+- Important relationships are preserved.
+- No unsupported concepts are introduced.
+- The generated storyboard reflects the actual source material.
 
 ---
 
-## Two models, two jobs: artwork now verified by a vision endpoint
+# 3. IMPROVE STORYBOARD GENERATION
 
-The install runs two models side by side, and they no longer share work:
+The storyboard generator must be topic-independent and content-driven.
 
-- `LLM_*` (default `qwen3-8b-instruct-q4` via node-llama-cpp) writes the script and slides, unchanged;
-- `VISION_API_URL` / `VISION_MODEL` looks at artwork. It is the only model that judges whether a downloaded image shows what a scene needs.
+Do not use a fixed scene template for every video.
 
-`asset.judge.ts` no longer imports `llm.service.ts` at all: the chat judge, its prompt, its 512-token budget and its three-strike disable are removed. `ASSET_VERIFY` is now `auto` (default), `vision` or `tags`; the legacy value `llm` is accepted and mapped to `vision` with a warning. With no vision endpoint configured the pipeline accepts artwork on the file-name rules alone and warns once — it never falls back to the script model. Deterministic rejections (backdrop, no scene term, generic-only file, conflicting subject field) remain final in every mode.
+Do not force every video into a predefined number of scenes.
 
-Non-Latin tile labels are glossed before they reach the vision prompt (`कोन (angle)`), so a Marathi label is not an opaque string to the model.
+Do not generate generic cards simply because the source contains
+multiple keywords.
 
-**Verified here with a real vision model.** Local Ollama, `moondream` (1.8B, 1.7 GB), configured through `.env` (`VISION_API_URL=http://127.0.0.1:11434/v1`, `VISION_MODEL=moondream`, `VISION_TIMEOUT_MS=120000`). Two generated test pictures, judged by the compiled `AssetJudge` against a Marathi geometry context (`कोन`, `त्रिकोण`, hypotenuse narration):
+Determine scene boundaries from:
 
-- a right-triangle diagram with an angle marker and sides `a, b, c` → `source=vision`, **accepted**: “Vision accepted: it shows triangle …” (29.7 s);
-- a graffiti mural on a brick wall, filed as `right-angle-marker-mural-wall-art.png` so the file name passes the rules → `source=vision`, **rejected**: “Vision rejected: it shows something else …” (26.3 s);
-- the same two calls repeated from the cache: 5 ms each, same verdicts, no model call.
+- Changes in subject.
+- Narrative progression.
+- New concepts.
+- Important explanations.
+- Logical transitions.
+- Changes in time or location.
+- Comparisons.
+- Process stages.
+- Major conclusions.
 
-Moondream is a captioning model: it ignores the JSON request and describes the picture. `captionVerdict()` accepts when that description contains one of the scene's concepts and rejects when it contains none, and the verdict text quotes what the model saw, so the reason is auditable.
+For every scene, define:
 
-**Cost:** 26–30 s per image on this CPU-only box (1.8B model, 3.7 GB RAM). A GPU or a hosted vision endpoint is seconds. Verdicts are cached per model, and `ASSET_MAX_CANDIDATES=4` means a rejected tile can cost up to four audits.
+1. Scene purpose.
+2. Main message.
+3. Narration or on-screen text.
+4. Important information to communicate.
+5. Appropriate visual representation.
+6. Visual hierarchy.
+7. Background and composition.
+8. Entrance animation.
+9. Emphasis animation.
+10. Exit animation.
+11. Estimated duration.
+12. Relationship with surrounding scenes.
 
-**Not verified:** job `c38e520b` itself could not be re-run — the ngrok server returned HTTP 502 for every report file during this session, so its storyboard and downloaded images were unavailable. The verifier was proven on real photographs/diagrams, not on that job's files.
+Each scene must communicate one coherent idea or a closely
+related group of ideas.
 
-## The vision server is now the backend's job
+Avoid:
+- Fragmented labels.
+- Repeated information.
+- Random keyword cards.
+- Unnecessary text.
+- Generic placeholder layouts.
+- Visuals unrelated to narration.
+- Arbitrary scene divisions.
 
-The vision model still runs in its own process (`node-llama-cpp` 3.22.3 has no image input), but the backend no longer relies on someone remembering to start it. `packages/backend/src/services/vision.server.ts` runs at launch whenever artwork verification uses a model:
+The storyboard should tell a coherent visual story.
 
-- health-checks `VISION_API_URL` (`GET /api/tags`);
-- when nothing answers and `VISION_PROVIDER=ollama`, starts `ollama serve` with `OLLAMA_HOST` taken from that URL, waits up to `VISION_START_TIMEOUT_MS` (45 s) for it to accept requests, and pulls `VISION_MODEL` once if the server does not list it (`VISION_PULL_TIMEOUT_MS`, 10 min);
-- stops the server it started on `SIGINT`/`SIGTERM`/exit — a server that was already running is left untouched;
-- treats any other provider as external: recorded, never started, never probed at boot;
-- on failure logs the exact fix (`install Ollama or set VISION_OLLAMA_BIN to its full path`) and artwork falls back to the file-name rules. `VISION_AUTOSTART=off` keeps manual control, `VISION_OLLAMA_BIN` points at a binary outside `PATH`.
+## Adaptive scene selection
 
-With `VISION_PROVIDER=ollama`, `VISION_API_URL` now defaults to `http://127.0.0.1:11434/v1`, so the only required setting is `VISION_MODEL`.
+Choose scene structures based on the actual content.
 
-This uncovered a real crash: on a box without Ollama (`spawn ollama ENOENT` in the Kaggle log) Node emits an async `error` event on the child, and with no listener the whole backend died at launch. The child now has an error listener, the readiness poll aborts immediately, and the failure is logged instead.
+Possible visual structures include:
 
-**Verified live:**
+- Typography-led scenes.
+- Illustrations.
+- Infographics.
+- Process diagrams.
+- Timelines.
+- Comparisons.
+- Maps.
+- Data visualizations.
+- UI demonstrations.
+- Code demonstrations.
+- Architectural diagrams.
+- Character-driven scenes.
+- Product showcases.
+- Before-and-after transformations.
+- Environmental scenes.
+- Narrative sequences.
+- 3D visualizations.
 
-- existing server at `127.0.0.1:11434` → `ready: true`, `moondream`, nothing spawned;
-- `VISION_OLLAMA_BIN=/nonexistent/ollama` → `ready: false` in 565 ms with the install hint, process still alive and exiting 0 — the crash above is gone;
-- cold start on a free port with an empty model store (`OLLAMA_MODELS=/tmp/omodels`, port 11435): spawned `ollama serve`, downloaded 1.7 GB, `ready: true` after 501.7 s, and the spawned server was gone after `stop()`.
-- 9 unit tests cover the helpers, external provider, already-running server, self-start, autostart off, missing binary and unconfigured endpoint.
+These are available visual patterns, not mandatory templates.
 
-**Not verified:** this box still has Ollama installed system-wide, so a machine where the pull happens on every first launch was simulated with a throwaway model store, not a fresh install.
+Select the most appropriate pattern for each scene.
 
-## Verification
+---
 
-Run on 2026-11-26:
+# 4. ENSURE NARRATION AND VISUAL CONSISTENCY
 
-- `npm run build -w packages/backend` — exit 0.
-- `npm test -w packages/backend` — 133/133 in 17 files.
-- Artwork verification through the compiled judge against local Ollama `moondream`: one accept, one reject, both re-run from cache (see above).
-- Vision server supervisor: existing server, missing binary, and cold start with a model pull (see above).
+This is one of the most important requirements.
 
-Run on 2026-11-25:
+Every visual must communicate the same idea as the narration
+at that moment.
 
-- `npm run build` — exit 0 (shared, backend, renderer, frontend).
-- `npm test` — backend 125/125 in 15 files; frontend 2/2; renderer `--passWithNoTests`.
-- Artwork replay against `output/1c112276…/storyboard.json` (see issue 14): 9 tiles with real artwork, 0 wrong files accepted, all rejections recorded with a reason.
-- New regression tests cover: Marathi duplicate title/bubble, Marathi long-caption split, scene-boundary snap, one-word sliver, empty diagrams, invalid icons, unbalanced equations, a planning brief containing an equation, end-card extension, Marathi label wording, cross-language validation, query compaction and part-word anchoring, the vision verdict (accept/reject/cache/no-endpoint fallback/never overriding a deterministic rejection), the legacy `llm` mode mapping, caption-style model replies, and trying the next candidate after a rejection.
+Implement a semantic alignment validation stage.
 
-**Not verified:** real Marathi model output, TTS pronunciation, and the ffmpeg freeze threshold after the camera change. No headless Chrome or `edge-tts` is available here, and the reviewed jobs run on a remote server; only their HTTP outputs were accessible.
+For every scene:
 
-## What looks good
+- Read its narration.
+- Identify the message being communicated.
+- Inspect the selected visual.
+- Verify that the visual represents that message.
+- Check whether the visual introduces an unrelated concept.
+- Check whether important information is missing.
 
-- Devanagari renders correctly in all four sampled frames — no tofu boxes, correct weights, titles and captions fit.
-- The paper/board visual language, brand line `ANUPAM CLASSES / FIELD NOTES`, progress bar and instructor are coherent.
-- Audio is present and correctly sized (24 kHz mono 16-bit, 0.9 s trailing silence), and both jobs selected `mr-IN-female-1`.
-- Job B's end card is localised (`सारांश`, `प्रकाशसंश्लेषण`, Marathi summary), and Job A's uses `पाहिल्याबद्दल धन्यवाद!`.
+Reject a scene when its visual does not support its narration.
+
+Do not use an interesting-looking visual merely because
+it is visually attractive.
+
+Visual storytelling must support content, not replace it.
+
+The same principle applies to:
+
+- Educational explanations.
+- Technical architecture.
+- Product demonstrations.
+- Historical storytelling.
+- Business presentations.
+- Marketing claims.
+- Data-driven content.
+
+---
+
+# 5. IMPROVE VISUAL ASSET SELECTION
+
+The asset retrieval pipeline must verify actual visual relevance.
+
+Do not trust search-result titles or descriptions alone.
+
+For every retrieved asset:
+
+1. Inspect its actual content.
+2. Compare it with the requested visual concept.
+3. Verify its relevance to the scene.
+4. Check image quality.
+5. Check aspect ratio.
+6. Check transparency and background compatibility.
+7. Check licensing and usage rights.
+8. Reject unrelated assets.
+
+Do not insert unrelated stock images just to fill empty space.
+
+## Asset selection strategy
+
+Use the following priority based on the content:
+
+1. Existing project assets that are actually relevant.
+2. Relevant verified external assets.
+3. Custom SVG/vector illustrations.
+4. Generated illustrations or images.
+5. Carefully designed animated graphics.
+
+Use appropriate combinations rather than assuming every scene
+requires an external image.
+
+Build a reusable asset-relevance validation mechanism.
+
+When an asset is irrelevant, reject it instead of forcing it
+into the composition.
+
+---
+
+# 6. IMPROVE VISUAL COMPOSITION
+
+Avoid the repeated pattern of:
+
+- Pastel background.
+- Centered heading.
+- Three cards.
+- Generic icons.
+- Subtitle at the bottom.
+
+That is not professional motion design.
+
+Create visual variety while maintaining a consistent design language.
+
+Every scene should have:
+
+- One primary focal point.
+- A clear visual hierarchy.
+- Appropriate supporting elements.
+- Balanced spacing.
+- A deliberate composition.
+- Proper contrast.
+- Mobile-readable typography.
+
+Do not leave large unused areas unless the scene intentionally
+uses negative space as part of its design.
+
+Do not overcrowd the canvas.
+
+Choose the composition based on the information being presented.
+
+The visual design should make the content easier to understand.
+
+---
+
+# 7. IMPROVE INFORMATION VISUALIZATION
+
+Implement reusable visualization components.
+
+Potential components:
+
+- ProcessFlow
+- Timeline
+- ComparisonLayout
+- DataChart
+- Infographic
+- ArchitectureDiagram
+- RelationshipGraph
+- BeforeAfter
+- StatisticsDisplay
+- ImageComposition
+- CharacterScene
+- CodePanel
+- MapVisualization
+- ProductShowcase
+- TypographyScene
+
+These components must be configurable and reusable.
+
+Do not force unrelated content into charts or diagrams.
+
+Only generate a chart when the source contains appropriate quantitative
+data.
+
+Never invent:
+- Statistics.
+- Percentages.
+- Measurements.
+- Survey results.
+- Performance improvements.
+- Dates.
+- Financial values.
+- Scientific claims.
+- Testimonials.
+
+When quantitative information is unavailable, use a qualitative
+visualization instead.
+
+Any factual claims introduced beyond the original user-provided
+material must be verified and traceable to reliable sources.
+
+---
+
+# 8. IMPROVE TEXT AND TYPOGRAPHY
+
+Do not convert individual extracted words into separate cards.
+
+Understand the complete semantic phrase before deciding
+how text should be displayed.
+
+Use:
+
+- Large display headlines.
+- Readable supporting text.
+- Compact labels.
+- Selective emphasis.
+- Appropriate line breaks.
+- Consistent alignment.
+- Meaningful text hierarchy.
+
+Prevent:
+
+- Duplicate text.
+- Incomplete sentences.
+- Repeated labels.
+- Unnecessary descriptions.
+- Tiny text.
+- Text overflow.
+- Inconsistent typography.
+- Excessive text on screen.
+
+For multilingual content:
+
+- Preserve the original language and meaning.
+- Use fonts that support the selected script.
+- Avoid broken glyphs.
+- Check text shaping and line wrapping.
+- Preserve punctuation.
+- Verify captions against the actual narration.
+- Do not automatically translate or rewrite the user's content.
+
+---
+
+# 9. IMPROVE SUBTITLE GENERATION
+
+Build a reusable subtitle-generation pipeline.
+
+Subtitles must be generated from the canonical narration transcript.
+
+Requirements:
+
+1. Preserve the actual spoken content.
+2. Use audio timestamps where available.
+3. Break captions at meaningful phrase boundaries.
+4. Prefer complete clauses and sentences.
+5. Avoid unnatural segmentation.
+6. Avoid excessive words per caption.
+7. Keep captions readable on mobile.
+8. Use consistent positioning.
+9. Maintain sufficient contrast.
+10. Synchronize with the audio.
+
+Do not create independent and potentially contradictory text
+versions for the storyboard, SRT, and subtitle renderer.
+
+Maintain a canonical transcript and subtitle data structure.
+
+Allow subtitle phrases to continue naturally across scene boundaries.
+
+The visual scene boundary must not force an unnatural subtitle boundary.
+
+Validate synchronization using actual rendered video and audio.
+
+---
+
+# 10. IMPROVE MOTION DESIGN
+
+Follow the attached Remotion Motion Design Skill.
+
+Use the supplied reference video as the visual style reference.
+
+Maintain:
+
+- Strong typography.
+- Deliberate compositions.
+- Consistent visual language.
+- Restrained color palettes.
+- Interesting geometric elements.
+- Purposeful movement.
+- Designed transitions.
+- Appropriate visual depth.
+
+Avoid:
+
+- Generic slideshow transitions.
+- Constant zooming.
+- Random movement.
+- Unnecessary bouncing.
+- Excessive gradients.
+- Excessive shadows.
+- Decorative elements without purpose.
+- Repetitive entrance animations.
+
+Use animation according to the purpose of each element.
+
+Suggested techniques:
+
+- Masked reveals.
+- Shape wipes.
+- Staggered entrances.
+- Controlled scaling.
+- Spring-based movement.
+- Directional motion.
+- Progressive drawing.
+- Spatial transitions.
+- Element transformations.
+- Layered compositions.
+
+All animation must remain frame-driven and deterministic.
+
+Use Remotion APIs such as:
+
+- useCurrentFrame()
+- useVideoConfig()
+- interpolate()
+- spring()
+- Sequence
+- Series
+- AbsoluteFill
+
+Do not rely on CSS animations, browser timers, or nondeterministic
+behavior for frame-synchronized effects.
+
+---
+
+# 11. PREVENT EMPTY AND BROKEN SCENES
+
+Implement scene-level rendering validation.
+
+A scene must not be considered complete merely because its
+storyboard object or React component exists.
+
+For every scene:
+
+- Verify that the primary visual component renders.
+- Verify that its dimensions are correct.
+- Verify that it is positioned within the viewport.
+- Verify that its opacity is visible when expected.
+- Verify that animation timing is valid.
+- Verify that assets load successfully.
+- Verify that text is not clipped.
+- Verify that the scene has meaningful visual content.
+
+Detect:
+
+- Blank scenes.
+- Missing images.
+- Failed components.
+- Invisible charts.
+- Zero-size elements.
+- Incorrect positioning.
+- Off-screen content.
+- Broken animations.
+- Incorrect sequence durations.
+
+Do not rely exclusively on automated metadata checks.
+
+Inspect actual rendered frames.
+
+---
+
+# 12. IMPROVE TIMING AND PACING
+
+Scene timing must be content-driven.
+
+Do not allocate equal duration to all scenes.
+
+Consider:
+
+- Narration duration.
+- Information density.
+- Visual complexity.
+- Animation duration.
+- Time needed to understand a concept.
+- Importance of the information.
+- Transition requirements.
+
+Avoid scenes that remain static for too long without purpose.
+
+Avoid transitions that make the narration feel rushed.
+
+Preserve the complete narration unless the user explicitly
+requests editing or summarization.
+
+Do not truncate important information to fit arbitrary scene durations.
+
+---
+
+# 13. SEPARATE TECHNICAL VALIDATION FROM EDITORIAL VALIDATION
+
+A successful MP4 render does not mean a successful video.
+
+Implement two independent quality-validation stages.
+
+## A. Technical validation
+
+Check:
+
+- Resolution.
+- Frame rate.
+- Duration.
+- Codec.
+- Audio presence.
+- Audio integrity.
+- Missing media.
+- Rendering errors.
+- Blank frames.
+- Frozen frames.
+- Scene boundaries.
+- Subtitle timing.
+- File integrity.
+
+## B. Editorial validation
+
+Check:
+
+- Narrative consistency.
+- Visual-to-narration alignment.
+- Topic accuracy.
+- Information completeness.
+- Storyboard quality.
+- Visual relevance.
+- Asset quality.
+- Composition.
+- Typography.
+- Motion quality.
+- Pacing.
+- Repeated content.
+- Unsupported claims.
+- Overall visual coherence.
+
+Both validations must pass before the video is marked complete.
+
+---
+
+# 14. IMPROVE THE QUALITY REVIEW PIPELINE
+
+After rendering, automatically extract representative frames.
+
+Inspect:
+
+- Opening frame.
+- Ending frame.
+- Several frames from every scene.
+- Frames during important animations.
+- Transition boundaries.
+- Frames with captions.
+- Frames with charts or diagrams.
+
+Do not inspect only one frame per scene.
+
+Where possible, run actual video playback analysis to identify
+motion-related defects that still images cannot detect.
+
+Generate a structured quality report containing:
+
+- Scene number.
+- Timestamp.
+- Issue category.
+- Severity.
+- Description.
+- Probable root cause.
+- Recommended fix.
+- Validation result.
+
+Classify defects as:
+
+- Critical: misleading content, missing scenes, blank scenes,
+  incorrect narration alignment.
+- High: irrelevant visuals, broken diagrams, unreadable text.
+- Medium: poor composition, inconsistent spacing, weak transitions.
+- Low: minor decorative or stylistic inconsistencies.
+
+Do not report an issue as fixed until a new render has been inspected.
+
+---
+
+# 15. REQUIRED IMPLEMENTATION WORKFLOW
+
+Follow this workflow for all videos generated by the project.
+
+## Phase A: Input analysis
+
+Understand the user's prompt, subject, script, desired style,
+language, duration, and target platform.
+
+Do not make assumptions that change the user's intended content.
+
+## Phase B: Content understanding
+
+Extract concepts, relationships, facts, events, workflows,
+and narrative structure.
+
+## Phase C: Storyboard generation
+
+Generate a content-specific storyboard.
+
+Do not use a fixed scene template.
+
+## Phase D: Storyboard validation
+
+Verify narration-to-visual alignment, content completeness,
+and logical progression.
+
+## Phase E: Visual asset selection
+
+Find or create relevant assets and validate them.
+
+## Phase F: Scene implementation
+
+Build the scenes using reusable components and the existing
+Remotion architecture.
+
+## Phase G: Preview rendering
+
+Render representative frames and low-cost previews.
+
+## Phase H: Visual inspection
+
+Inspect actual frames and animation sequences.
+
+## Phase I: Quality correction
+
+Fix the detected root causes and render again.
+
+## Phase J: Final validation
+
+Run technical and editorial validation independently.
+
+## Phase K: Final output
+
+Provide:
+
+- Final video.
+- Render settings.
+- Final storyboard.
+- Validation report.
+- Quality report.
+- List of corrections.
+- Remaining known issues.
+
+---
+
+# 16. GENERIC ACCEPTANCE CRITERIA
+
+The video-generation system is considered improved only when:
+
+[ ] It handles different topics without topic-specific hardcoding.
+
+[ ] It understands complete concepts and relationships.
+
+[ ] It generates content-specific storyboards.
+
+[ ] Scene boundaries follow narrative meaning.
+
+[ ] Visuals accurately represent the narration.
+
+[ ] It selects suitable visual representations.
+
+[ ] It rejects irrelevant external assets.
+
+[ ] It does not invent statistics or unsupported claims.
+
+[ ] It avoids fragmented keyword-based cards.
+
+[ ] It generates varied scene compositions.
+
+[ ] It maintains readable typography.
+
+[ ] It supports multilingual content.
+
+[ ] Subtitles remain accurate and synchronized.
+
+[ ] It prevents empty and broken scenes.
+
+[ ] Scene timing follows actual content.
+
+[ ] Animation is frame-driven and deterministic.
+
+[ ] Technical validation works.
+
+[ ] Editorial validation works.
+
+[ ] Actual rendered frames are inspected.
+
+[ ] Complete rendered video is reviewed.
+
+[ ] Detected defects are corrected and revalidated.
+
+[ ] Existing project architecture is preserved wherever practical.
+
+---
+
+# 17. FINAL INSTRUCTIONS TO THE DEVELOPMENT AGENT
+
+Do not implement a topic-specific solution.
+
+Do not hardcode the scenes, entities, diagrams, or assets
+from the currently reviewed video.
+
+Do not simply add more predefined templates.
+
+Improve the underlying content-understanding and video-generation
+architecture so it adapts to arbitrary user input.
+
+Prioritize reusable improvements to:
+
+1. Content understanding.
+2. Storyboard generation.
+3. Semantic visual selection.
+4. Asset relevance validation.
+5. Scene composition.
+6. Text generation.
+7. Subtitle synchronization.
+8. Animation generation.
+9. Rendering validation.
+10. Editorial quality assessment.
+
+First inspect the existing codebase and identify which modules
+are responsible for each problem.
+
+Prefer improving existing modules over introducing duplicate systems.
+
+Implement the changes incrementally and test them.
+
+Use the current reviewed output as a regression test, not as
+a template for all future videos.
+
+Also test using at least three substantially different content
+categories to verify that the pipeline is genuinely topic-independent.
+
+The final goal is not to make every video look identical.
+
+The goal is to make every video feel intentionally designed
+for its own subject while maintaining the visual quality,
+consistency, and animation standards established by the
+Remotion Motion Design Skill and reference video.
+
+A successful render is not the definition of a successful video.
+
+Content accuracy, visual storytelling, composition, pacing,
+and professional execution are equally important.
+
+output : link : https://cover-ended-growing.ngrok-free.dev/output/3b085553-579f-4c50-a6cb-4a23f73c75b9/

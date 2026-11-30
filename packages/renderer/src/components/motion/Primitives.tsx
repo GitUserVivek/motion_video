@@ -3,6 +3,7 @@ import { AbsoluteFill, interpolate, useCurrentFrame, useVideoConfig } from 'remo
 import {
   accentAt,
   BORDER,
+  BORDER_THIN,
   CARD_RADIUS,
   CARD_SHADOW,
   CARD_SHADOW_SM,
@@ -467,6 +468,347 @@ export function ShapeCluster({
           />
         );
       })}
+    </div>
+  );
+}
+
+export interface HeadlineProps {
+  text: string;
+  size?: 'xl' | 'lg' | 'md';
+  top?: string;
+  left?: string;
+  align?: 'left' | 'center' | 'right';
+  color?: string;
+  accent?: string;
+  startFrame?: number;
+  /** Mask-reveal: text wipes in from left behind a colored bar */
+  reveal?: boolean;
+}
+
+/**
+ * Bold editorial headline with optional mask-reveal animation.
+ * Uses the display font at max scale for the available width.
+ * This is the primary typographic element in the motion design system.
+ */
+export function Headline({
+  text,
+  size = 'xl',
+  top = '14%',
+  left = '50%',
+  align = 'center',
+  color = INK,
+  accent = accentAt(0),
+  startFrame = 0,
+  reveal = true,
+}: HeadlineProps): React.ReactElement {
+  const frame = useCurrentFrame();
+  const { fps, width } = useVideoConfig();
+  const appear = springIn(frame, fps, startFrame, { damping: 14, stiffness: 110 });
+  const rise = (1 - appear) * 36;
+
+  const fontSize = size === 'xl' ? 108 : size === 'lg' ? 82 : 62;
+  const lineHeight = size === 'xl' ? 0.88 : 0.9;
+  const paddingPx = 48;
+  const availableW = width * 0.86 - paddingPx * 2;
+  // Fit: reduce size until text does not overflow at ~12 chars per line
+  const fittedSize = Math.min(fontSize, Math.max(42, Math.floor(availableW / Math.max(1, text.length) * 2.4)));
+
+  const maskProgress = reveal
+    ? interpolate(frame, [startFrame, startFrame + 18], [0, 1], {
+        extrapolateLeft: 'clamp',
+        extrapolateRight: 'clamp',
+      })
+    : 1;
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top,
+        left,
+        transform: `translateX(${align === 'center' ? -50 : 0}%) translateY(${rise}px)`,
+        width: '86%',
+        textAlign: align,
+        opacity: appear,
+        zIndex: 20,
+        overflow: 'hidden',
+      }}
+    >
+      {reveal ? (
+        <div style={{ position: 'relative', overflow: 'hidden' }}>
+          {/* Colored wipe bar that sweeps away to reveal text */}
+          <div
+            style={{
+              position: 'absolute',
+              inset: 0,
+              background: accent,
+              transform: `translateX(${maskProgress * 100}%)`,
+              zIndex: 2,
+            }}
+          />
+          <div
+            style={{
+              color,
+              fontFamily: FONTS.display,
+              fontSize: fittedSize,
+              fontWeight: 900,
+              lineHeight,
+              letterSpacing: -2,
+              textTransform: 'uppercase',
+              padding: `0 ${paddingPx}px`,
+            }}
+          >
+            {text}
+          </div>
+        </div>
+      ) : (
+        <div
+          style={{
+            color,
+            fontFamily: FONTS.display,
+            fontSize: fittedSize,
+            fontWeight: 900,
+            lineHeight,
+            letterSpacing: -2,
+            textTransform: 'uppercase',
+            padding: `0 ${paddingPx}px`,
+          }}
+        >
+          {text}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export interface OutlinedCardProps {
+  children: React.ReactNode;
+  top?: string;
+  left?: string;
+  width?: number;
+  accent?: string;
+  startFrame?: number;
+  rotate?: number;
+  style?: React.CSSProperties;
+}
+
+/**
+ * A white card with the system's hard black outline and staggered entrance.
+ * Used for diagrams, comparison panels and feature callouts.
+ */
+export function OutlinedCard({
+  children,
+  top = '50%',
+  left = '50%',
+  width = 880,
+  accent = accentAt(1),
+  startFrame = 0,
+  rotate = 0,
+  style,
+}: OutlinedCardProps): React.ReactElement {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const appear = springIn(frame, fps, startFrame, { damping: 16, stiffness: 130 });
+  const rise = (1 - appear) * 48;
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top,
+        left,
+        transform: `translate(-50%, -50%) translateY(${rise}px) rotate(${rotate}deg) scale(${0.88 + appear * 0.12})`,
+        width,
+        background: PAPER,
+        border: BORDER,
+        borderRadius: CARD_RADIUS,
+        boxShadow: `${CARD_SHADOW}, 0 0 0 1px ${accent}44`,
+        opacity: appear,
+        zIndex: 15,
+        overflow: 'hidden',
+        ...style,
+      }}
+    >
+      {children}
+    </div>
+  );
+}
+
+export interface TimelineTrackProps {
+  events: Array<{ year: string; label: string }>;
+  accent?: string;
+  startFrame?: number;
+  top?: string;
+}
+
+/**
+ * A horizontal timeline bar with labeled milestone markers.
+ * Each event enters with a staggered spring so the track feels progressive.
+ */
+export function TimelineTrack({
+  events,
+  accent = accentAt(2),
+  startFrame = 0,
+  top = '58%',
+}: TimelineTrackProps): React.ReactElement {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const count = Math.max(1, events.length);
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top,
+        left: '6%',
+        right: '6%',
+        zIndex: 15,
+      }}
+    >
+      {/* Track line */}
+      <div
+        style={{
+          height: 6,
+          background: accent,
+          border: BORDER_THIN,
+          borderRadius: 3,
+          position: 'relative',
+          marginTop: 24,
+          marginBottom: 24,
+        }}
+      >
+        {events.map((event, index) => {
+          const delay = startFrame + index * 5;
+          const appear = springIn(frame, fps, delay, { damping: 14, stiffness: 150 });
+          const pct = count === 1 ? 50 : (index / (count - 1)) * 100;
+
+          return (
+            <div
+              key={`evt-${index}`}
+              style={{
+                position: 'absolute',
+                left: `${pct}%`,
+                top: '50%',
+                transform: `translate(-50%, -50%) scale(${0.7 + appear * 0.3})`,
+                opacity: appear,
+              }}
+            >
+              {/* Dot */}
+              <div
+                style={{
+                  width: 22,
+                  height: 22,
+                  background: PAPER,
+                  border: `4px solid ${INK}`,
+                  borderRadius: '50%',
+                  boxShadow: CARD_SHADOW_SM,
+                }}
+              />
+              {/* Year label above */}
+              <div
+                style={{
+                  position: 'absolute',
+                  bottom: '100%',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  marginBottom: 10,
+                  background: accent,
+                  border: BORDER_THIN,
+                  borderRadius: 6,
+                  padding: '4px 10px',
+                  fontFamily: FONTS.mono,
+                  fontSize: 22,
+                  fontWeight: 700,
+                  color: INK,
+                  whiteSpace: 'nowrap',
+                  boxShadow: CARD_SHADOW_SM,
+                }}
+              >
+                {event.year}
+              </div>
+              {/* Event label below */}
+              <div
+                style={{
+                  position: 'absolute',
+                  top: '100%',
+                  left: '50%',
+                  transform: 'translateX(-50%)',
+                  marginTop: 12,
+                  fontFamily: FONTS.body,
+                  fontSize: 24,
+                  fontWeight: 700,
+                  color: INK,
+                  textAlign: 'center',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {event.label}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+export interface SectionLabelProps {
+  text: string;
+  color?: string;
+  top?: string;
+  left?: string;
+  right?: string;
+  startFrame?: number;
+}
+
+/**
+ * A compact uppercase section label — the small colored pill above a headline.
+ * Equivalent to the chapter tags in the reference video.
+ */
+export function SectionLabel({
+  text,
+  color = accentAt(3),
+  top = '7%',
+  left = '50%',
+  right,
+  startFrame = 0,
+}: SectionLabelProps): React.ReactElement {
+  const frame = useCurrentFrame();
+  const { fps } = useVideoConfig();
+  const appear = springIn(frame, fps, startFrame, { damping: 18, stiffness: 160 });
+
+  return (
+    <div
+      style={{
+        position: 'absolute',
+        top,
+        ...(right ? { right } : { left }),
+        transform: `translateX(${right ? 0 : -50}%) scale(${0.82 + appear * 0.18})`,
+        opacity: appear,
+        zIndex: 32,
+      }}
+    >
+      <div
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          background: color,
+          border: BORDER,
+          borderRadius: 8,
+          boxShadow: STICKER_SHADOW,
+          color: INK,
+          fontFamily: FONTS.display,
+          fontSize: 22,
+          fontWeight: 900,
+          letterSpacing: 2,
+          lineHeight: 1,
+          padding: '8px 18px',
+          textTransform: 'uppercase',
+          whiteSpace: 'nowrap',
+        }}
+      >
+        {text}
+      </div>
     </div>
   );
 }
