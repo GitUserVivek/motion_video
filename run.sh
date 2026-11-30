@@ -52,6 +52,15 @@ else
   echo -e "  ${GREEN}OK: dependencies installed${NC}"
 fi
 
+# Remotion downloads its Chrome into packages/renderer/node_modules/.remotion;
+# on this overlay FS the binary arrives without the execute bit and every
+# render dies with "Failed to launch the browser process". Repair it here.
+RE_CHROME="packages/renderer/node_modules/.remotion/chrome-headless-shell/linux64/chrome-headless-shell-linux64/chrome-headless-shell"
+if [[ -f "$RE_CHROME" && ! -x "$RE_CHROME" ]]; then
+  chmod +x "$RE_CHROME"
+  echo -e "  ${GREEN}OK: fixed Remotion Chrome execute bit${NC}"
+fi
+
 # ---------- 3/5 CUDA llama.cpp build ----------
 # `npm install` replaces node-llama-cpp's directory and drops its localBuilds,
 # which on this host holds the CUDA build we rely on. Restore it from the

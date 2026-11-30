@@ -477,7 +477,25 @@ export function sanitizeProps(component: ComponentName, raw: Props): Props | nul
             .filter((point) => point.label.length > 0)
             .slice(0, 3)
         : [];
-      if (points.length === 0) return null;
+      // The planner also emits a single label as {content, position}, where
+      // position is 0–1. Convert it instead of dropping the whole component
+      // (which silently left scenes with only their caption visible).
+      if (points.length === 0) {
+        const label = str(raw['content'], '').trim().slice(0, 60);
+        if (!label) return null;
+        const position = isRecord(raw['position']) ? raw['position'] : {};
+        const toPercent = (value: unknown, fallback: number) => {
+          const parsed = num(value, Number.NaN, 0, 100);
+          if (!Number.isFinite(parsed)) return fallback;
+          return Math.min(98, Math.max(2, parsed <= 1 ? parsed * 100 : parsed));
+        };
+        points.push({
+          label,
+          detail: '',
+          x: toPercent(position['x'], 50),
+          y: toPercent(position['y'], 60),
+        });
+      }
 
       const image = raw['image'];
       const usableImage =

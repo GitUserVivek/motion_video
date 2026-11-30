@@ -26,6 +26,14 @@ export interface AnnotatedCalloutProps {
   /** Optional artwork (data URL) drawn instead of the built-in glyph. */
   image?: string;
   points?: AnnotatedPoint[];
+  /**
+   * Planner shorthand for a single label: the model often emits
+   * `{content, position}` instead of `{points}`. Rendering nothing for it
+   * left whole scenes blank, so it is treated as one point.
+   */
+  content?: string;
+  /** 0–1 fractions (model output) or 0–100 percentages. */
+  position?: { x?: number; y?: number };
   accent?: string;
   startFrame?: number;
 }
@@ -36,17 +44,39 @@ function safeInk(accent: string): string {
   return /^#[0-9a-f]{6}$/i.test(accent) ? accent : '#FFD166';
 }
 
+function asPercent(value: number | undefined, fallback: number): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+  const percent = value <= 1 ? value * 100 : value;
+  return Math.min(98, Math.max(2, percent));
+}
+
 export function AnnotatedCallout({
   subject = 'book',
   image,
   points = [],
+  content = '',
+  position,
   accent = '#FFD166',
   startFrame = 0,
 }: AnnotatedCalloutProps): React.ReactElement {
   const frame = useCurrentFrame();
   const { width, height } = useVideoConfig();
 
-  const list = points.slice(0, MAX_POINTS);
+  const legacyLabel = content.trim().slice(0, 60);
+  const normalized: AnnotatedPoint[] =
+    points.length > 0
+      ? points
+      : legacyLabel
+        ? [
+            {
+              label: legacyLabel,
+              x: asPercent(position?.x, 50),
+              y: asPercent(position?.y, 60),
+            },
+          ]
+        : [];
+
+  const list = normalized.slice(0, MAX_POINTS);
   if (list.length === 0) return <></> as React.ReactElement;
 
   const ink = safeInk(accent);
