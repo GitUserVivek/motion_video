@@ -2,10 +2,15 @@ import { Router } from 'express';
 import { v4 as uuidv4 } from 'uuid';
 import { getDb } from '../db/db.js';
 import {
+  AssetPicksRequestSchema,
   GenerateScriptRequestSchema,
   OwnScriptRequestSchema,
   UploadScriptAssetsRequestSchema,
 } from '@edumotion/shared';
+import type { ScriptAssetPick } from '@edumotion/shared';
+import { assetOptionsService } from '../services/asset.options.service.js';
+import { scriptAssetPicksService } from '../services/script.asset.picks.js';
+import { resolveAssetById } from '../services/asset.library.js';
 import fs from 'fs';
 import { scriptService } from '../services/script.service.js';
 import { userAssetService } from '../services/user.asset.service.js';
@@ -187,6 +192,56 @@ router.delete('/:scriptId/assets/:assetId', (req, res) => {
   userAssetService.remove(req.params['scriptId'] ?? '', req.params['assetId'] ?? '');
   logInfo('Assets', `Removed image ${req.params['assetId']} from script ${req.params['scriptId']}`);
   res.json({ success: true });
+});
+
+// GET /api/scripts/:scriptId/asset-options — required artwork per scene, with
+// three candidates each, for the picker on Review Script.
+router.get('/:scriptId/asset-options', asyncHandler(async (req, res) => {
+  const scriptId = req.params['scriptId'] ?? '';
+  const db = getDb();
+  const script = db.prepare('SELECT content FROM scripts WHERE id = ?').get(scriptId) as
+    | { content: string }
+    | undefined;
+  if (!script) throw new AppError('SCRIPT_NOT_FOUND', 'Script not found', 404);
+
+  const scenes = await assetOptionsService.getOptions(scriptId, script.content);
+  res.json({
+    success: true,
+    data: { scenes, picks: scriptAssetPicksService.list(scriptId) },
+  });
+}));
+
+// PUT /api/scripts/:scriptId/asset-picks — the artwork the user chose.
+router.put('/:scriptId/asset-picks', (req, res) => {
+  const scriptId = req.params['scriptId'] ?? '';
+  const db = getDb();
+  const script = db.prepare('SELECT id FROM scripts WHERE id = ?').get(scriptId);
+  if (!script) throw new AppError('SCRIPT_NOT_FOUND', 'Script not found', 404);
+
+  const parsed = AssetPicksRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw new AppError('VALIDATION_ERROR', 'Invalid artwork picks', 400, parsed.error.errors);
+  }
+
+  const picks: ScriptAssetPick[] = parsed.data.picks.map((pick) => ({
+    key: pick.key,
+    label: pick.label,
+    icon: pick.icon,
+    ...(pick.word ? { word: pick.word } : {}),
+    assetId: pick.assetId,
+  }));
+  const unknown = picks.filter((pick) => !resolveAssetById(pick.assetId));
+  if (unknown.length > 0) {
+    throw new AppError(
+      'INVALID_ASSET',
+      `Artwork not found in the library: ${unknown.map((pick) => pick.assetId).join(', ')}`,
+      400,
+    );
+  }
+
+  const saved = scriptAssetPicksService.replace(scriptId, picks);
+  logInfo('Assets', `Saved ${saved.length} artwork pick(s) for script ${scriptId}`, '🎨');
+  res.json({ success: true, data: { picks: saved } });
 });
 
 // POST /api/scripts/approve

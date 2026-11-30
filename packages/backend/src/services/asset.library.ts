@@ -314,6 +314,21 @@ export function matchAssetImages(
   return matches;
 }
 
+/**
+ * Resolve one specific library file the user picked.
+ *
+ * Only files the index already found are resolvable, so a path from the browser
+ * can never escape `resources/` or `assets/`. Returns null when the file was
+ * deleted or has no embeddable image payload.
+ */
+export function resolveAssetById(id: string): MatchedAsset | null {
+  const wanted = id.replace(/\\/g, '/').replace(/^\.?\/+/, '');
+  const asset = assets().find((candidate) => candidate.id === wanted);
+  if (!asset) return null;
+  const dataUrl = embed(asset);
+  return dataUrl ? { id: asset.id, dataUrl, tokens: asset.tokens } : null;
+}
+
 /** The single best artwork for one tile; see `matchAssetImages` for the ranking. */
 export function matchAssetImage(options: {
   icon: string;

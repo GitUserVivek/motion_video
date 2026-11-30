@@ -910,6 +910,233 @@ async function attachTimelineImages(
   return changed ? { ...child, props: { ...child.props, events: next } } : child;
 }
 
+/** One picture a scene needs, for the artwork picker on Review Script. */
+export interface PlannedAssetSlot {
+  key: string;
+  label: string;
+  icon: TopicObjectType;
+  /** The caption word this picture illustrates. */
+  word: string;
+  /** Why the scene needs it, quoting the caption clause that names it. */
+  why: string;
+}
+
+/** The caption clause that names `needle`, trimmed for display. */
+function clauseQuoting(caption: string, needle: string): string {
+  const lowerNeedle = needle.toLowerCase();
+  const segment =
+    splitSegments(caption).find((part) => part.toLowerCase().includes(lowerNeedle)) ?? caption;
+  const clause = (segment.split(',')[0] ?? segment).trim();
+  return clause.length > 110 ? `${clause.slice(0, 107).replace(/\s+\S*$/, '')}…` : clause;
+}
+
+/**
+ * Decide which pictures a scene needs, in the order they matter.
+ *
+ * The same rules the storyboard uses for diagram tiles apply here: a key term
+ * the caption actually says comes first, then the caption's own content words.
+ * Each slot carries the word it illustrates, so the picker can show *why* the
+ * asset is needed instead of a bare filename.
+ */
+export function planSceneAssetSlots(
+  caption: string,
+  analysis?: ContentAnalysis,
+  limit = 3,
+): PlannedAssetSlot[] {
+  const slots: PlannedAssetSlot[] = [];
+  const seen = new Set<string>();
+  const lowerCaption = caption.toLowerCase();
+
+  const push = (label: string, icon: TopicObjectType, word: string): void => {
+    if (slots.length >= limit) return;
+    const key = label.toLowerCase().trim();
+    if (!key || seen.has(key)) return;
+    seen.add(key);
+    slots.push({
+      key,
+      label: label.trim(),
+      icon,
+      word: word.trim(),
+      why: `Illustrates “${word.trim()}” in “${clauseQuoting(caption, word)}”`,
+    });
+  };
+
+  for (const term of analysis?.keyTerms ?? []) {
+    if (slots.length >= limit) break;
+    const named = [term.term, ...term.synonyms].find((word) =>
+      word.length > 2 && lowerCaption.includes(word.toLowerCase()),
+    );
+    if (!named) continue;
+    push(
+      titleCase(term.term),
+      explicitObjectType(`${term.term} ${term.visualCandidates.join(' ')}`) ?? 'book',
+      named,
+    );
+  }
+
+  // Then the caption's own words. Longest first: "photosynthesis" explains the
+  // scene better than "into".
+  const words = [...new Set(contentWords(caption))].sort((a, b) => b.length - a.length);
+  for (const word of words) {
+    if (slots.length >= limit) break;
+    push(titleCase(word), explicitObjectType(`${word} ${caption}`) ?? 'book', word);
+  }
+
+  return slots;
+}
+
+/**
+ * Apply the artwork the user picked on Review Script.
+ *
+ * Picks are keyed by tile label as well as by icon, because the storyboard's
+ * tile label (“Leaf”) and the picker's caption word (“leaves”) are not always
+ * identical. A user-uploaded image is never replaced: the upload is the more
+ * specific choice.
+ */
+export function applyPinnedArtwork(
+  storyboard: StoryboardPlan,
+  pins: Map<string, MatchedAsset>,
+): { storyboard: StoryboardPlan; uses: SceneAssetUse[] } {
+  if (pins.size === 0) return { storyboard, uses: [] };
+
+  const uses: SceneAssetUse[] = [];
+  const find = (label?: string, icon?: string): MatchedAsset | null => {
+    for (const key of [label, icon]) {
+      if (!key) continue;
+      const pin = pins.get(key.trim().toLowerCase());
+      if (pin) return pin;
+    }
+    return null;
+  };
+
+  const isUserImage = (value: unknown): boolean => value === 'user';
+
+  const pinnedTile = (raw: unknown, label: string | undefined, icon: string | undefined) => {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+    const tile = raw as Record<string, unknown>;
+    if (hasEmbeddedImage(tile['image']) && isUserImage(tile['imageSource'])) return null;
+    const pin = find(label, icon);
+    return pin ? { tile, pin } : null;
+  };
+
+  const scenes = storyboard.scenes.map((scene, sceneIndex) => {
+    const record = (label: string, icon: string, pin: MatchedAsset): void => {
+      uses.push({
+        sceneIndex,
+        label,
+        icon,
+        asset: pin.id,
+        source: assetSource(pin.id),
+      });
+    };
+
+    const rewriteArray = (props: Record<string, unknown>, field: string, labelKey: string[]) => {
+      const list = props[field];
+      if (!Array.isArray(list)) return false;
+      let changed = false;
+      const next = list.map((raw) => {
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw;
+        const item = raw as Record<string, unknown>;
+        const label = labelKey
+          .map((key) => item[key])
+          .find((value): value is string => typeof value === 'string' && value.trim().length > 0);
+        const icon = typeof item['icon'] === 'string'
+          ? item['icon']
+          : typeof item['iconName'] === 'string'
+            ? item['iconName']
+            : undefined;
+        const match = pinnedTile(item, label, icon);
+        if (!match) return raw;
+        changed = true;
+        record(label ?? icon ?? field, icon ?? 'image', match.pin);
+        return { ...item, image: match.pin.dataUrl, imageSource: 'library' };
+      });
+      if (!changed) return false;
+      props[field] = next;
+      return true;
+    };
+
+    const children = (scene.children ?? []).map((child) => {
+      if (child.component === 'EducationalObject') {
+        const type = typeof child.props['type'] === 'string' ? child.props['type'] : undefined;
+        const match = pinnedTile(child.props, type, type);
+        if (!match) return child;
+        record(type ?? 'object', type ?? 'object', match.pin);
+        return {
+          ...child,
+          props: { ...child.props, image: match.pin.dataUrl, imageSource: 'library' },
+        };
+      }
+
+      if (
+        child.component === 'ConceptDiagram' ||
+        child.component === 'AnimatedDiagram' ||
+        child.component === 'ProcessFlow' ||
+        child.component === 'Timeline' ||
+        child.component === 'SplitScreenComparison'
+      ) {
+        const props = { ...child.props };
+        let changed = false;
+        if (child.component === 'ConceptDiagram' || child.component === 'AnimatedDiagram') {
+          changed = rewriteArray(props, 'items', ['label']) || changed;
+        } else if (child.component === 'ProcessFlow') {
+          changed = rewriteArray(props, 'steps', ['label', 'text']) || changed;
+        } else if (child.component === 'Timeline') {
+          changed = rewriteArray(props, 'events', ['title', 'label']) || changed;
+        } else {
+          for (const side of ['left', 'right'] as const) {
+            const pane = props[side];
+            if (!pane || typeof pane !== 'object' || Array.isArray(pane)) continue;
+            const recordPane = pane as Record<string, unknown>;
+            const label = typeof recordPane['content'] === 'string'
+              ? recordPane['content']
+              : typeof recordPane['text'] === 'string'
+                ? recordPane['text']
+                : undefined;
+            const match = pinnedTile(recordPane, label, undefined);
+            if (!match) continue;
+            record(label ?? side, 'image', match.pin);
+            props[side] = {
+              ...recordPane,
+              image: match.pin.dataUrl,
+              imageSource: 'library',
+            };
+            changed = true;
+          }
+        }
+        return changed ? { ...child, props } : child;
+      }
+
+      if (
+        child.component === 'AnnotatedCallout' ||
+        child.component === 'SummaryScene' ||
+        child.component === 'ComparisonChart' ||
+        child.component === 'SpeechBubble' ||
+        child.component === 'ImageScene'
+      ) {
+        const label =
+          (typeof child.props['title'] === 'string' && child.props['title']) ||
+          (typeof child.props['subject'] === 'string' && child.props['subject']) ||
+          (typeof child.props['text'] === 'string' && child.props['text']) ||
+          undefined;
+        const match = pinnedTile(child.props, label, undefined);
+        if (!match) return child;
+        record(label ?? child.component, 'image', match.pin);
+        return {
+          ...child,
+          props: { ...child.props, image: match.pin.dataUrl, imageSource: 'library' },
+        };
+      }
+
+      return child;
+    });
+
+    return { ...scene, children };
+  });
+
+  return { storyboard: { ...storyboard, scenes }, uses };
+}
+
 /**
  * Build the tiles for a scene's ConceptDiagram from the scene's own narration:
  * each tile is labelled with the phrase that sentence is about, so the row reads

@@ -2,7 +2,8 @@ import { getDb } from '../db/db.js';
 import { ttsService } from '../services/tts.service.js';
 import { subtitleService } from '../services/subtitle.service.js';
 import { storyboardService } from '../services/storyboard.service.js';
-import { attachSceneArtwork } from '../services/storyboard.visuals.js';
+import { applyPinnedArtwork, attachSceneArtwork } from '../services/storyboard.visuals.js';
+import { scriptAssetPicksService } from '../services/script.asset.picks.js';
 import { renderService } from '../services/render.service.js';
 import { qualityService } from '../services/quality.service.js';
 import {
@@ -221,8 +222,21 @@ async function processJob(job: JobRow): Promise<void> {
   }
   resetAssetCache();
   const attached = await attachSceneArtwork(planned.storyboard, contentAnalysis, userAssets);
-  const storyboard = attached.storyboard;
-  const assetUses = attached.assetUses;
+
+  // 4d. Artwork the user picked on Review Script wins over the automatic match:
+  // the pick was made for the exact word the scene explains. Picks are matched
+  // by tile label, caption word and icon, because the storyboard's label and the
+  // picker's word are not always spelled the same.
+  const pins = scriptAssetPicksService.resolvedPins(job.script_id);
+  const pinned = applyPinnedArtwork(attached.storyboard, pins);
+  if (pinned.uses.length > 0) {
+    logSuccess(
+      'Assets',
+      `Job ${job.id}: applied ${pinned.uses.length} chosen artwork pick(s)`,
+    );
+  }
+  const storyboard = pinned.storyboard;
+  const assetUses = [...attached.assetUses, ...pinned.uses];
   logSuccess('Assets', `Job ${job.id}: ${assetUses.length} visual(s) attached`);
 
   const usedUserAssetIds = new Set(

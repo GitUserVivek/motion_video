@@ -9,6 +9,8 @@ import type {
   VideoConfig,
   ScriptAsset,
   ScriptAssetUpload,
+  ScriptAssetOptions,
+  ScriptAssetPick,
 } from '@edumotion/shared';
 
 const BASE = '/api';
@@ -103,6 +105,19 @@ export const api = {
 
   deleteScriptAsset: (scriptId: string, assetId: string): Promise<void> =>
     request(`/scripts/${scriptId}/assets/${assetId}`, { method: 'DELETE' }),
+
+  /** Required artwork per scene, three candidates each, for Review Script. */
+  getScriptAssetOptions: (scriptId: string): Promise<ScriptAssetOptions> =>
+    request(`/scripts/${scriptId}/asset-options`),
+
+  saveScriptAssetPicks: (
+    scriptId: string,
+    picks: ScriptAssetPick[],
+  ): Promise<ScriptAssetPick[]> =>
+    request(`/scripts/${scriptId}/asset-picks`, {
+      method: 'PUT',
+      body: JSON.stringify({ picks }),
+    }).then((data) => (data as { picks: ScriptAssetPick[] }).picks),
 
   generateVideo: (scriptId: string, config: VideoConfig): Promise<JobResponse> =>
     request('/videos/generate', {

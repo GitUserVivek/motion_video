@@ -134,6 +134,52 @@ export interface ScriptAssetUpload {
   height?: number;
 }
 
+/** One artwork candidate the user can pick for a required scene asset. */
+export interface AssetChoiceCandidate {
+  /** Library-relative file, e.g. `auto/leaf-1a2b3c4d.svg`. */
+  id: string;
+  /** Same-origin URL that renders the file in the picker. */
+  previewUrl: string;
+  source: 'downloaded' | 'library';
+  /** Provider or licence note shown under the thumbnail. */
+  note?: string;
+}
+
+/** One thing a scene needs a picture of, mapped to the words it illustrates. */
+export interface AssetChoiceSlot {
+  /** Stable key the pick is stored under. */
+  key: string;
+  /** The caption word/phrase this artwork illustrates. */
+  word: string;
+  /** Short label shown on the diagram tile. */
+  label: string;
+  icon: string;
+  /** Why the scene needs this picture, quoting the caption. */
+  why: string;
+  candidates: AssetChoiceCandidate[];
+}
+
+/** Required artwork for one planned scene of the script. */
+export interface ScriptSceneAssets {
+  sceneId: string;
+  caption: string;
+  slots: AssetChoiceSlot[];
+}
+
+/** Artwork the user picked for one required slot. */
+export interface ScriptAssetPick {
+  key: string;
+  label: string;
+  icon: string;
+  word?: string;
+  assetId: string;
+}
+
+export interface ScriptAssetOptions {
+  scenes: ScriptSceneAssets[];
+  picks: ScriptAssetPick[];
+}
+
 /** One diagram tile of one scene and the artwork it ended up with. */
 export interface SceneAssetUsage {
   sceneIndex: number;

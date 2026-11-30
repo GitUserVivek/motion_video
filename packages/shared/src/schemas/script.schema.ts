@@ -48,3 +48,15 @@ export const ScriptAssetUploadSchema = z.object({
 export const UploadScriptAssetsRequestSchema = z.object({
   assets: z.array(ScriptAssetUploadSchema).min(1).max(6),
 });
+
+/** Artwork picks made on Review Script, one entry per required asset slot. */
+export const AssetPicksRequestSchema = z.object({
+  picks: z.array(z.object({
+    key: z.string().trim().min(1).max(80),
+    label: z.string().trim().min(1).max(120),
+    icon: z.string().trim().max(64).default('book'),
+    word: z.string().trim().max(120).optional(),
+    // Library-relative path; existence is checked against the artwork index.
+    assetId: z.string().trim().min(1).max(300),
+  })).max(80),
+});
