@@ -68,3 +68,14 @@ auto/brockhaus-efron-encyclopedic-dictionary-8436403d.jpg — openverse: 22b8fdc
 auto/omar-khayyam-monument-in-omar-khayyam-squeare-nishapur-01-23e2ef0c.jpg — wikimedia: File:Omar Khayyam Monument in Omar Khayyam Squeare - Nishapur 01.JPG (CC0) by Sonia Sevilla http://creativecommons.org/publicdomain/zero/1.0/deed.en
 auto/person-playing-water-polo-6692408a.svg — openmoji: 1F93D (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
 auto/close-6ba424b3.svg — openmoji: E24E (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/3d-shapes-0d5abf06.png — wikimedia: File:3D Shapes.png (CC BY 4.0) by MamtaRani https://creativecommons.org/licenses/by/4.0
+auto/geometric-shapes-01-d57a3e54.svg — iconify: hugeicons:geometric-shapes-01 (See icon set) by hugeicons https://icon-sets.iconify.design/hugeicons/
+auto/container-with-the-handle-in-the-shape-of-a-face-vanderbilt--51e95daa.jpg — wikimedia: File:Container with the handle in the shape of a face - Vanderbilt Fine Arts Gallery - 1994.468.jpg (Public domain) by Vanderbilt University
+auto/observable-sphere-for-3d-depth-be137b8a.png — wikimedia: File:Observable sphere for 3d depth.png (CC BY-SA 4.0) by Pablo Carlos Budassi https://creativecommons.org/licenses/by-sa/4.0
+auto/non-monotonic-function-on-cube-eec7f451.png — wikimedia: File:Non-monotonic function on cube.png (CC BY-SA 3.0) by Theindint https://creativecommons.org/licenses/by-sa/3.0
+auto/vertex-edge-face-419d903f.png — wikimedia: File:Vertex edge face.svg (CC0) by Christian Lawson-Perfect http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/vertex-studies-03-9f88329c.jpg — openverse: a06c873c-b3c6-4ed0-b287-5f232c32a99b (CC BY 2.0) by big swift https://creativecommons.org/licenses/by/2.0/
+auto/example-1890a90a.svg — iconify: arcticons:example (See icon set) by arcticons https://icon-sets.iconify.design/arcticons/
+auto/labeled-cube-d1dabba3.jpg — wikimedia: File:Labeled cube.jpg (CC0) by Brigban http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/terracotta-architectural-plaque-with-lotus-and-palmette-desi-52eca39c.jpg — wikimedia: File:Terracotta architectural plaque with lotus and palmette designs MET DP258363.jpg (CC0) http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/10th-aamdc-video-game-tournament-8953445-70d1db43.jpg — wikimedia: File:10th AAMDC Video Game Tournament (8953445).jpg (Public domain) by U.S. Army 10AAMDC by Pfc. Lilly Pendergrass

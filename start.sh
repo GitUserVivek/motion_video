@@ -14,10 +14,19 @@ PID_DIR="$SCRIPT_DIR/.pids"
 mkdir -p "$PID_DIR" logs
 
 # The backend needs Node 20+ (import attributes, --env-file). NODE_BIN overrides
-# the interpreter when the system `node` is older (e.g. Node 18 on Kaggle).
+# the interpreter; when the system `node` is older (Node 18 on Kaggle) a
+# `node20` on PATH is used automatically instead.
+node_is_modern() {
+  "$1" -e "process.exit(+process.versions.node.split('.')[0] >= 20 ? 0 : 1)" >/dev/null 2>&1
+}
 NODE_BIN="${NODE_BIN:-node}"
-if ! "$NODE_BIN" -e "process.exit(+process.versions.node.split('.')[0] >= 20 ? 0 : 1)" 2>/dev/null; then
-  echo "  WARNING: $("$NODE_BIN" -v) is too old for the backend; set NODE_BIN to a Node 20+ binary"
+if ! node_is_modern "$NODE_BIN"; then
+  if command -v node20 >/dev/null 2>&1 && node_is_modern node20; then
+    NODE_BIN=node20
+    echo "  System node is older than 20; using $(node20 -v)"
+  else
+    echo "  WARNING: $("$NODE_BIN" -v) is too old for the backend; set NODE_BIN to a Node 20+ binary"
+  fi
 fi
 
 # ---------- 0. CUDA build environment ----------
