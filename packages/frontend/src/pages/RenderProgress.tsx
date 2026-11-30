@@ -42,49 +42,17 @@ function groupByScene(assets: SceneAssetUsage[]): Array<[number, SceneAssetUsage
  */
 function AssetPreview({ pick }: { pick: SceneAssetUsage }): React.ReactElement {
   if (pick.previewUrl) {
-    return (
-      <img
-        src={pick.previewUrl}
-        alt={pick.label}
-        loading="lazy"
-        style={{
-          width: 44,
-          height: 44,
-          flexShrink: 0,
-          padding: 4,
-          borderRadius: 8,
-          objectFit: 'contain',
-          backgroundColor: '#0f0f1e',
-          border: '1px solid #2a2a44',
-        }}
-      />
-    );
+    return <img src={pick.previewUrl} alt={pick.label} loading="lazy" className="art-thumb" />;
   }
 
   return (
-    <div
-      title={`Built-in glyph: ${pick.icon}`}
-      style={{
-        width: 44,
-        height: 44,
-        flexShrink: 0,
-        padding: 4,
-        borderRadius: 8,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        backgroundColor: '#0f0f1e',
-        border: '1px dashed #3a3a5a',
-        color: '#6a6a85',
-        fontSize: 8,
-        fontWeight: 700,
-        letterSpacing: 0.3,
-        textAlign: 'center',
-        textTransform: 'uppercase',
-        overflow: 'hidden',
-      }}
-          >
-      <svg viewBox="0 0 100 100" role="img" aria-label={`Built-in ${pick.icon} icon`} style={{ width: 34, height: 34 }}>
+    <div className="art-thumb art-thumb--glyph" title={`Built-in glyph: ${pick.icon}`}>
+      <svg
+        viewBox="0 0 100 100"
+        role="img"
+        aria-label={`Built-in ${pick.icon} icon`}
+        style={{ width: 32, height: 32 }}
+      >
         {ICON_PATHS[pick.icon as keyof typeof ICON_PATHS] ?? ICON_PATHS.book}
       </svg>
     </div>
@@ -181,16 +149,21 @@ export function RenderProgress(): React.ReactElement {
   const userCount = assets.filter((use) => use.source === 'user').length;
 
   return (
-    <div style={{ maxWidth: 720 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, marginBottom: 8 }}>
-        <h1 style={{ fontSize: 28, fontWeight: 800, color: '#fff' }}>
-          {completed ? (job?.videoId ? 'Your Video Is Ready' : 'Render Complete') : 'Rendering Video'}
-        </h1>
-        <Link to="/history" style={{ fontSize: 13, color: '#a0a0c0', whiteSpace: 'nowrap' }}>← History</Link>
-      </div>
-      <p style={{ color: '#666', marginBottom: 24, fontSize: 13 }}>
-        Job ID: <code>{activeJobId}</code>
-      </p>
+    <div className="page page--wide">
+      <header className="page-head">
+        <div>
+          <span className={`badge ${completed ? 'badge--ok' : job?.status === 'failed' ? 'badge--bad' : 'badge--accent'}`}>
+            {completed ? 'Completed' : job?.status === 'failed' ? 'Failed' : job?.status === 'awaiting_assets' ? 'Needs review' : 'Rendering'}
+          </span>
+          <h1 className="page-title" style={{ marginTop: 10 }}>
+            {completed ? (job?.videoId ? 'Your Video Is Ready' : 'Render Complete') : 'Rendering Video'}
+          </h1>
+          <p className="page-subtitle">
+            Job ID <code className="mono">{activeJobId}</code>
+          </p>
+        </div>
+        <Link to="/history" className="page-link">← History</Link>
+      </header>
 
       {jobQuery.isError && (
         <ErrorNotice
@@ -217,41 +190,41 @@ export function RenderProgress(): React.ReactElement {
 
           {!completed ? (
             <>
-              <ProgressTracker
-                progress={job.progress}
-                currentStep={job.currentStep}
-                status={job.status}
-                error={job.error}
-                scenesCompleted={job.scenesCompleted}
-                scenesTotal={job.scenesTotal}
-              />
+              <div className="card">
+                <ProgressTracker
+                  progress={job.progress}
+                  currentStep={job.currentStep}
+                  status={job.status}
+                  error={job.error}
+                  scenesCompleted={job.scenesCompleted}
+                  scenesTotal={job.scenesTotal}
+                />
 
-              {/* Step list */}
-              <div style={{ marginTop: 20, display: 'flex', flexDirection: 'column', gap: 8 }}>
-                {STEPS.map((step) => {
-                  const stepIndex = STEPS.indexOf(step);
-                  const currentIndex = STEPS.indexOf(job.currentStep);
-                  const done = stepIndex < currentIndex || job.status === 'completed';
-                  const active = step === job.currentStep && job.status === 'processing';
-                  return (
-                    <div key={step} style={{
-                      display: 'flex', alignItems: 'center', gap: 12,
-                      padding: '10px 14px', borderRadius: 8,
-                      backgroundColor: active ? '#4A90D920' : 'transparent',
-                      border: `1px solid ${active ? '#4A90D9' : 'transparent'}`,
-                      fontSize: 13,
-                      color: done ? '#2ecc71' : active ? '#4A90D9' : '#555',
-                    }}>
-                      <span>{done ? '✓' : active ? '⏳' : '○'}</span>
-                      {STEP_LABELS[step] ?? step}
-                      {step === 'rendering' && typeof job.scenesTotal === 'number' && job.scenesTotal > 0 && (
-                        <span style={{ fontSize: 11, color: '#8f7be0' }}>
-                          scene {job.scenesCompleted ?? 0}/{job.scenesTotal}
+                {/* Step list */}
+                <div className="steps">
+                  {STEPS.map((step) => {
+                    const stepIndex = STEPS.indexOf(step);
+                    const currentIndex = STEPS.indexOf(job.currentStep);
+                    const done = stepIndex < currentIndex || job.status === 'completed';
+                    const active = step === job.currentStep && job.status === 'processing';
+                    return (
+                      <div
+                        key={step}
+                        className={`step${done ? ' is-done' : ''}${active ? ' is-active' : ''}`}
+                      >
+                        <span className="step-marker" aria-hidden="true">
+                          {done ? '✓' : active ? '•' : stepIndex + 1}
                         </span>
-                      )}
-                    </div>
-                  );
-                })}
+                        <span>{STEP_LABELS[step] ?? step}</span>
+                        {step === 'rendering' && typeof job.scenesTotal === 'number' && job.scenesTotal > 0 && (
+                          <span className="step-meta">
+                            scene {job.scenesCompleted ?? 0}/{job.scenesTotal}
+                          </span>
+                        )}
+                      </div>
+                    );
+                  })}
+                </div>
               </div>
 
               {actionError && <ErrorNotice message={actionError} />}
@@ -262,7 +235,8 @@ export function RenderProgress(): React.ReactElement {
                   onClick={() => void handleResume()}
                   disabled={!!actionBusy}
                   aria-busy={actionBusy === 'resume'}
-                  style={{ marginTop: 20, padding: '10px 20px', backgroundColor: '#4A90D920', color: '#4A90D9', border: '1px solid #4A90D9', borderRadius: 8, fontSize: 13, fontWeight: 600 }}
+                  className="btn btn--primary"
+                  style={{ marginTop: 20 }}
                 >
                   {actionBusy === 'resume' ? '⏳ Resuming…' : '↻ Resume Job'}
                 </button>
@@ -270,40 +244,33 @@ export function RenderProgress(): React.ReactElement {
             </>
           ) : (
             <section style={{ marginTop: 4 }}>
-              <div style={{
-                padding: '12px 16px', marginBottom: 16, borderRadius: 10,
-                backgroundColor: '#2ecc7115', border: '1px solid #2ecc71',
-                color: '#2ecc71', fontSize: 13, fontWeight: 700,
-              }}>
-                ✓ Render complete — the video is ready to watch
+              <div className="done-banner">
+                <span aria-hidden="true">✓</span> Render complete — the video is ready to watch
               </div>
 
-              {job.videoId ? (
-                <VideoPlayer videoId={job.videoId} poster={api.thumbnailUrl(job.videoId)} />
-              ) : (
-                <div style={{ padding: '20px 16px', borderRadius: 10, backgroundColor: '#16162a', border: '1px solid #2a2a44', color: '#a0a0c0', fontSize: 13 }}>
-                  The job completed, but the video file is not available. Check the output folder for this job.
-                </div>
-              )}
+              <div className="card card--deep">
+                {job.videoId ? (
+                  <VideoPlayer videoId={job.videoId} poster={api.thumbnailUrl(job.videoId)} />
+                ) : (
+                  <div className="notice">
+                    The job completed, but the video file is not available. Check the output folder for this job.
+                  </div>
+                )}
+              </div>
 
               <div style={{ marginTop: 20, display: 'flex', gap: 12, flexWrap: 'wrap' }}>
                 <button
                   type="button"
                   onClick={() => { reset(); navigate('/create'); }}
-                  style={{ flex: '1 1 150px', padding: '12px', backgroundColor: '#4A90D9', color: '#fff', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 700 }}
+                  className="btn btn--primary"
+                  style={{ flex: '1 1 160px' }}
                 >
                   + Create Another
                 </button>
-                <Link
-                  to="/preview"
-                  style={{ flex: '1 1 150px', padding: '12px', backgroundColor: '#1e1e36', color: '#a0a0c0', border: '1px solid #3a3a5a', borderRadius: 8, fontSize: 14, fontWeight: 600, textDecoration: 'none', textAlign: 'center' }}
-                >
+                <Link to="/preview" className="btn btn--secondary" style={{ flex: '1 1 160px' }}>
                   Video details
                 </Link>
-                <Link
-                  to="/history"
-                  style={{ flex: '1 1 150px', padding: '12px', backgroundColor: '#1e1e36', color: '#a0a0c0', border: '1px solid #3a3a5a', borderRadius: 8, fontSize: 14, fontWeight: 600, textDecoration: 'none', textAlign: 'center' }}
-                >
+                <Link to="/history" className="btn btn--secondary" style={{ flex: '1 1 160px' }}>
                   History
                 </Link>
               </div>
@@ -313,10 +280,10 @@ export function RenderProgress(): React.ReactElement {
           {/* Artwork used: re-added and kept visible both while rendering and
               after completion, so the tiles each scene took stay on screen. */}
           {job.assetsAvailable ? (
-            <section style={{ marginTop: 24 }}>
-              <h2 style={{ fontSize: 15, fontWeight: 700, color: '#e0e0f0', marginBottom: 4 }}>
-                Artwork used
-              </h2>
+            <section style={{ marginTop: 26 }}>
+              <div className="section-head">
+                <h2 className="section-title">Artwork used</h2>
+              </div>
 
               {assetsQuery.isError ? (
                 <ErrorNotice
@@ -325,74 +292,31 @@ export function RenderProgress(): React.ReactElement {
                 />
               ) : assets.length > 0 ? (
                 <>
-                  <p style={{ color: '#666', fontSize: 12, marginTop: 0, marginBottom: 12 }}>
-                    {userCount} your upload{userCount === 1 ? '' : 's'} · {downloadedCount} downloaded ·{' '}
-                    {libraryCount} from the local library · {builtinCount} built-in glyph{builtinCount === 1 ? '' : 's'}
-                  </p>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+                  <div className="render-summary">
+                    <span className="chip chip--ok">{userCount} your upload{userCount === 1 ? '' : 's'}</span>
+                    <span className="chip chip--accent">{downloadedCount} downloaded</span>
+                    <span className="chip chip--plain">{libraryCount} from the local library</span>
+                    <span className="chip chip--plain">{builtinCount} built-in glyph{builtinCount === 1 ? '' : 's'}</span>
+                  </div>
+                  <div className="list">
                     {groupByScene(assets).map(([sceneIndex, picks]) => (
-                      <div
-                        key={sceneIndex}
-                        style={{
-                          backgroundColor: '#16162a',
-                          border: '1px solid #2a2a44',
-                          borderRadius: 10,
-                          padding: '10px 14px',
-                        }}
-                      >
-                        <div style={{ fontSize: 11, letterSpacing: 0.6, color: '#7a7a9a', marginBottom: 6 }}>
-                          SCENE {sceneIndex + 1}
+                      <div key={sceneIndex} className="art-block">
+                        <div className="section-title" style={{ marginBottom: 8 }}>
+                          Scene {sceneIndex + 1}
                         </div>
                         {picks.map((pick, i) => (
-                          <div
-                            key={`${pick.label}-${i}`}
-                            style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '4px 0' }}
-                          >
+                          <div key={`${pick.label}-${i}`} className="art-row">
                             <AssetPreview pick={pick} />
-                            <div style={{ flex: 1, minWidth: 0 }}>
-                              <div style={{ color: '#e6e6f0', fontSize: 12 }}>{pick.label}</div>
-                              <div
-                                title={pick.asset ?? `built-in glyph (${pick.icon})`}
-                                style={{
-                                  fontFamily: 'monospace',
-                                  fontSize: 10,
-                                  color: pick.asset ? '#8f7be0' : '#6a6a85',
-                                  overflow: 'hidden',
-                                  textOverflow: 'ellipsis',
-                                  whiteSpace: 'nowrap',
-                                }}
-                              >
+                            <div className="grow">
+                              <div className="art-label">{pick.label}</div>
+                              <div className="art-file" title={pick.asset ?? `built-in glyph (${pick.icon})`}>
                                 {pick.asset ?? `built-in glyph (${pick.icon})`}
                               </div>
                             </div>
                             {pick.source === 'user' ? (
-                              <span
-                                style={{
-                                  fontSize: 10,
-                                  fontWeight: 700,
-                                  color: '#2ecc71',
-                                  border: '1px solid #2ecc71',
-                                  borderRadius: 4,
-                                  padding: '1px 5px',
-                                  flexShrink: 0,
-                                }}
-                              >
-                                YOURS
-                              </span>
+                              <span className="badge badge--ok">Yours</span>
                             ) : pick.source === 'downloaded' ? (
-                              <span
-                                style={{
-                                  fontSize: 10,
-                                  fontWeight: 700,
-                                  color: '#4A90D9',
-                                  border: '1px solid #4A90D9',
-                                  borderRadius: 4,
-                                  padding: '1px 5px',
-                                  flexShrink: 0,
-                                }}
-                              >
-                                NEW
-                              </span>
+                              <span className="badge badge--accent">New</span>
                             ) : null}
                           </div>
                         ))}
@@ -403,9 +327,7 @@ export function RenderProgress(): React.ReactElement {
               ) : assetsQuery.isPending ? (
                 <LoadingState label="Loading artwork…" />
               ) : (
-                <p style={{ color: '#666', fontSize: 12 }}>
-                  No artwork was picked for this job.
-                </p>
+                <p className="tiny">No artwork was picked for this job.</p>
               )}
             </section>
           ) : null}
@@ -418,7 +340,8 @@ export function RenderProgress(): React.ReactElement {
                 onClick={() => void handleCancel()}
                 disabled={!!actionBusy}
                 aria-busy={actionBusy === 'cancel'}
-                style={{ marginTop: 24, padding: '10px 20px', backgroundColor: '#e74c3c20', color: '#e74c3c', border: '1px solid #e74c3c', borderRadius: 8, fontSize: 13, fontWeight: 600 }}
+                className="btn btn--danger"
+                style={{ marginTop: 26 }}
               >
                 {actionBusy === 'cancel' ? '⏳ Cancelling…' : 'Cancel Job'}
               </button>

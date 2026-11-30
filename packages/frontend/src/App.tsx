@@ -12,11 +12,11 @@ import { SettingsPage } from './pages/Settings.js';
 
 function NotFound(): React.ReactElement {
   return (
-    <div style={{ textAlign: 'center', padding: '60px 0', color: '#888' }}>
-      <div style={{ fontSize: 48, marginBottom: 12 }}>🧭</div>
-      <h1 style={{ fontSize: 24, color: '#fff', marginBottom: 8 }}>Page not found</h1>
-      <p style={{ fontSize: 13, marginBottom: 20 }}>The page you were looking for does not exist.</p>
-      <Link to="/" style={{ color: '#4A90D9', fontWeight: 600 }}>← Back to Dashboard</Link>
+    <div className="empty-state">
+      <div className="empty-state-icon">🧭</div>
+      <h1 style={{ fontSize: 22, color: 'var(--text)', marginBottom: 8 }}>Page not found</h1>
+      <p style={{ marginBottom: 20 }}>The page you were looking for does not exist.</p>
+      <Link to="/" className="btn btn--secondary">← Back to Dashboard</Link>
     </div>
   );
 }

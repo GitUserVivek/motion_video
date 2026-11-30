@@ -53,122 +53,113 @@ export function CreateInput(): React.ReactElement {
   }
 
   return (
-    <div style={{ maxWidth: 640 }}>
-      <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 8, color: '#fff' }}>Create Video</h1>
-      <p style={{ color: '#666', marginBottom: 24, fontSize: 13 }}>
-        Start from a topic or bring your own narration script.
-      </p>
+    <div className="page">
+      <header className="page-head">
+        <div>
+          <span className="badge badge--accent">Step 1 of 3</span>
+          <h1 className="page-title" style={{ marginTop: 10 }}>Create Video</h1>
+          <p className="page-subtitle">Start from a topic or bring your own narration script.</p>
+        </div>
+      </header>
 
       <form onSubmit={(event) => void handleSubmit(event)}>
         {/* Language */}
-        <div style={{ marginBottom: 24 }}>
-          <label style={labelStyle}>Video Language</label>
-          <div style={{ display: 'flex', gap: 8 }}>
-            {LANGUAGES.map((entry) => (
-              <button
-                key={entry.code}
-                type="button"
-                onClick={() => setVideoConfig({
-                  language: entry.code,
-                  // The voice has to be able to speak the script; an English
-                  // voice reading Marathi produces gibberish audio.
-                  voice: defaultVoiceFor(entry.code),
-                })}
-                disabled={loading}
-                aria-pressed={language.code === entry.code}
-                style={{
-                  flex: '1 1 140px', padding: '10px 12px', borderRadius: 8,
-                  border: `1px solid ${language.code === entry.code ? '#4A90D9' : '#3a3a5a'}`,
-                  backgroundColor: language.code === entry.code ? '#4A90D920' : '#1e1e36',
-                  color: language.code === entry.code ? '#4A90D9' : '#a0a0c0',
-                  fontWeight: 700, fontSize: 14,
-                }}
-              >
-                {entry.nativeLabel}
-                {entry.code === 'mr' ? ' · Marathi' : ''}
-              </button>
-            ))}
-          </div>
-          <p style={{ fontSize: 12, color: '#666', marginTop: 8, marginBottom: 0 }}>
-            Script, narration and on-screen text will all be in {language.nativeLabel}.
-          </p>
-        </div>
-
-        {/* Mode Toggle */}
-        <div className="mode-toggle" style={{ marginBottom: 28 }}>
-          {(['topic', 'own-script'] as const).map((m) => (
-            <button
-              key={m}
-              type="button"
-              onClick={() => setMode(m)}
-              aria-pressed={activeMode === m}
-              style={{
-                padding: '10px 12px', borderRadius: 8, border: 'none',
-                backgroundColor: activeMode === m ? '#4A90D9' : '#1e1e36',
-                color: activeMode === m ? '#fff' : '#a0a0c0',
-                fontWeight: 600, fontSize: 14,
-              }}
-            >
-              {m === 'topic' ? '💡 Generate from Topic' : '📝 Use My Script'}
-            </button>
-          ))}
-        </div>
-
-        {activeMode === 'topic' ? (
-          <div>
-            <label htmlFor="video-topic" style={labelStyle}>Educational Topic</label>
-            <input
-              id="video-topic"
-              value={topic}
-              onChange={(e) => setTopic(e.target.value)}
-              placeholder={marathi
-                ? 'उदा. प्रकाशसंश्लेषण कसे होते?'
-                : 'e.g. How does photosynthesis work?'}
-              disabled={loading}
-              style={{ marginBottom: 8 }}
-            />
-            <p style={{ fontSize: 12, color: '#666', marginBottom: 20 }}>
-              AI will write a {videoConfig.duration}-second {language.nativeLabel} educational script based on this topic.
-            </p>
-          </div>
-        ) : (
-          <div>
-            <div className="mode-toggle" style={{ marginBottom: 12 }}>
-              {(['preserve', 'improve'] as const).map((m) => (
+        <div className="card">
+          <div className="field">
+            <span className="field-label">Video language</span>
+            <div className="segmented">
+              {LANGUAGES.map((entry) => (
                 <button
-                  key={m}
+                  key={entry.code}
                   type="button"
-                  onClick={() => setOwnScriptMode(m)}
-                  aria-pressed={ownScriptMode === m}
-                  style={{
-                    padding: '8px 0', borderRadius: 6, border: 'none',
-                    backgroundColor: ownScriptMode === m ? '#4A90D920' : 'transparent',
-                    color: ownScriptMode === m ? '#4A90D9' : '#888',
-                    fontWeight: 600, fontSize: 13,
-                    borderBottom: `2px solid ${ownScriptMode === m ? '#4A90D9' : 'transparent'}`,
-                  }}
+                  onClick={() => setVideoConfig({
+                    language: entry.code,
+                    // The voice has to be able to speak the script; an English
+                    // voice reading Marathi produces gibberish audio.
+                    voice: defaultVoiceFor(entry.code),
+                  })}
+                  disabled={loading}
+                  aria-pressed={language.code === entry.code}
+                  className={`segment${language.code === entry.code ? ' is-active' : ''}`}
                 >
-                  {m === 'preserve' ? '🔒 Preserve (fix only)' : '✨ Improve (rewrite)'}
+                  {entry.nativeLabel}
+                  {entry.code === 'mr' ? ' · Marathi' : ''}
                 </button>
               ))}
             </div>
-            <label htmlFor="own-script" style={labelStyle}>Your Narration Script</label>
-            <textarea
-              id="own-script"
-              value={ownScriptContent}
-              onChange={(e) => setOwnScript(e.target.value)}
-              rows={10}
-              placeholder={marathi
-                ? 'तुमची मराठी स्क्रिप्ट येथे पेस्ट करा…'
-                : 'Paste your educational script here…'}
-              disabled={loading}
-              style={{ marginBottom: 8, resize: 'vertical' }}
-            />
-            <p style={{ fontSize: 12, color: '#666', marginBottom: 20 }}>
-              {ownWordCount} {ownWordCount === 1 ? 'word' : 'words'}
+            <p className="field-hint">
+              Script, narration and on-screen text will all be in {language.nativeLabel}.
             </p>
           </div>
-        )}
+
+          {/* Mode Toggle */}
+          <div className="field">
+            <span className="field-label">Source</span>
+            <div className="segmented">
+              {(['topic', 'own-script'] as const).map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => setMode(m)}
+                  aria-pressed={activeMode === m}
+                  className={`segment segment--solid${activeMode === m ? ' is-active' : ''}`}
+                >
+                  {m === 'topic' ? '💡 Generate from Topic' : '📝 Use My Script'}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {activeMode === 'topic' ? (
+            <div className="field" style={{ marginBottom: 0 }}>
+              <label htmlFor="video-topic" className="field-label">Educational topic</label>
+              <input
+                id="video-topic"
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                placeholder={marathi
+                  ? 'उदा. प्रकाशसंश्लेषण कसे होते?'
+                  : 'e.g. How does photosynthesis work?'}
+                disabled={loading}
+              />
+              <p className="field-hint">
+                AI will write a {videoConfig.duration}-second {language.nativeLabel} educational
+                script based on this topic.
+              </p>
+            </div>
+          ) : (
+            <div className="field" style={{ marginBottom: 0 }}>
+              <div className="tabs">
+                {(['preserve', 'improve'] as const).map((m) => (
+                  <button
+                    key={m}
+                    type="button"
+                    onClick={() => setOwnScriptMode(m)}
+                    aria-pressed={ownScriptMode === m}
+                    className={`tab${ownScriptMode === m ? ' is-active' : ''}`}
+                  >
+                    {m === 'preserve' ? '🔒 Preserve (fix only)' : '✨ Improve (rewrite)'}
+                  </button>
+                ))}
+              </div>
+              <label htmlFor="own-script" className="field-label">Your narration script</label>
+              <textarea
+                id="own-script"
+                value={ownScriptContent}
+                onChange={(e) => setOwnScript(e.target.value)}
+                rows={10}
+                placeholder={marathi
+                  ? 'तुमची मराठी स्क्रिप्ट येथे पेस्ट करा…'
+                  : 'Paste your educational script here…'}
+                disabled={loading}
+                style={{ resize: 'vertical', lineHeight: 1.7 }}
+              />
+              <p className="field-hint">
+                {ownWordCount} {ownWordCount === 1 ? 'word' : 'words'}
+              </p>
+            </div>
+          )}
+        </div>
 
         {error && <ErrorNotice message={error} />}
 
@@ -176,7 +167,8 @@ export function CreateInput(): React.ReactElement {
           type="submit"
           disabled={loading}
           aria-busy={loading}
-          style={primaryBtn}
+          className="btn btn--primary btn--block"
+          style={{ marginTop: 20 }}
         >
           {loading
             ? '⏳ Processing…'
@@ -186,7 +178,7 @@ export function CreateInput(): React.ReactElement {
         </button>
 
         {loading && (
-          <p style={{ color: '#666', fontSize: 12, textAlign: 'center', marginTop: 10 }}>
+          <p className="tiny center" style={{ marginTop: 10 }}>
             This can take a little while while the local model writes and checks the script.
           </p>
         )}
@@ -194,6 +186,3 @@ export function CreateInput(): React.ReactElement {
     </div>
   );
 }
-
-const labelStyle: React.CSSProperties = { display: 'block', fontSize: 13, color: '#a0a0c0', marginBottom: 6, fontWeight: 600 };
-const primaryBtn: React.CSSProperties = { width: '100%', padding: '14px', backgroundColor: '#4A90D9', color: '#fff', border: 'none', borderRadius: 10, fontSize: 16, fontWeight: 700 };

@@ -140,37 +140,42 @@ export function ScriptEditor(): React.ReactElement {
   }
 
   return (
-    <div style={{ maxWidth: 720 }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, marginBottom: 24 }}>
+    <div className="page page--wide">
+      <header className="page-head">
         <div>
-          <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 4, color: '#fff' }}>Review Script</h1>
-          <p style={{ color: '#666', fontSize: 13 }}>Edit the script below, then approve it to continue.</p>
+          <span className="badge badge--accent">Step 2 of 3</span>
+          <h1 className="page-title" style={{ marginTop: 10 }}>Review Script</h1>
+          <p className="page-subtitle">Edit the script below, then approve it to continue.</p>
         </div>
-        <Link to="/create" style={{ fontSize: 13, color: '#a0a0c0', whiteSpace: 'nowrap' }}>← Start over</Link>
+        <Link to="/create" className="page-link">← Start over</Link>
+      </header>
+
+      <div className="card">
+        <label htmlFor="script-content" className="sr-only">Narration script</label>
+        <textarea
+          id="script-content"
+          value={script.content}
+          onChange={(e) => updateScriptContent(e.target.value)}
+          rows={16}
+          disabled={!!loading}
+          style={{ resize: 'vertical', lineHeight: 1.8, fontSize: 15 }}
+        />
+
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 }}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <span className="chip chip--plain">{wordCount} words</span>
+            <span className="chip chip--plain">~{estDuration}s estimated</span>
+          </div>
+        </div>
       </div>
 
-      <label htmlFor="script-content" className="sr-only">Narration script</label>
-      <textarea
-        id="script-content"
-        value={script.content}
-        onChange={(e) => updateScriptContent(e.target.value)}
-        rows={16}
-        disabled={!!loading}
-        style={{ marginBottom: 8, resize: 'vertical', lineHeight: 1.7, fontSize: 15 }}
-      />
-
-      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, color: '#666', marginBottom: 20 }}>
-        <span>{wordCount} words</span>
-        <span>~{estDuration}s estimated</span>
-      </div>
-
-      <section style={assetCard}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16 }}>
-          <div>
-            <h2 style={{ fontSize: 15, fontWeight: 700, color: '#e0e0f0', marginBottom: 4 }}>
-              Your images <span style={{ color: '#666', fontWeight: 500 }}>(optional)</span>
+      <section className="card">
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 16, flexWrap: 'wrap' }}>
+          <div className="grow">
+            <h2 style={{ fontSize: 15, fontWeight: 700, color: 'var(--text)', marginBottom: 4 }}>
+              Your images <span style={{ color: 'var(--dim)', fontWeight: 500 }}>(optional)</span>
             </h2>
-            <p style={{ color: '#8f8faa', fontSize: 12, lineHeight: 1.6, margin: 0 }}>
+            <p className="field-hint" style={{ marginTop: 0 }}>
               Add PNG, JPEG, or WebP images you want the video to use. Multiple images are supported.
               They will only appear in scenes where their content matches; they are analyzed once when the
               storyboard is planned.
@@ -178,9 +183,9 @@ export function ScriptEditor(): React.ReactElement {
           </div>
           <label
             htmlFor="script-assets"
+            className="btn btn--secondary btn--small"
             style={{
-              ...assetAddButton,
-              opacity: assetBusy || assets.length >= MAX_SCRIPT_ASSETS ? 0.55 : 1,
+              opacity: assetBusy || assets.length >= MAX_SCRIPT_ASSETS ? 0.45 : 1,
               pointerEvents: assetBusy || assets.length >= MAX_SCRIPT_ASSETS ? 'none' : 'auto',
             }}
           >
@@ -197,23 +202,25 @@ export function ScriptEditor(): React.ReactElement {
           />
         </div>
 
-        {assetError && <p style={{ color: '#e74c3c', fontSize: 12, marginBottom: 0 }}>{assetError}</p>}
+        {assetError && <p style={{ color: 'var(--bad)', fontSize: 12, marginTop: 10 }}>{assetError}</p>}
 
         {assets.length > 0 ? (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(128px, 1fr))', gap: 10, marginTop: 14 }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 10, marginTop: 16 }}>
             {assets.map((asset) => (
-              <div key={asset.id} style={assetTile}>
-                <img
-                  src={asset.previewUrl}
-                  alt={asset.caption ?? asset.fileName}
-                  style={{ width: '100%', height: 84, objectFit: 'cover', borderRadius: 7, backgroundColor: '#0f0f1e' }}
-                />
-                <div style={{ padding: '7px 2px 2px' }}>
-                  <div style={{ color: '#d8d8e8', fontSize: 11, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }} title={asset.fileName}>
+              <div key={asset.id} className="tile" style={{ cursor: 'default' }}>
+                <div className="tile-media" style={{ height: 84 }}>
+                  <img
+                    src={asset.previewUrl}
+                    alt={asset.caption ?? asset.fileName}
+                    style={{ objectFit: 'cover' }}
+                  />
+                </div>
+                <div style={{ padding: '2px 2px 0' }}>
+                  <div className="tile-cap" style={{ color: 'var(--text)', fontSize: 11 }} title={asset.fileName}>
                     {asset.fileName}
                   </div>
                   {asset.caption && asset.caption !== asset.fileName ? (
-                    <div style={{ color: '#77778f', fontSize: 10, lineHeight: 1.3, marginTop: 2, maxHeight: 26, overflow: 'hidden' }}>
+                    <div className="tile-cap" style={{ marginTop: 2, fontSize: 10, lineHeight: 1.35 }}>
                       {asset.caption}
                     </div>
                   ) : null}
@@ -221,7 +228,8 @@ export function ScriptEditor(): React.ReactElement {
                     type="button"
                     onClick={() => void handleRemoveAsset(asset.id)}
                     disabled={assetBusy}
-                    style={removeButton}
+                    className="btn btn--ghost btn--small"
+                    style={{ marginTop: 6, padding: '3px 8px', fontSize: 10, color: 'var(--bad)' }}
                   >
                     Remove
                   </button>
@@ -230,7 +238,7 @@ export function ScriptEditor(): React.ReactElement {
             ))}
           </div>
         ) : (
-          <p style={{ color: '#666', fontSize: 12, margin: '12px 0 0' }}>
+          <p className="tiny" style={{ marginTop: 14 }}>
             No optional images added. The automatic artwork library will be used.
           </p>
         )}
@@ -238,12 +246,13 @@ export function ScriptEditor(): React.ReactElement {
 
       {error && <ErrorNotice message={error} />}
 
-      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+      <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 20 }}>
         <button
           type="button"
           onClick={() => void handleRegenerate('preserve')}
           disabled={!!loading || assetBusy}
-          style={{ ...secondaryBtn, flex: '1 1 130px' }}
+          className="btn btn--secondary"
+          style={{ flex: '1 1 140px' }}
         >
           {loading === 'rewriting' ? '⏳' : '🔧'} Fix Grammar
         </button>
@@ -251,7 +260,8 @@ export function ScriptEditor(): React.ReactElement {
           type="button"
           onClick={() => void handleRegenerate('improve')}
           disabled={!!loading || assetBusy}
-          style={{ ...secondaryBtn, flex: '1 1 130px' }}
+          className="btn btn--secondary"
+          style={{ flex: '1 1 140px' }}
         >
           {loading === 'rewriting' ? '⏳' : '✨'} Improve
         </button>
@@ -260,24 +270,18 @@ export function ScriptEditor(): React.ReactElement {
           onClick={() => void handleApprove()}
           disabled={!canApprove}
           aria-busy={loading === 'approving'}
-          style={{ ...primaryBtn, flex: '2 1 220px' }}
+          className="btn btn--primary"
+          style={{ flex: '2 1 240px' }}
         >
           {loading === 'approving' ? '⏳ Approving…' : '✅ Approve & Continue'}
         </button>
       </div>
 
       {!script.content.trim() && (
-        <p style={{ color: '#c9a227', fontSize: 12, marginTop: 12 }}>
+        <p style={{ color: 'var(--warn)', fontSize: 12, marginTop: 12 }}>
           Add some narration before approving the script.
         </p>
       )}
     </div>
   );
 }
-
-const primaryBtn: React.CSSProperties = { padding: '12px', backgroundColor: '#4A90D9', color: '#fff', border: 'none', borderRadius: 8, fontSize: 14, fontWeight: 700 };
-const secondaryBtn: React.CSSProperties = { padding: '12px', backgroundColor: '#1e1e36', color: '#a0a0c0', border: '1px solid #3a3a5a', borderRadius: 8, fontSize: 14, fontWeight: 600 };
-const assetCard: React.CSSProperties = { backgroundColor: '#16162a', border: '1px solid #2a2a44', borderRadius: 12, padding: 16, marginBottom: 20 };
-const assetAddButton: React.CSSProperties = { padding: '9px 12px', borderRadius: 8, backgroundColor: '#4A90D920', color: '#8fb4ff', border: '1px solid #4A90D9', fontSize: 12, fontWeight: 700, whiteSpace: 'nowrap', cursor: 'pointer' };
-const assetTile: React.CSSProperties = { padding: 6, borderRadius: 9, backgroundColor: '#0f0f1e', border: '1px solid #2a2a44' };
-const removeButton: React.CSSProperties = { marginTop: 4, padding: 0, border: 'none', background: 'transparent', color: '#e07a7a', fontSize: 10, cursor: 'pointer' };

@@ -93,7 +93,13 @@ export function History(): React.ReactElement {
 
   return (
     <div>
-      <h1 style={{ fontSize: 28, fontWeight: 800, marginBottom: 24, color: '#fff' }}>Generation History</h1>
+      <header className="page-head">
+        <div>
+          <h1 className="page-title">Generation History</h1>
+          <p className="page-subtitle">Every render on this machine, finished or still running.</p>
+        </div>
+        <Link to="/create" className="btn btn--primary btn--small">+ New video</Link>
+      </header>
 
       {videosQuery.isError && (
         <ErrorNotice
@@ -110,38 +116,33 @@ export function History(): React.ReactElement {
       {actionError && <ErrorNotice message={actionError} />}
 
       {activeJobs.length > 0 && (
-        <section style={{ marginBottom: 24 }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, color: '#a0a0c0', margin: '0 0 12px' }}>
-            In progress
-          </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <section className="section">
+          <div className="section-head">
+            <h2 className="section-title">In progress</h2>
+          </div>
+          <div className="list">
             {activeJobs.map((job) => (
-              <div key={job.jobId} style={rowStyle}>
-                <div style={{ flex: 1, minWidth: 180 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-                    <span style={{ fontSize: 11, fontWeight: 800, letterSpacing: 0.5, color: '#4A90D9' }}>
-                      {job.status.toUpperCase()}
-                    </span>
-                    <code style={{ fontSize: 11, color: '#555' }}>{job.jobId}</code>
+              <div key={job.jobId} className="row-card">
+                <div className="grow" style={{ minWidth: 200 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, flexWrap: 'wrap' }}>
+                    <span className="badge badge--accent">{job.status}</span>
+                    <code className="mono">{job.jobId}</code>
                   </div>
-                  <div style={{ fontSize: 13, color: '#d0d0e0', marginBottom: 8 }}>
+                  <div className="row-title" style={{ fontSize: 13, fontWeight: 600 }}>
                     {STEP_LABELS[job.currentStep] ?? job.currentStep}
                   </div>
-                  <div style={{ height: 5, borderRadius: 5, backgroundColor: '#2a2a4a', overflow: 'hidden' }}>
-                    <div style={{
-                      height: '100%', width: `${Math.round(job.progress)}%`,
-                      backgroundColor: '#4A90D9', borderRadius: 5,
-                    }} />
+                  <div className="progress progress--thin" style={{ marginTop: 9 }}>
+                    <div className="progress-fill" style={{ width: `${Math.round(job.progress)}%` }} />
                   </div>
                 </div>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexShrink: 0 }}>
-                  <span style={{ fontSize: 12, fontWeight: 700, color: '#4A90D9' }}>
+                <div className="row" style={{ flexShrink: 0 }}>
+                  <span className="progress-pct" style={{ color: 'var(--accent-bright)' }}>
                     {Math.round(job.progress)}%
                   </span>
                   <button
                     type="button"
                     onClick={() => handleOpenJob(job.jobId)}
-                    style={btnSmall}
+                    className="btn btn--secondary btn--small"
                   >
                     View progress →
                   </button>
@@ -155,92 +156,83 @@ export function History(): React.ReactElement {
       {videosQuery.isPending ? (
         <LoadingState label="Loading videos…" />
       ) : videos?.length ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-          {videos.map((v) => (
-            <div key={v.id} style={rowStyle}>
-              <button
-                type="button"
-                onClick={() => setPlaying(v)}
-                aria-label={`Play ${v.title}`}
-                style={{
-                  position: 'relative', padding: 0, border: 'none', background: 'none',
-                  cursor: 'pointer', flexShrink: 0, lineHeight: 0,
-                }}
-              >
-                {v.thumbnailUrl ? (
-                  <img src={v.thumbnailUrl} alt="" style={{ width: 80, height: 48, borderRadius: 6, objectFit: 'cover', display: 'block' }} />
-                ) : (
-                  <div style={{ width: 80, height: 48, borderRadius: 6, backgroundColor: '#2a2a4a' }} />
-                )}
-                <span
-                  style={{
-                    position: 'absolute', inset: 0, display: 'flex',
-                    alignItems: 'center', justifyContent: 'center',
-                    backgroundColor: 'rgba(0,0,0,0.35)', borderRadius: 6,
-                    color: '#fff', fontSize: 16, lineHeight: 1,
-                  }}
-                >
-                  ▶
-                </span>
-              </button>
-              <div style={{ flex: 1, minWidth: 160 }}>
-                <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{v.title}</div>
-                <div style={{ fontSize: 12, color: '#666' }}>
-                  {v.durationSeconds.toFixed(0)}s • {(v.sizeBytes / 1024 / 1024).toFixed(2)} MB • {new Date(v.createdAt).toLocaleString()}
-                </div>
-              </div>
-              <div style={{ display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap' }}>
-                <button type="button" onClick={() => setPlaying(v)} style={btnSmall}>▶ Play</button>
-                <a href={api.downloadUrl(v.id)} style={btnSmall}>↓ Download</a>
+        <section className="section">
+          <div className="section-head">
+            <h2 className="section-title">Videos</h2>
+            <span className="tiny">{videos.length} total</span>
+          </div>
+          <div className="list">
+            {videos.map((v) => (
+              <div key={v.id} className="row-card">
                 <button
                   type="button"
-                  onClick={() => void handleDelete(v.id)}
-                  disabled={deleting === v.id}
-                  aria-label={`Delete ${v.title}`}
-                  style={{ ...btnSmall, color: '#e74c3c', borderColor: '#e74c3c', backgroundColor: 'transparent' }}
+                  onClick={() => setPlaying(v)}
+                  aria-label={`Play ${v.title}`}
+                  className="thumb"
                 >
-                  {deleting === v.id ? '…' : '🗑'}
+                  {v.thumbnailUrl ? (
+                    <img src={v.thumbnailUrl} alt="" />
+                  ) : (
+                    <span className="thumb-fallback" />
+                  )}
+                  <span className="thumb-play" aria-hidden="true">▶</span>
                 </button>
+                <div className="grow" style={{ minWidth: 160 }}>
+                  <div className="row-title" style={{ fontSize: 15, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {v.title}
+                  </div>
+                  <div className="row-meta">
+                    {v.durationSeconds.toFixed(0)}s · {(v.sizeBytes / 1024 / 1024).toFixed(2)} MB ·{' '}
+                    {new Date(v.createdAt).toLocaleString()}
+                  </div>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexShrink: 0, flexWrap: 'wrap' }}>
+                  <button type="button" onClick={() => setPlaying(v)} className="btn btn--secondary btn--small">
+                    ▶ Play
+                  </button>
+                  <a href={api.downloadUrl(v.id)} className="btn btn--secondary btn--small">↓ Download</a>
+                  <button
+                    type="button"
+                    onClick={() => void handleDelete(v.id)}
+                    disabled={deleting === v.id}
+                    aria-label={`Delete ${v.title}`}
+                    className="btn btn--danger btn--small"
+                  >
+                    {deleting === v.id ? '…' : '🗑'}
+                  </button>
+                </div>
               </div>
-            </div>
-          ))}
-        </div>
+            ))}
+          </div>
+        </section>
       ) : !hasNothing ? (
-        <p style={{ fontSize: 13, color: '#666' }}>No completed videos yet.</p>
+        <p className="tiny">No completed videos yet.</p>
       ) : null}
 
       {failedJobs.length > 0 && (
-        <section style={{ marginTop: videos?.length || activeJobs.length ? 24 : 0 }}>
-          <h2 style={{ fontSize: 16, fontWeight: 700, color: '#a0a0c0', margin: '0 0 12px' }}>
-            Failed renders
-          </h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <section className="section" style={{ marginTop: videos?.length || activeJobs.length ? 24 : 0 }}>
+          <div className="section-head">
+            <h2 className="section-title">Failed renders</h2>
+          </div>
+          <div className="list">
             {failedJobs.map((job) => (
-              <div key={job.jobId} style={rowStyle}>
-                <div style={{ flex: 1, minWidth: 180 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-                    <span style={{
-                      fontSize: 11, fontWeight: 800, letterSpacing: 0.5,
-                      color: job.status === 'failed' ? '#e74c3c' : '#c9a227',
-                    }}>
-                      {job.status.toUpperCase()}
+              <div key={job.jobId} className="row-card" style={{ alignItems: 'flex-start' }}>
+                <div className="grow" style={{ minWidth: 200 }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6, flexWrap: 'wrap' }}>
+                    <span className={`badge ${job.status === 'failed' ? 'badge--bad' : 'badge--warn'}`}>
+                      {job.status}
                     </span>
-                    <code style={{ fontSize: 11, color: '#555' }}>{job.jobId}</code>
+                    <code className="mono">{job.jobId}</code>
                   </div>
-                  <pre style={{
-                    margin: 0, fontSize: 11, lineHeight: 1.5, color: '#d9a0a0',
-                    fontFamily: 'ui-monospace, SFMono-Regular, Menlo, monospace',
-                    whiteSpace: 'pre-wrap', wordBreak: 'break-word', maxHeight: 160, overflow: 'auto',
-                  }}>
-                    {job.error ?? 'No error message recorded.'}
-                  </pre>
+                  <pre className="error-pre">{job.error ?? 'No error message recorded.'}</pre>
                 </div>
                 <button
                   type="button"
                   onClick={() => void handleResume(job.jobId)}
                   disabled={resuming === job.jobId}
                   aria-busy={resuming === job.jobId}
-                  style={{ ...btnSmall, flexShrink: 0 }}
+                  className="btn btn--secondary btn--small"
+                  style={{ flexShrink: 0 }}
                 >
                   {resuming === job.jobId ? '…' : '↻ Resume'}
                 </button>
@@ -251,41 +243,22 @@ export function History(): React.ReactElement {
       )}
 
       {hasNothing && (
-        <div style={{ textAlign: 'center', padding: '60px 0', color: '#555' }}>
-          <div style={{ fontSize: 48, marginBottom: 12 }}>🎬</div>
-          <p>No videos yet. <Link to="/create" style={{ color: '#4A90D9' }}>Create your first one.</Link></p>
+        <div className="empty-state card card--flat">
+          <div className="empty-state-icon">🎬</div>
+          <p>No videos yet. <Link to="/create">Create your first one.</Link></p>
         </div>
       )}
 
       {playing && (
-        <div
-          onClick={() => setPlaying(null)}
-          style={{
-            position: 'fixed', inset: 0, zIndex: 1000,
-            backgroundColor: 'rgba(0,0,0,0.8)',
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-            padding: 24,
-          }}
-        >
-          <div
-            onClick={(event) => event.stopPropagation()}
-            style={{
-              width: '100%', maxWidth: 560,
-              backgroundColor: '#16162a',
-              border: '1px solid #2a2a4a',
-              borderRadius: 14,
-              padding: 16,
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
-              <div style={{ flex: 1, minWidth: 0, fontWeight: 700, fontSize: 14, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                {playing.title}
-              </div>
+        <div className="modal-backdrop" onClick={() => setPlaying(null)}>
+          <div className="modal" onClick={(event) => event.stopPropagation()}>
+            <div className="modal-head">
+              <div className="modal-title">{playing.title}</div>
               <button
                 type="button"
                 onClick={() => setPlaying(null)}
                 aria-label="Close player"
-                style={{ ...btnSmall, padding: '4px 10px' }}
+                className="btn btn--ghost btn--small"
               >
                 ✕
               </button>
@@ -302,11 +275,3 @@ export function History(): React.ReactElement {
     </div>
   );
 }
-
-const rowStyle: React.CSSProperties = {
-  display: 'flex', alignItems: 'center', gap: 16, flexWrap: 'wrap',
-  padding: '16px 20px', backgroundColor: '#1e1e36',
-  borderRadius: 10, border: '1px solid #2a2a4a',
-};
-
-const btnSmall: React.CSSProperties = { padding: '6px 14px', borderRadius: 6, border: '1px solid #3a3a5a', backgroundColor: '#2a2a4a', color: '#a0a0c0', fontSize: 12, fontWeight: 600, textDecoration: 'none', cursor: 'pointer', whiteSpace: 'nowrap' };

@@ -8,15 +8,10 @@ import { ErrorNotice, LoadingState, errorMessage } from '../components/Feedback.
 
 function ServiceBadge({ ok, label }: { ok: boolean; label: string }): React.ReactElement {
   return (
-    <div style={{
-      display: 'flex', alignItems: 'center', gap: 8,
-      padding: '8px 14px', borderRadius: 8,
-      backgroundColor: ok ? '#2ecc7120' : '#e74c3c20',
-      border: `1px solid ${ok ? '#2ecc71' : '#e74c3c'}`,
-      fontSize: 13, color: ok ? '#2ecc71' : '#e74c3c',
-    }}>
-      <span>{ok ? '✓' : '✗'}</span> {label}
-    </div>
+    <span className={`chip ${ok ? 'chip--ok' : 'chip--bad'}`}>
+      <span className="chip-dot" aria-hidden="true" />
+      {label}
+    </span>
   );
 }
 
@@ -47,16 +42,26 @@ export function Dashboard(): React.ReactElement {
 
   return (
     <div>
-      <h1 style={{ fontSize: 32, fontWeight: 800, marginBottom: 8, color: '#fff' }}>
-        🎬 Anupam Classes
-      </h1>
-      <p style={{ color: '#888', marginBottom: 32 }}>
-        Local AI-powered educational video generator
-      </p>
+      <section className="hero">
+        <span className="badge badge--accent">🎬 Local AI studio</span>
+        <h1 className="hero-title" style={{ marginTop: 14 }}>Anupam Classes</h1>
+        <p className="hero-sub">
+          Turn a topic or your own narration into a finished educational video — script,
+          voice, artwork and render, all on this machine.
+        </p>
+        <div className="hero-row">
+          <Link to="/create" onClick={reset} className="btn btn--primary">
+            ✨ Create a video
+          </Link>
+          <Link to="/history" className="btn btn--secondary">Open history</Link>
+        </div>
+      </section>
 
       {/* Service Health */}
-      <section style={{ marginBottom: 40 }}>
-        <h2 style={{ fontSize: 16, color: '#a0a0c0', marginBottom: 12, fontWeight: 600 }}>SERVICE HEALTH</h2>
+      <section className="section">
+        <div className="section-head">
+          <h2 className="section-title">Service health</h2>
+        </div>
         {healthQuery.isPending ? (
           <LoadingState label="Checking services…" />
         ) : healthQuery.isError ? (
@@ -65,7 +70,7 @@ export function Dashboard(): React.ReactElement {
             onRetry={() => void healthQuery.refetch()}
           />
         ) : health ? (
-          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
             <ServiceBadge ok={health.services.database} label="Database" />
             <ServiceBadge ok={health.services.llm} label="Local LLM" />
             <ServiceBadge ok={health.services.ffmpeg} label="FFmpeg" />
@@ -88,34 +93,28 @@ export function Dashboard(): React.ReactElement {
 
       {/* Active renders: lets a user return to a job after leaving the render screen. */}
       {activeJobs.length > 0 && (
-        <section style={{ marginBottom: 40 }}>
-          <h2 style={{ fontSize: 16, color: '#a0a0c0', marginBottom: 12, fontWeight: 600 }}>IN PROGRESS</h2>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <section className="section">
+          <div className="section-head">
+            <h2 className="section-title">In progress</h2>
+            <Link to="/history" className="section-action">All jobs →</Link>
+          </div>
+          <div className="list">
             {activeJobs.map((job) => (
               <Link
                 key={job.jobId}
                 to="/render"
                 onClick={() => setActiveJob(job.jobId)}
-                style={{
-                  display: 'flex', alignItems: 'center', gap: 16,
-                  padding: '14px 16px', backgroundColor: '#1e1e36', borderRadius: 10,
-                  border: '1px solid #2a2a4a', textDecoration: 'none', color: '#e0e0e0',
-                }}
+                className="row-card"
               >
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, marginBottom: 4 }}>
+                <div className="grow">
+                  <div className="row-title">
                     {STEP_LABELS[job.currentStep] ?? job.currentStep}
                   </div>
-                  <div style={{ height: 5, borderRadius: 5, backgroundColor: '#2a2a4a', overflow: 'hidden' }}>
-                    <div style={{
-                      height: '100%', width: `${Math.round(job.progress)}%`,
-                      backgroundColor: '#4A90D9', borderRadius: 5,
-                    }} />
+                  <div className="progress progress--thin" style={{ marginTop: 8 }}>
+                    <div className="progress-fill" style={{ width: `${Math.round(job.progress)}%` }} />
                   </div>
                 </div>
-                <span style={{ fontSize: 13, fontWeight: 700, color: '#4A90D9', flexShrink: 0 }}>
-                  {Math.round(job.progress)}% →
-                </span>
+                <span className="chip chip--accent">{Math.round(job.progress)}% →</span>
               </Link>
             ))}
           </div>
@@ -123,43 +122,29 @@ export function Dashboard(): React.ReactElement {
       )}
 
       {/* Quick Start */}
-      <section style={{ marginBottom: 40 }}>
-        <h2 style={{ fontSize: 16, color: '#a0a0c0', marginBottom: 12, fontWeight: 600 }}>QUICK START</h2>
-        <div className="quick-start-grid">
-          <Link
-            to="/create"
-            onClick={reset}
-            style={{
-              padding: '24px', borderRadius: 12,
-              backgroundColor: '#1e1e36', border: '1px solid #3a3a5a',
-              textDecoration: 'none', color: '#fff', textAlign: 'center',
-            }}
-          >
-            <div style={{ fontSize: 36, marginBottom: 8 }}>💡</div>
-            <div style={{ fontSize: 16, fontWeight: 700 }}>From Topic</div>
-            <div style={{ fontSize: 13, color: '#888', marginTop: 4 }}>AI generates your script</div>
+      <section className="section">
+        <div className="section-head">
+          <h2 className="section-title">Quick start</h2>
+        </div>
+        <div className="quick-grid">
+          <Link to="/create" onClick={reset} className="quick-card">
+            <span className="quick-icon" aria-hidden="true">💡</span>
+            <div className="quick-title">From Topic</div>
+            <div className="quick-sub">AI generates your script</div>
           </Link>
-          <Link
-            to="/create"
-            onClick={reset}
-            style={{
-              padding: '24px', borderRadius: 12,
-              backgroundColor: '#1e1e36', border: '1px solid #3a3a5a',
-              textDecoration: 'none', color: '#fff', textAlign: 'center',
-            }}
-          >
-            <div style={{ fontSize: 36, marginBottom: 8 }}>📝</div>
-            <div style={{ fontSize: 16, fontWeight: 700 }}>Own Script</div>
-            <div style={{ fontSize: 13, color: '#888', marginTop: 4 }}>Paste your narration</div>
+          <Link to="/create" onClick={reset} className="quick-card">
+            <span className="quick-icon" aria-hidden="true">📝</span>
+            <div className="quick-title">Own Script</div>
+            <div className="quick-sub">Paste your narration</div>
           </Link>
         </div>
       </section>
 
       {/* Recent Videos */}
-      <section>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <h2 style={{ fontSize: 16, color: '#a0a0c0', fontWeight: 600 }}>RECENT VIDEOS</h2>
-          <Link to="/history" style={{ fontSize: 13, color: '#4A90D9' }}>View all →</Link>
+      <section className="section" style={{ marginBottom: 0 }}>
+        <div className="section-head">
+          <h2 className="section-title">Recent videos</h2>
+          <Link to="/history" className="section-action">View all →</Link>
         </div>
 
         {videosQuery.isError ? (
@@ -170,22 +155,22 @@ export function Dashboard(): React.ReactElement {
         ) : videosQuery.isPending ? (
           <LoadingState label="Loading recent videos…" />
         ) : recentVideos.length === 0 ? (
-          <p style={{ fontSize: 13, color: '#666' }}>No videos yet. Create your first one above.</p>
+          <div className="card card--flat">
+            <p className="tiny">No videos yet. Create your first one above.</p>
+          </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <div className="list">
             {recentVideos.map((v) => (
-              <div key={v.id} style={{
-                display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12,
-                padding: '14px 16px', backgroundColor: '#1e1e36', borderRadius: 10,
-                border: '1px solid #2a2a4a',
-              }}>
-                <div style={{ minWidth: 0 }}>
-                  <div style={{ fontWeight: 600, fontSize: 14, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{v.title}</div>
-                  <div style={{ fontSize: 12, color: '#666', marginTop: 2 }}>
-                    {v.durationSeconds.toFixed(0)}s • {(v.sizeBytes / 1024 / 1024).toFixed(1)} MB
+              <div key={v.id} className="row-card">
+                <div className="grow">
+                  <div className="row-title" style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {v.title}
+                  </div>
+                  <div className="row-meta">
+                    {v.durationSeconds.toFixed(0)}s · {(v.sizeBytes / 1024 / 1024).toFixed(1)} MB
                   </div>
                 </div>
-                <a href={v.downloadUrl} style={{ color: '#4A90D9', fontSize: 13, flexShrink: 0 }}>↓ Download</a>
+                <a href={v.downloadUrl} className="btn btn--secondary btn--small">↓ Download</a>
               </div>
             ))}
           </div>
