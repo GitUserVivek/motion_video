@@ -79,3 +79,15 @@ auto/example-1890a90a.svg — iconify: arcticons:example (See icon set) by arcti
 auto/labeled-cube-d1dabba3.jpg — wikimedia: File:Labeled cube.jpg (CC0) by Brigban http://creativecommons.org/publicdomain/zero/1.0/deed.en
 auto/terracotta-architectural-plaque-with-lotus-and-palmette-desi-52eca39c.jpg — wikimedia: File:Terracotta architectural plaque with lotus and palmette designs MET DP258363.jpg (CC0) http://creativecommons.org/publicdomain/zero/1.0/deed.en
 auto/10th-aamdc-video-game-tournament-8953445-70d1db43.jpg — wikimedia: File:10th AAMDC Video Game Tournament (8953445).jpg (Public domain) by U.S. Army 10AAMDC by Pfc. Lilly Pendergrass
+auto/blocks-solid-d0175e06.svg — iconify: iconaut:blocks-solid (See icon set) by iconaut https://icon-sets.iconify.design/iconaut/
+auto/shape-solid-98aa6126.svg — iconify: fluent-mdl2:shape-solid (See icon set) by fluent-mdl2 https://icon-sets.iconify.design/fluent-mdl2/
+auto/microsoft-surface-with-touch-cover-2-62ffece4.jpg — wikimedia: File:Microsoft Surface with Touch Cover 2.jpg (CC BY 3.0) by Ians18 https://creativecommons.org/licenses/by/3.0
+auto/human-placenta-baby-side-be0bac85.jpg — wikimedia: File:Human placenta baby side.jpg (Public domain) by No machine-readable author provided. Habj assumed (based on copyright claims).
+auto/northern-line-retaining-walls-geograph-org-uk-1060940-174d5406.jpg — wikimedia: File:Northern Line Retaining Walls - geograph.org.uk - 1060940.jpg (CC BY-SA 2.0) by Martin Addison https://creativecommons.org/licenses/by-sa/2.0
+auto/polyhedron-with-no-vertex-visible-from-center-inside-corner-5420d8c2.png — wikimedia: File:Polyhedron with no vertex visible from center (inside corner).png (Public domain) by Ilmari Karonen
+auto/cnblue-20160227-come-together-in-guangzhou-0-c541ac0a.jpg — wikimedia: File:CNBLUE - 20160227 Come Together in Guangzhou 0.jpg (CC BY-SA 2.5) by Jinn https://creativecommons.org/licenses/by-sa/2.5
+auto/tetrahedron-vertices-edges-2b4df8da.png — wikimedia: File:Tetrahedron vertices edges.png (CC BY-SA 4.0) by Carsten Steger https://creativecommons.org/licenses/by-sa/4.0
+auto/23-0073817-convair-negative-image-convair-employee-tracing-p-dfb1a108.jpg — wikimedia: File:23 0073817 Convair Negative Image - Convair employee tracing part outline (54268188981).jpg (Public domain) by San Diego Air Space Museum Archives
+auto/multiple-faces-9952a1e9.jpg — wikimedia: File:Multiple faces.jpg (CC BY 2.0) by KylaBorg https://creativecommons.org/licenses/by/2.0
+auto/to-understand-part-three-07d59e2e.jpg — openverse: 0cb73e2b-513c-4bc4-b513-7990d31c170f (CC BY 2.0) by Mary Ellen Thomas https://creativecommons.org/licenses/by/2.0/
+auto/main-street-s-level-design-everything-i-learned-about-level--dc9585a3.jpg — openverse: 4b958c92-b6c9-4855-b78b-d2b127d70763 (CC BY-SA 2.0) by gruntzooki https://creativecommons.org/licenses/by-sa/2.0/
