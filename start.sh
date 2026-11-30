@@ -13,6 +13,13 @@ NC='\033[0m'
 PID_DIR="$SCRIPT_DIR/.pids"
 mkdir -p "$PID_DIR" logs
 
+# The backend needs Node 20+ (import attributes, --env-file). NODE_BIN overrides
+# the interpreter when the system `node` is older (e.g. Node 18 on Kaggle).
+NODE_BIN="${NODE_BIN:-node}"
+if ! "$NODE_BIN" -e "process.exit(+process.versions.node.split('.')[0] >= 20 ? 0 : 1)" 2>/dev/null; then
+  echo "  WARNING: $("$NODE_BIN" -v) is too old for the backend; set NODE_BIN to a Node 20+ binary"
+fi
+
 # ---------- 0. CUDA build environment ----------
 # node-llama-cpp's prebuilt CUDA binaries are compiled with CUDA 13.1; on hosts
 # with an older toolkit (e.g. Kaggle's 13.0) llama.cpp has to be compiled from
@@ -30,6 +37,13 @@ fi
 export NODE_LLAMA_CPP_CMAKE_OPTION_GGML_CUDA_NO_VMM="${NODE_LLAMA_CPP_CMAKE_OPTION_GGML_CUDA_NO_VMM:-ON}"
 if [[ -n "${CUDACXX:-}" ]]; then
   echo "  CUDA build env: CUDACXX=$CUDACXX CUDA_PATH=${CUDA_PATH:-}"
+fi
+# node-llama-cpp detects CUDA by looking for libcuda/libnvidia-ml on the library
+# search path. On Kaggle those driver libraries live in /usr/local/nvidia/lib64,
+# which is not in the default linker path, so without this the GPU is missed and
+# llama.cpp is built for Vulkan/CPU instead of the CUDA build we already have.
+if [[ -d /usr/local/nvidia/lib64 ]]; then
+  export LD_LIBRARY_PATH="/usr/local/nvidia/lib64:${LD_LIBRARY_PATH:-}"
 fi
 
 echo ""
@@ -59,7 +73,19 @@ echo -e "  ${GREEN}OK: Ready${NC}"
 
 # ---------- 2. Start backend ----------
 echo "[2/3] Starting backend server (port 3001)..."
-node --env-file-if-exists=.env packages/backend/dist/index.js >> logs/backend.log 2>&1 &
+# `--env-file-if-exists` needs Node 20.6+. On Node 18 fall back to loading the
+# same file through the shell so the backend still gets its configuration.
+ENV_ARGS=()
+if "$NODE_BIN" --env-file-if-exists=.env -e "" >/dev/null 2>&1; then
+  ENV_ARGS=(--env-file-if-exists=.env)
+elif [[ -f .env ]]; then
+  echo "  Node $("$NODE_BIN" -v) has no --env-file support; loading .env via shell"
+  set -a
+  # shellcheck disable=SC1091
+  source ./.env
+  set +a
+fi
+"$NODE_BIN" "${ENV_ARGS[@]}" packages/backend/dist/index.js >> logs/backend.log 2>&1 &
 BACKEND_PID=$!
 echo "$BACKEND_PID" > "$PID_DIR/backend.pid"
 

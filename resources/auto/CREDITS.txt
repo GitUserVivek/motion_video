@@ -1,0 +1,70 @@
+Anupam Classes — downloaded artwork credits
+
+Downloaded automatically for use inside generated videos.
+Reused files are listed once; keep this file with the assets.
+
+auto/3d-shapes-ba96f83e.png — wikimedia: File:3D Shapes.png (CC BY 4.0) by MamtaRani https://creativecommons.org/licenses/by/4.0
+auto/rotating-cube-smil-8de873fa.png — wikimedia: File:Rotating cube SMIL.svg (CC BY-SA 3.0) by Cmglee https://creativecommons.org/licenses/by-sa/3.0
+auto/352d-soamxs-support-section-engineer-3d-printed-face-masks-6-5deb301f.jpg — wikimedia: File:352d SOAMXS Support Section engineer 3D-printed face masks (6200006).jpg (Public domain) by U.S. Air Force photo by Airman 1st Class Joseph Barron
+auto/flat-surface-plateau-07ad73a9.jpg — wikimedia: File:Flat Surface plateau.jpg (CC BY-SA 4.0) by Rbutso https://creativecommons.org/licenses/by-sa/4.0
+auto/observable-sphere-for-3d-depth-a169c852.png — wikimedia: File:Observable sphere for 3d depth.png (CC BY-SA 4.0) by Pablo Carlos Budassi https://creativecommons.org/licenses/by-sa/4.0
+auto/klee-minty-cube-for-shadow-vertex-pivot-rule-30e5bf86.png — wikimedia: File:Klee-Minty-cube-for-shadow-vertex-pivot-rule.png (CC BY 4.0) by Sophie Huiberts https://creativecommons.org/licenses/by/4.0
+auto/diagram-of-point-inside-square-6b086378.png — wikimedia: File:Diagram of point inside square.svg (Public domain) by Creator:Ted Burke
+auto/the-purpose-of-foreign-policy-is-not-to-provide-an-outlet-fo-eb30ad38.jpg — openverse: 76855db7-6e51-497e-a025-90827fb28364 (CC BY 2.0) by QuotesEverlasting https://creativecommons.org/licenses/by/2.0/
+auto/shapes-0a9f66c9.svg — iconify: material-symbols:shapes (Apache-2.0) https://www.apache.org/licenses/LICENSE-2.0
+auto/cubical-b5352727.jpg — openverse: 4a4a9f8b-077c-41bb-9999-4a7dde2a4e72 (CC BY 2.0) by Kenny Nguyen Art https://creativecommons.org/licenses/by/2.0/
+auto/cube-with-rgb-faces-and-wy-comets-white-side-13e74e84.png — wikimedia: File:Cube with RGB faces and WY comets, white side.png (CC BY-SA 4.0) by Watchduck You can name the author as "T. Piesk", "Tilman Piesk" or "Watchduck". https://creativecommons.org/licenses/by-sa/4.0
+auto/medicina-memories-childhood-cc5e740f.jpg — openverse: 3ad5528f-dfba-4fa0-91c7-eeec2bd8a172 (CC BY 2.0) by the Italian voice https://creativecommons.org/licenses/by/2.0/
+auto/hollow-concrete-chamfered-cubes-texture-b4337d2f.jpg — openverse: e57c245c-5da0-4589-be56-eae33e5c08a6 (CC BY 2.0) by árticotropical https://creativecommons.org/licenses/by/2.0/
+auto/new-self-storage-building-takes-shape-geograph-org-uk-110934-b41ff76e.jpg — wikimedia: File:New Self-Storage Building Takes Shape - geograph.org.uk - 1109343.jpg (CC BY-SA 2.0) by David Lally https://creativecommons.org/licenses/by-sa/2.0
+auto/ice-e8641207.svg — openmoji: 1F9CA (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/ezimba-web-enter-the-matrix-tesselate-4x4-cd5f58bf.jpg — openverse: 4df91322-ef47-4cac-bd16-0553e26c7510 (CC BY 2.0) by krossbow https://creativecommons.org/licenses/by/2.0/
+auto/noun-project-checkmark-icon-1405610-cc-acd9c8f8.png — wikimedia: File:Noun Project checkmark icon 1405610 cc.svg (CC BY-SA 3.0) by joni https://creativecommons.org/licenses/by-sa/3.0
+auto/dog-a0113155.svg — openmoji: 1F415 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/grinning-cat-16198fff.svg — openmoji: 1F63A (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/emergency-exit-98df37ed.svg — openmoji: E201 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/mirror-4f419c57.svg — openmoji: 1FA9E (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/shape-d1bfba12.svg — iconify: mdi:shape (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
+auto/objects-2d420e27.svg — iconify: ix:objects (See icon set) by ix https://icon-sets.iconify.design/ix/
+auto/input-numbers-11174855.svg — openmoji: 1F522 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/railway-track-6b3e181d.svg — openmoji: 1F6E4 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/roadmap-0a3237e7.svg — iconify: mdi:roadmap (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
+auto/ladder-92578e31.svg — openmoji: 1FA9C (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/chart-increasing-with-yen-b87f11c7.svg — openmoji: 1F4B9 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/great-pyramid-of-giza-0d7f7c66.svg — openmoji: E20F (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/palms-up-together-4fcbc0f0.svg — openmoji: 1F932 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/friends-de168636.svg — iconify: tabler:friends (MIT) https://opensource.org/licenses/MIT
+auto/add-button-3e013878.svg — openmoji: E25F (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/edge-a0adf2e4.svg — openmoji: E057 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/cube-line-96db215f.svg — iconify: mingcute:cube-line (See icon set) by mingcute https://icon-sets.iconify.design/mingcute/
+auto/dotted-line-face-d606f180.svg — openmoji: 1FAE5 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/motorway-f6f6cf41.svg — openmoji: 1F6E3 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/stop-button-8a4eced0.svg — openmoji: 23F9 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/black-rectangle-8f71466d.svg — openmoji: 25AC (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/600px-white-border-hex-dc143c-rectangle-a3cc4f35.png — wikimedia: File:600px White border HEX-DC143C rectangle.svg (CC0) by Blackcat http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/finnish-border-sign-kilpisjarvi-8724d8cf.jpg — wikimedia: File:Finnish border sign Kilpisjarvi.JPG (CC BY-SA 3.0) by Matthew Ross ( Matthewross ) http://creativecommons.org/licenses/by-sa/3.0/
+auto/cut-of-meat-656f83f6.svg — openmoji: 1F969 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/red-paper-lantern-15cd1a00.svg — openmoji: 1F3EE (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/triangular-ruler-a91b546a.svg — openmoji: 1F4D0 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/angle-church-87d85bbd.jpg — wikimedia: File:Angle Church.jpg (CC BY-SA 2.0) by Jeremy Owen https://creativecommons.org/licenses/by-sa/2.0
+auto/brick-e3530593.svg — openmoji: 1F9F1 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/safetronic-od-construct-czech-a-s-1f5cb97b.jpg — wikimedia: File:Safetronic od CONSTRUCT CZECH a.s..jpg (CC BY 2.5) by CONSTRUCT CZECH a.s. https://creativecommons.org/licenses/by/2.5
+auto/bat-4cf1fce0.svg — openmoji: 1F987 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/batman-city-6cc01410.jpg — wikimedia: File:Batman(city).jpg (Public domain) by Ferhat 72 at Turkish Wikipedia
+auto/cityscape-6f960c58.svg — openmoji: 1F3D9 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/connect-36c05a8c.jpg — wikimedia: File:CONNECT.jpg (CC BY-SA 3.0) by SurfAst https://creativecommons.org/licenses/by-sa/3.0
+auto/truncated-5-cube-verf-b3e84ef5.png — wikimedia: File:Truncated 5-cube verf.svg (CC0) by Д.Ильин : vectorization http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/real-shape-of-a-carbon-atom-26c42100.png — wikimedia: File:Real shape of a carbon atom.png (CC BY-SA 4.0) by Samsiq https://creativecommons.org/licenses/by-sa/4.0
+auto/building-face-82ca0419.jpg — openverse: 7b36e543-e1e9-41da-b363-cf5e4d9db599 (CC BY 2.0) by TheDarkThing https://creativecommons.org/licenses/by/2.0/
+auto/edges-in-the-face-lattice-of-the-tesseract-rank-2-to-3-6-squ-6d22e689.png — wikimedia: File:Edges in the face lattice of the tesseract, rank 2 to 3 (6 squares).png (CC BY 4.0) by Watchduck You can name the author as "T. Piesk", "Tilman Piesk" or "Watchduck". https://creativecommons.org/licenses/by/4.0
+auto/cube-replace-face-cd877cc6.svg — iconify: iconoir:cube-replace-face (See icon set) by iconoir https://icon-sets.iconify.design/iconoir/
+auto/straight-ruler-181870ff.svg — openmoji: 1F4CF (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/a-graph-on-7-vertices-such-that-vertices-other-than-the-cent-d56d4324.png — wikimedia: File:A graph on 7 vertices such that vertices other than the central vertex is adjacent to at most 2 vertices.PNG (CC BY-SA 4.0) by Akshaya Mathew https://creativecommons.org/licenses/by-sa/4.0
+auto/3-cube-graph-dd379da0.png — wikimedia: File:3-cube graph.png (Public domain) by Tom Ruen ( talk )
+auto/academ-three-times-four-vertices-equals-twelve-vertices-1bc01294.png — wikimedia: File:Academ Three times four vertices equals twelve vertices.svg (CC BY-SA 3.0) by Baelde https://creativecommons.org/licenses/by-sa/3.0
+auto/golden-rectangle-regular-icosahedron-1eed6965.jpg — wikimedia: File:Golden rectangle regular icosahedron.jpg (CC BY 2.0) by fdecomite https://creativecommons.org/licenses/by/2.0
+auto/two-dots-up-down-in-tall-rounded-rectangle-1a18afa0.svg — iconify: pinhead:two-dots-up-down-in-tall-rounded-rectangle (See icon set) by pinhead https://icon-sets.iconify.design/pinhead/
+auto/brockhaus-efron-encyclopedic-dictionary-8436403d.jpg — openverse: 22b8fdc0-52cf-404c-8a48-90a320c508e6 (CC BY 2.0) by Double--M https://creativecommons.org/licenses/by/2.0/
+auto/omar-khayyam-monument-in-omar-khayyam-squeare-nishapur-01-23e2ef0c.jpg — wikimedia: File:Omar Khayyam Monument in Omar Khayyam Squeare - Nishapur 01.JPG (CC0) by Sonia Sevilla http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/person-playing-water-polo-6692408a.svg — openmoji: 1F93D (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/close-6ba424b3.svg — openmoji: E24E (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/

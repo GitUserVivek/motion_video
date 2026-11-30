@@ -20,3 +20,8 @@ logs/
 *lock.json
 *.mp4
 *tar.gz
+# Local tunnel credentials
+ng.json
+.ngrok/
+# Runtime PID files
+.pids/

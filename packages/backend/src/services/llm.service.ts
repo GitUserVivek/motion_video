@@ -105,8 +105,17 @@ class LlmService {
 
     if (!fs.existsSync(modelPath) || fs.statSync(modelPath).size === 0) {
       console.log('[LLM] Model not found — downloading...');
+      // The progress callback fires for every chunk, so log only when the
+      // rounded percentage actually moves; otherwise the backend log is
+      // thousands of identical lines and real errors scroll out of view.
+      let lastPercent = -1;
       await downloadModel((p) => {
-        if (p.percent % 10 === 0) process.stdout.write(`\r[LLM] Downloading: ${p.percent}%`);
+        if (p.percent === lastPercent) return;
+        lastPercent = p.percent;
+        if (p.percent % 5 === 0 || p.percent === 100) {
+          process.stdout.write(`\r[LLM] Downloading: ${p.percent}% (${p.mbps.toFixed(1)} MB/s)`);
+          if (p.percent === 100) process.stdout.write('\n');
+        }
       });
       process.stdout.write('\n');
     }

@@ -139,16 +139,20 @@ async function bootstrap(): Promise<void> {
     });
   }
 
-  // Warm the LLM in the background so the first script request does not spend
-  // its whole lifetime loading the model (or running a one-time source build).
-  if (llmService.isModelAvailable()) {
-    void llmService.preload().catch((err: unknown) => {
-      console.error(
-        '[LLM] Preload failed — will retry on the first request:',
-        err instanceof Error ? err.message : err,
-      );
-    });
-  }
+  // Fetch (first run) and warm the LLM in the background at boot, so neither a
+  // multi-GB download nor the model load happens inside the first script
+  // request, where it would outlast the browser/proxy timeout.
+  console.log(
+    llmService.isModelAvailable()
+      ? '[LLM] Warming model in the background...'
+      : '[LLM] Model missing — downloading it in the background now...',
+  );
+  void llmService.preload().catch((err: unknown) => {
+    console.error(
+      '[LLM] Preload failed — will retry on the first request:',
+      err instanceof Error ? err.message : err,
+    );
+  });
 }
 
 bootstrap().catch((err) => {
