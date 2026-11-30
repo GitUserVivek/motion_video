@@ -1,6 +1,13 @@
 import { z } from 'zod';
 
-export const JobStatusSchema = z.enum(['pending', 'processing', 'completed', 'failed', 'cancelled']);
+export const JobStatusSchema = z.enum([
+  'pending',
+  'processing',
+  'awaiting_assets',
+  'completed',
+  'failed',
+  'cancelled',
+]);
 
 export const JobSchema = z.object({
   id: z.string().uuid(),

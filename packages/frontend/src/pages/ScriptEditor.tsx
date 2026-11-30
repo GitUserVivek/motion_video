@@ -4,7 +4,6 @@ import type { ScriptAsset, ScriptAssetUpload } from '@edumotion/shared';
 import { api } from '../api/client.js';
 import { useProjectStore } from '../store/projectStore.js';
 import { ErrorNotice, errorMessage } from '../components/Feedback.js';
-import { AssetChoiceBoard } from '../components/AssetChoiceBoard.js';
 
 const MAX_SCRIPT_ASSETS = 6;
 const MAX_SOURCE_BYTES = 15 * 1024 * 1024;
@@ -236,8 +235,6 @@ export function ScriptEditor(): React.ReactElement {
           </p>
         )}
       </section>
-
-      <AssetChoiceBoard scriptId={script.scriptId} disabled={!!loading} />
 
       {error && <ErrorNotice message={error} />}
 

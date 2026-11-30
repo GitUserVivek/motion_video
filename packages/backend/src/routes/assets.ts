@@ -2,6 +2,7 @@ import { Router } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { config } from '../config.js';
+import { searchAssetImages } from '../services/asset.library.js';
 
 /**
  * Preview endpoint for the artwork library.
@@ -60,6 +61,26 @@ function findAsset(relativePath: string): string | null {
 }
 
 const router = Router();
+
+/**
+ * Free-text artwork search for the confirmation board. Returns library ids and
+ * preview URLs only; nothing is downloaded and no filesystem path leaks.
+ */
+router.get('/search', (req, res) => {
+  const query = typeof req.query['q'] === 'string' ? req.query['q'].trim() : '';
+  if (query.length < 2) {
+    res.json({ success: true, data: [] });
+    return;
+  }
+
+  const results = searchAssetImages(query.slice(0, 80), 18).map((asset) => ({
+    id: asset.id,
+    previewUrl: `/api/assets/${asset.id.split('/').map(encodeURIComponent).join('/')}`,
+    source: asset.source,
+    ...(asset.tokens.length > 0 ? { note: asset.tokens.slice(0, 4).join(' · ') } : {}),
+  }));
+  res.json({ success: true, data: results });
+});
 
 router.get('/*', (req, res) => {
   let requested: string;

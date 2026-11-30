@@ -346,6 +346,40 @@ export function resolveAssetById(id: string): MatchedAsset | null {
   return dataUrl ? { id: asset.id, dataUrl, tokens: asset.tokens } : null;
 }
 
+export interface SearchAsset {
+  id: string;
+  tokens: string[];
+  source: 'downloaded' | 'library';
+}
+
+/**
+ * Free-text search over the local artwork library, for the "find a better
+ * picture" box on the confirmation board. It never downloads: the user asked
+ * for the library, and a search keystroke must not start network work.
+ */
+export function searchAssetImages(query: string, limit = 18): SearchAsset[] {
+  const wanted = [...textTokens(query)];
+  if (wanted.length === 0) return [];
+
+  return assets()
+    .map((asset) => {
+      const name = `${asset.id} ${asset.tokens.join(' ')}`.toLowerCase();
+      let score = 0;
+      for (const token of wanted) {
+        if (asset.tokens.includes(token)) score += 4;
+        else if (name.includes(token)) score += 3;
+        else if (asset.tokens.some((known) => known.startsWith(token) || token.startsWith(known))) {
+          score += 1;
+        }
+      }
+      return { asset, score };
+    })
+    .filter((entry) => entry.score > 0)
+    .sort((a, b) => b.score - a.score || a.asset.id.localeCompare(b.asset.id))
+    .slice(0, limit)
+    .map(({ asset }) => ({ id: asset.id, tokens: asset.tokens, source: assetSource(asset.id) }));
+}
+
 /** The single best artwork for one tile; see `matchAssetImages` for the ranking. */
 export function matchAssetImage(options: {
   icon: string;

@@ -7,6 +7,13 @@ import type {
   SceneAssetUsage,
 } from '@edumotion/shared';
 import { AppError } from '../middleware/errorHandler.js';
+import { JobAssetPicksRequestSchema } from '@edumotion/shared';
+import {
+  loadApproval,
+  saveApproval,
+  toJobAssetOptions,
+  validateJobPicks,
+} from '../services/job.asset.approval.js';
 import { logInfo, logWarn } from '../logger.js';
 
 const router = Router();
@@ -140,6 +147,56 @@ router.get('/:jobId', (req, res) => {
   res.json(response);
 });
 
+router.get('/:jobId/asset-options', (req, res) => {
+  const doc = loadApproval(req.params['jobId'] ?? '');
+  if (!doc) {
+    throw new AppError(
+      'ASSETS_NOT_READY',
+      'This job has not reached the artwork step yet. Check again in a moment.',
+      404,
+    );
+  }
+  res.json({ success: true, data: toJobAssetOptions(doc) });
+});
+
+router.put('/:jobId/asset-picks', (req, res) => {
+  const parsed = JobAssetPicksRequestSchema.safeParse(req.body);
+  if (!parsed.success) {
+    throw new AppError('INVALID_ASSET_CHOICES', 'Every artwork slot needs one choice.', 400);
+  }
+
+  const jobId = req.params['jobId'] ?? '';
+  const row = getDb().prepare('SELECT id, status FROM jobs WHERE id = ?').get(jobId) as
+    | { id: string; status: string }
+    | undefined;
+  if (!row) throw new AppError('JOB_NOT_FOUND', 'Job not found', 404);
+  if (row.status !== 'awaiting_assets') {
+    throw new AppError(
+      'NOT_AWAITING_ASSETS',
+      `This job is not waiting for artwork (status: ${row.status}).`,
+      409,
+    );
+  }
+
+  const doc = loadApproval(jobId);
+  if (!doc) throw new AppError('ASSETS_NOT_READY', 'Artwork options are not ready', 404);
+
+  const validation = validateJobPicks(doc, parsed.data.picks);
+  if (!validation.ok) {
+    throw new AppError(validation.code, validation.message, 400);
+  }
+
+  saveApproval(jobId, { ...doc, status: 'confirmed', picks: parsed.data.picks });
+  getDb().prepare(`
+    UPDATE jobs
+    SET status = 'processing', current_step = 'applying_asset_choices', updated_at = datetime('now')
+    WHERE id = ?
+  `).run(jobId);
+  logInfo('Assets', `Job ${jobId}: ${parsed.data.picks.length} artwork choice(s) confirmed`);
+
+  res.json({ success: true });
+});
+
 router.post('/:jobId/cancel', (req, res) => {
   const db = getDb();
   const row = db.prepare('SELECT id, status FROM jobs WHERE id = ?').get(req.params['jobId']) as
@@ -147,7 +204,7 @@ router.post('/:jobId/cancel', (req, res) => {
     | undefined;
 
   if (!row) throw new AppError('JOB_NOT_FOUND', 'Job not found', 404);
-  if (!['pending', 'processing'].includes(row.status)) {
+  if (!['pending', 'processing', 'awaiting_assets'].includes(row.status)) {
     throw new AppError('CANNOT_CANCEL', `Cannot cancel job with status: ${row.status}`, 400);
   }
 

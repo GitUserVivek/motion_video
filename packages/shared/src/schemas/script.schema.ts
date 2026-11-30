@@ -50,6 +50,14 @@ export const UploadScriptAssetsRequestSchema = z.object({
 });
 
 /** Artwork picks made on Review Script, one entry per required asset slot. */
+export const JobAssetPicksRequestSchema = z.object({
+  picks: z.array(z.object({
+    key: z.string().trim().min(1).max(160),
+    // null = keep the built-in glyph the renderer draws.
+    assetId: z.string().trim().min(1).max(300).nullable(),
+  })).min(1).max(120),
+});
+
 export const AssetPicksRequestSchema = z.object({
   picks: z.array(z.object({
     key: z.string().trim().min(1).max(80),

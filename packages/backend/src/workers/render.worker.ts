@@ -5,6 +5,12 @@ import { storyboardService } from '../services/storyboard.service.js';
 import { applyPinnedArtwork, attachSceneArtwork } from '../services/storyboard.visuals.js';
 import { scriptAssetPicksService } from '../services/script.asset.picks.js';
 import { collectJobArtwork } from '../services/job.artwork.js';
+import {
+  applyApprovedPicks,
+  buildApprovalDoc,
+  loadApproval,
+  saveApproval,
+} from '../services/job.asset.approval.js';
 import { renderService } from '../services/render.service.js';
 import { qualityService } from '../services/quality.service.js';
 import {
@@ -31,6 +37,10 @@ import {
 import type { VideoConfig } from '@edumotion/shared';
 
 const POLL_INTERVAL_MS = 2000;
+/** How long a job waits for the user to confirm every picture before rendering
+ * with the automatic matches. */
+const ASSET_APPROVAL_TIMEOUT_MS = 30 * 60 * 1000;
+const ASSET_APPROVAL_POLL_MS = 1500;
 let workerTimer: ReturnType<typeof setTimeout> | null = null;
 let isProcessing = false;
 
@@ -236,8 +246,8 @@ async function processJob(job: JobRow): Promise<void> {
       `Job ${job.id}: applied ${pinned.uses.length} chosen artwork pick(s)`,
     );
   }
-  const storyboard = pinned.storyboard;
-  const assetUses = [...attached.assetUses, ...pinned.uses];
+  let storyboard = pinned.storyboard;
+  let assetUses = [...attached.assetUses, ...pinned.uses];
   logSuccess('Assets', `Job ${job.id}: ${assetUses.length} visual(s) attached`);
 
   const usedUserAssetIds = new Set(
@@ -322,8 +332,61 @@ async function processJob(job: JobRow): Promise<void> {
     );
   }
 
+  // 4e. The storyboard is now frozen: every scene tile exists, so this is the
+  // first point where the user can be shown the real pictures. Publish one slot
+  // per tile (with three candidates and the built-in glyph) and wait for the
+  // confirmation before any render work starts.
+  const approval = buildApprovalDoc({
+    storyboard,
+    uses: assetUses,
+    analysis: contentAnalysis,
+    durationMs,
+    subtitleSource,
+    audioPath: finalAudioPath,
+  });
+  saveApproval(job.id, approval);
+  db.prepare("UPDATE jobs SET assets_json = ?, updated_at = datetime('now') WHERE id = ?")
+    .run(JSON.stringify(assetUses), job.id);
+  const slotCount = approval.scenes.reduce((total, scene) => total + scene.slots.length, 0);
+  updateJob(job.id, 'awaiting_assets', 38, 'awaiting_asset_approval');
+  logStep(
+    'Assets',
+    `Job ${job.id}: ${slotCount} artwork slot(s) across ${approval.scenes.length} scene(s) waiting for confirmation`,
+    '👀',
+  );
+
+  const approvalOutcome = await waitForArtworkApproval(job.id);
+  if (approvalOutcome === 'cancelled') {
+    logWarn('Assets', `Job ${job.id} cancelled while waiting for artwork approval`);
+    return;
+  }
+  if (approvalOutcome === 'confirmed') {
+    const confirmed = loadApproval(job.id);
+    if (confirmed?.status === 'confirmed') {
+      const applied = applyApprovedPicks(storyboard, confirmed);
+      storyboard = applied.storyboard;
+      assetUses = applied.uses;
+      logSuccess(
+        'Assets',
+        `Job ${job.id}: user confirmed ${confirmed.picks.length} artwork choice(s)`,
+      );
+    }
+  } else {
+    logWarn(
+      'Assets',
+      `Job ${job.id}: no artwork confirmation after ${Math.round(ASSET_APPROVAL_TIMEOUT_MS / 60000)} min; rendering the automatic matches`,
+    );
+  }
+
+  // The confirmed set may include files the automatic pass never used, so file
+  // the artwork again and refresh the audit the render page shows.
+  collectJobArtwork(assetUses, jobFiles.assetsDir(job.id));
+  db.prepare("UPDATE jobs SET assets_json = ?, updated_at = datetime('now') WHERE id = ?")
+    .run(JSON.stringify(assetUses), job.id);
+  updateJob(job.id, 'processing', 38, 'applying_asset_choices');
+
   // 4c. Semantic and structural validation before any expensive render work.
-  updateJob(job.id, 'processing', 37, 'validating_storyboard');
+  updateJob(job.id, 'processing', 39, 'validating_storyboard');
   logStep('Worker', `Job ${job.id} [6/8] validating storyboard`, '🧪');
   const validation = validateVideo({
     storyboard,
@@ -535,6 +598,27 @@ async function processJob(job: JobRow): Promise<void> {
   logSuccess('Worker', `Job ${job.id} completed 🎉 — ${result.videoPath}`);
 }
 
+/**
+ * Block until the artwork confirmation arrives, the job is cancelled, or the
+ * wait times out. The worker is idle for this job's render slot on purpose: it
+ * holds the completed storyboard and audio in memory rather than rebuilding them.
+ */
+async function waitForArtworkApproval(
+  jobId: string,
+): Promise<'confirmed' | 'cancelled' | 'timeout'> {
+  const db = getDb();
+  const deadline = Date.now() + ASSET_APPROVAL_TIMEOUT_MS;
+  while (Date.now() < deadline) {
+    const row = db.prepare('SELECT status FROM jobs WHERE id = ?').get(jobId) as
+      | { status: string }
+      | undefined;
+    if (!row || row.status === 'cancelled') return 'cancelled';
+    if (loadApproval(jobId)?.status === 'confirmed') return 'confirmed';
+    await new Promise((resolve) => setTimeout(resolve, ASSET_APPROVAL_POLL_MS));
+  }
+  return 'timeout';
+}
+
 async function runWorkerCycle(): Promise<void> {
   if (isProcessing) return;
 
@@ -585,7 +669,9 @@ export function startRenderWorker(): void {
   // A job left in 'processing' belongs to a previous process that died or was
   // restarted mid-render. Put it back in the queue so it is not stranded.
   const db = getDb();
-  const stuck = db.prepare("SELECT id FROM jobs WHERE status = 'processing'").all() as Array<{ id: string }>;
+  const stuck = db.prepare(
+    "SELECT id FROM jobs WHERE status IN ('processing', 'awaiting_assets')",
+  ).all() as Array<{ id: string }>;
   for (const row of stuck) {
     updateJob(row.id, 'pending', 0, 'requeued');
   }

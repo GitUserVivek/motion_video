@@ -285,6 +285,8 @@ export const STEP_LABELS: Record<string, string> = {
   aligning_subtitles: 'Aligning subtitles',
   discovering_assets: 'Discovering illustrations',
   planning_storyboard:'Planning storyboard',
+  awaiting_asset_approval: 'Waiting for artwork approval',
+  applying_asset_choices: 'Applying artwork choices',
   rendering:          'Rendering animation frames',
   muxing:             'Encoding video',
   validating:         'Validating output',

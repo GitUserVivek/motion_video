@@ -56,6 +56,8 @@ export const jobFiles = {
   research: (jobId: string) => path.join(jobDir(jobId), 'research.json'),
   /** Scene-level asset candidates, verdicts and selected files. */
   assetsManifest: (jobId: string) => path.join(jobDir(jobId), 'assets.json'),
+  /** Artwork slots paused for the user's confirmation, plus the saved picks. */
+  assetApproval: (jobId: string) => path.join(jobDir(jobId), 'asset-approval.json'),
   /** Copies of the artwork this job used, split into accepted/ and rejected/. */
   assetsDir: (jobId: string) => path.join(jobDir(jobId), 'assets'),
   /** User-uploaded images and whether each made it into the storyboard. */

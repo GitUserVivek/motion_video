@@ -11,6 +11,9 @@ import type {
   ScriptAssetUpload,
   ScriptAssetOptions,
   ScriptAssetPick,
+  JobAssetOptions,
+  JobAssetPick,
+  AssetChoiceCandidate,
 } from '@edumotion/shared';
 
 const BASE = '/api';
@@ -130,6 +133,18 @@ export const api = {
   /** The artwork report changes at most once per job, so callers fetch it once. */
   getJobAssets: (jobId: string): Promise<JobAssetsResponse> =>
     request(`/jobs/${jobId}/assets`),
+
+  searchArtwork: (query: string): Promise<AssetChoiceCandidate[]> =>
+    request(`/assets/search?q=${encodeURIComponent(query)}`),
+
+  getJobAssetOptions: (jobId: string): Promise<JobAssetOptions> =>
+    request(`/jobs/${jobId}/asset-options`),
+
+  saveJobAssetPicks: (jobId: string, picks: JobAssetPick[]): Promise<void> =>
+    request(`/jobs/${jobId}/asset-picks`, {
+      method: 'PUT',
+      body: JSON.stringify({ picks }),
+    }).then(() => undefined),
 
   listJobs: (): Promise<JobResponse[]> => request('/jobs'),
 

@@ -4,15 +4,19 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '../api/client.js';
 import { useProjectStore } from '../store/projectStore.js';
 import { ProgressTracker } from '../components/ProgressTracker.js';
+import { JobAssetBoard } from '../components/JobAssetBoard.js';
 import { VideoPlayer } from '../components/VideoPlayer.js';
 import { ErrorNotice, LoadingState, errorMessage } from '../components/Feedback.js';
 import { STEP_LABELS, type SceneAssetUsage } from '@edumotion/shared';
+import { ICON_PATHS } from '@edumotion/renderer/dist/utils/icons.js';
 
 const STEPS = [
   'generating_audio',
   'aligning_subtitles',
   'discovering_assets',
   'planning_storyboard',
+  'awaiting_asset_approval',
+  'applying_asset_choices',
   'rendering',
   'muxing',
   'validating',
@@ -79,8 +83,10 @@ function AssetPreview({ pick }: { pick: SceneAssetUsage }): React.ReactElement {
         textTransform: 'uppercase',
         overflow: 'hidden',
       }}
-    >
-      {pick.icon}
+          >
+      <svg viewBox="0 0 100 100" role="img" aria-label={`Built-in ${pick.icon} icon`} style={{ width: 34, height: 34 }}>
+        {ICON_PATHS[pick.icon as keyof typeof ICON_PATHS] ?? ICON_PATHS.book}
+      </svg>
     </div>
   );
 }
@@ -198,6 +204,17 @@ export function RenderProgress(): React.ReactElement {
         <>
           {/* While rendering, show the progress phases. Once the video is done,
               the phases are replaced on screen by the finished video itself. */}
+          {job.status === 'awaiting_assets' && (
+            <JobAssetBoard
+              jobId={activeJobId}
+              onConfirmed={() => {
+                void queryClient.invalidateQueries({ queryKey: ['job', activeJobId] });
+                void queryClient.invalidateQueries({ queryKey: ['job-assets', activeJobId] });
+                void queryClient.invalidateQueries({ queryKey: ['jobs'] });
+              }}
+            />
+          )}
+
           {!completed ? (
             <>
               <ProgressTracker
@@ -393,7 +410,7 @@ export function RenderProgress(): React.ReactElement {
             </section>
           ) : null}
 
-          {['pending', 'processing'].includes(job.status) && (
+          {['pending', 'processing', 'awaiting_assets'].includes(job.status) && (
             <>
               {actionError && <ErrorNotice message={actionError} />}
               <button

@@ -1,7 +1,13 @@
 // Script modes
 export type ScriptMode = 'topic' | 'own-script';
 export type ScriptStatus = 'draft' | 'approved' | 'rejected';
-export type JobStatus = 'pending' | 'processing' | 'completed' | 'failed' | 'cancelled';
+export type JobStatus =
+  | 'pending'
+  | 'processing'
+  | 'awaiting_assets'
+  | 'completed'
+  | 'failed'
+  | 'cancelled';
 export type AspectRatio = '9:16' | '16:9' | '1:1';
 export type AnimationTheme = 'modern' | 'playful' | 'minimal' | 'educational';
 export type TtsEngine = 'kokoro' | 'edge-tts' | 'espeak';
@@ -157,6 +163,26 @@ export interface AssetChoiceSlot {
   /** Why the scene needs this picture, quoting the caption. */
   why: string;
   candidates: AssetChoiceCandidate[];
+  /** What the automatic matcher chose; null means the built-in glyph. */
+  autoAssetId?: string | null;
+  /** Where the picture sits in the frozen storyboard. */
+  target?: { childIndex: number; kind: AssetTargetKind; index?: number; side?: string };
+}
+
+export type AssetTargetKind = 'item' | 'step' | 'event' | 'side' | 'single';
+
+/** One confirmed artwork choice for a planned scene slot. */
+export interface JobAssetPick {
+  key: string;
+  /** Library file, or null to keep the built-in glyph. */
+  assetId: string | null;
+}
+
+/** Artwork slots of a job paused before rendering, with the saved picks. */
+export interface JobAssetOptions {
+  scenes: ScriptSceneAssets[];
+  picks: JobAssetPick[];
+  confirmed: boolean;
 }
 
 /** Required artwork for one planned scene of the script. */
@@ -179,6 +205,7 @@ export interface ScriptAssetOptions {
   scenes: ScriptSceneAssets[];
   picks: ScriptAssetPick[];
 }
+
 
 /** One diagram tile of one scene and the artwork it ended up with. */
 export interface SceneAssetUsage {
