@@ -4,10 +4,16 @@ import react from '@vitejs/plugin-react';
 
 const backendUrl = process.env['VITE_BACKEND_URL'] ?? 'http://localhost:3001';
 
-// Consume the shared package from source, not dist/. A stale or partially built
-// dist/index.mjs would otherwise be served as-is and fail with errors like
-// "does not provide an export named 'ASPECT_RATIOS'".
+// Consume workspace packages from source, not dist/. A stale or partially built
+// dist/ would otherwise be served as-is and fail with missing exports or
+// unresolved deep imports.
 const sharedSrc = fileURLToPath(new URL('../shared/src/index.ts', import.meta.url));
+// Deep import used by the frontend for built-in glyph previews; alias it
+// directly so Vite resolves the source file without pulling the whole renderer
+// (and its Remotion dependencies) into the frontend bundle.
+const rendererIconsSrc = fileURLToPath(
+  new URL('../renderer/src/utils/icons.tsx', import.meta.url),
+);
 
 export default defineConfig({
   plugins: [react()],
@@ -34,6 +40,7 @@ export default defineConfig({
     alias: {
       '@': '/src',
       '@edumotion/shared': sharedSrc,
+      '@edumotion/renderer/dist/utils/icons.js': rendererIconsSrc,
     },
   },
 });
