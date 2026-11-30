@@ -173,6 +173,14 @@ describe('applyPinnedArtwork', () => {
     });
   });
 
+  it('matches a pick made for “leaves” to a tile labelled “Leaf”', () => {
+    const result = applyPinnedArtwork(storyboard, new Map([['leaves', pinnate]]));
+    const items = result.storyboard.scenes[0]?.children?.[0]?.props['items'] as Array<Record<string, unknown>>;
+
+    expect(items[0]?.['image']).toBe(pinnate.dataUrl);
+    expect(result.uses).toHaveLength(1);
+  });
+
   it('never replaces an image the user uploaded', () => {
     const withUpload: StoryboardPlan = {
       ...storyboard,

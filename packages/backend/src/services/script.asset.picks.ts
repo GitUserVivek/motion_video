@@ -1,6 +1,7 @@
 import { getDb } from '../db/db.js';
 import type { ScriptAssetPick } from '@edumotion/shared';
 import { resolveAssetById, type MatchedAsset } from './asset.library.js';
+import { pinKeys } from './storyboard.visuals.js';
 
 /**
  * Artwork the user picked on Review Script.
@@ -68,9 +69,11 @@ class ScriptAssetPicksService {
     for (const pick of this.list(scriptId)) {
       const asset = resolveAssetById(pick.assetId);
       if (!asset) continue;
-      for (const key of [pick.key, pick.label, pick.word, pick.icon]) {
-        const normalized = key?.trim().toLowerCase();
-        if (normalized && !pins.has(normalized)) pins.set(normalized, asset);
+      for (const value of [pick.key, pick.label, pick.word, pick.icon]) {
+        if (!value) continue;
+        for (const key of pinKeys(value)) {
+          if (!pins.has(key)) pins.set(key, asset);
+        }
       }
     }
     return pins;

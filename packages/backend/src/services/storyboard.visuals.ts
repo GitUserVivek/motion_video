@@ -986,6 +986,25 @@ export function planSceneAssetSlots(
 }
 
 /**
+ * Spelling variants of a tile label, so a pick made for “Leaves” also matches a
+ * tile labelled “Leaf”. Only used for pin lookup, never for artwork matching.
+ */
+export function pinKeys(text: string): string[] {
+  const base = text.trim().toLowerCase();
+  if (!base) return [];
+  const keys = new Set<string>([base]);
+  const irregular: Record<string, string> = {
+    leaves: 'leaf', wolves: 'wolf', knives: 'knife', lives: 'life', halves: 'half',
+  };
+  const singular = irregular[base];
+  if (singular) keys.add(singular);
+  if (base.endsWith('ies') && base.length > 4) keys.add(`${base.slice(0, -3)}y`);
+  if (base.endsWith('es') && base.length > 4) keys.add(base.slice(0, -2));
+  if (base.endsWith('s') && !base.endsWith('ss') && base.length > 3) keys.add(base.slice(0, -1));
+  return [...keys];
+}
+
+/**
  * Apply the artwork the user picked on Review Script.
  *
  * Picks are keyed by tile label as well as by icon, because the storyboard's
@@ -1000,11 +1019,21 @@ export function applyPinnedArtwork(
   if (pins.size === 0) return { storyboard, uses: [] };
 
   const uses: SceneAssetUse[] = [];
+  // Index the spelling variants of both sides, so a pick made for “Leaves”
+  // matches a tile labelled “Leaf” whichever way the map was built.
+  const index = new Map<string, MatchedAsset>();
+  for (const [key, asset] of pins) {
+    for (const variant of pinKeys(key)) {
+      if (!index.has(variant)) index.set(variant, asset);
+    }
+  }
   const find = (label?: string, icon?: string): MatchedAsset | null => {
-    for (const key of [label, icon]) {
-      if (!key) continue;
-      const pin = pins.get(key.trim().toLowerCase());
-      if (pin) return pin;
+    for (const value of [label, icon]) {
+      if (!value) continue;
+      for (const key of pinKeys(value)) {
+        const pin = index.get(key);
+        if (pin) return pin;
+      }
     }
     return null;
   };
@@ -1049,7 +1078,7 @@ export function applyPinnedArtwork(
         if (!match) return raw;
         changed = true;
         record(label ?? icon ?? field, icon ?? 'image', match.pin);
-        return { ...item, image: match.pin.dataUrl, imageSource: 'library' };
+        return { ...item, image: match.pin.dataUrl, imageSource: assetSource(match.pin.id) };
       });
       if (!changed) return false;
       props[field] = next;
@@ -1064,7 +1093,7 @@ export function applyPinnedArtwork(
         record(type ?? 'object', type ?? 'object', match.pin);
         return {
           ...child,
-          props: { ...child.props, image: match.pin.dataUrl, imageSource: 'library' },
+          props: { ...child.props, image: match.pin.dataUrl, imageSource: assetSource(match.pin.id) },
         };
       }
 
@@ -1099,7 +1128,7 @@ export function applyPinnedArtwork(
             props[side] = {
               ...recordPane,
               image: match.pin.dataUrl,
-              imageSource: 'library',
+              imageSource: assetSource(match.pin.id),
             };
             changed = true;
           }
@@ -1124,7 +1153,7 @@ export function applyPinnedArtwork(
         record(label ?? child.component, 'image', match.pin);
         return {
           ...child,
-          props: { ...child.props, image: match.pin.dataUrl, imageSource: 'library' },
+          props: { ...child.props, image: match.pin.dataUrl, imageSource: assetSource(match.pin.id) },
         };
       }
 

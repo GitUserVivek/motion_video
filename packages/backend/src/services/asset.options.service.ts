@@ -36,9 +36,12 @@ const DISCOVERY_BUDGET = 6;
 /** Downloads attempted for one required picture. */
 const DISCOVERY_PER_SLOT = 2;
 const CACHE_TTL_MS = 10 * 60 * 1000;
+/** An empty result is retried soon: it usually means a provider was unreachable. */
+const EMPTY_CACHE_TTL_MS = 60 * 1000;
 
 interface CacheEntry {
   at: number;
+  ttl: number;
   scenes: ScriptSceneAssets[];
 }
 
@@ -109,7 +112,7 @@ class AssetOptionsService {
       .update(`${scriptId}\n${content}`)
       .digest('hex');
     const cached = cache.get(cacheKey);
-    if (cached && Date.now() - cached.at < CACHE_TTL_MS) return cached.scenes;
+    if (cached && Date.now() - cached.at < cached.ttl) return cached.scenes;
 
     const analysis = deriveContentAnalysis({ script: content });
     const keyTerms = analysis.keyTerms.flatMap((term) => [term.term, ...term.synonyms]);
@@ -151,7 +154,14 @@ class AssetOptionsService {
         `Review Script artwork options for ${scriptId}: ${discoveryUsed} download(s) for ${scenes.length} scene(s)`,
       );
     }
-    cache.set(cacheKey, { at: Date.now(), scenes });
+    const hasCandidates = scenes.some((scene) =>
+      scene.slots.some((slot) => slot.candidates.length > 0),
+    );
+    cache.set(cacheKey, {
+      at: Date.now(),
+      ttl: hasCandidates ? CACHE_TTL_MS : EMPTY_CACHE_TTL_MS,
+      scenes,
+    });
     return scenes;
   }
 
