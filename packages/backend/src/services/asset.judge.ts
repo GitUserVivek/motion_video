@@ -34,7 +34,9 @@ import { verifyAssetMatch, type AssetVerdict } from './asset.verify.js';
  * repeated topic never pays for the same call twice.
  */
 
-const CACHE_VERSION = 2;
+// v3: semantic fields gained anatomy/infrastructure/aviation markers, so old
+// "accepted" verdicts (a placenta on a geometry tile) must not be reused.
+const CACHE_VERSION = 3;
 const MAX_CACHE_ENTRIES = 2000;
 
 export type JudgeSource = 'tags' | 'vision' | 'cache';

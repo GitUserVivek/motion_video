@@ -89,10 +89,47 @@ Every scene must include:
                    relationships. NOT "a nice visual" or "an illustration of the topic".
                    Bad:  "a visual showing the concept of profit"
                    Good: "a shop receipt with COST = ₹80, SELLING PRICE = ₹100, PROFIT = ₹20 highlighted in green"
-  "keyTerms"     — 1–3 terms copied verbatim from the narration or analysis
-  "assetQueries" — 1–3 English search strings for illustrations (e.g. "profit and loss receipt", "water cycle diagram")
+  "keyTerms"     — 1–3 CONCRETE NOUNS copied verbatim from the narration (the things a picture
+                   could show: "cube", "face", "vertex", "receipt"). Never verbs, filler or
+                   sentence fragments ("ever wondered", "built", "together", "count them").
+  "assetQueries" — 1–3 English image-search phrases, each 2–4 words: the visible subject plus
+                   what disambiguates it. See ASSET SEARCH RULES below.
   "animationIntent" — what moves or is revealed and in what order
   "transition"   — cut | fade | slide | wipe
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+ASSET SEARCH RULES (assetQueries)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+assetQueries are sent to image libraries (OpenMoji, Iconify, Wikimedia, Openverse).
+They are NOT sentences, titles or narration, and they must name something a camera
+or illustrator could show.
+
+DO:
+  - Name the visible object and disambiguate it with the video's own subject.
+    Geometry video about a cube: "cube face", "cube edge", "cube vertex" — never
+    bare "face" (human faces) or bare "edge" (platform edges).
+  - Prefer diagram words for concepts: "water cycle diagram", "cube labelled diagram",
+    "triangle area diagram", "food chain diagram".
+  - Keep the words the narration actually uses for the object.
+
+DO NOT:
+  - Copy narration fragments or verbs: "ever wondered", "shapes built", "count them",
+    "come together", "simple parts", "step by step", "for example". These return random
+    stock photos and are rejected downstream.
+  - Search for the scene title, the lesson's moral, or an abstraction ("understanding",
+    "importance", "concept").
+  - Repeat the same query in scene after scene.
+
+Examples for a "how 3D shapes are built" lesson:
+  face scene  → ["cube face diagram", "cube flat surface"]
+  edge scene  → ["cube edge labelled", "tetrahedron edges"]
+  vertex scene→ ["cube vertices labelled", "pyramid apex vertex"]
+  cube example→ ["labelled cube faces edges vertices"]
+
+TILE LABELS: labels inside ConceptDiagram / ProcessFlow / AnnotatedCallout name the
+object or concept ("Face", "Edge", "Vertex", "6 faces"). Never a sentence fragment
+("Ever Wondered", "Shapes Built", "Come Together"), never a verb phrase, never the
+image's description text.
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 VISUAL PATTERN SELECTION
@@ -171,6 +208,9 @@ FRAME TIMING
 COMPONENT PROP CONTRACTS
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 SplitScreenComparison: { "left": {"content":"...","label":"..."}, "right": {"content":"...","label":"..."}, "comparisonLabel":"vs" }
+AnnotatedCallout:      { "subject":"cube", "points":[{"label":"Face","detail":"flat surface","x":30,"y":40}] }
+                       — always "points" (2–10% coordinates on the object). NEVER {content, position};
+                         that legacy shape renders an empty scene.
 ProcessFlow:           { "steps": [{"label":"..."}], "direction":"vertical" }
 AnimatedDiagram:       { "items":[{"icon":"leaf","label":"...","position":{"x":0,"y":0}}] }  OR  { "equation":"2H₂+O₂→2H₂O" }
 Timeline:              { "events":[{"year":"1850","label":"..."}] }

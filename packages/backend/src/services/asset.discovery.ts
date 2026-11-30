@@ -35,7 +35,7 @@ const USER_AGENT = 'Anupam Classes/1.0 (local educational video generator)';
 const SEARCH_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const COLLECTION_LICENSE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 /** Bump when cached search results gain fields, so old entries are ignored. */
-const SEARCH_CACHE_VERSION = 'v6';
+const SEARCH_CACHE_VERSION = 'v7';
 const OPENMOJI_VERSION = '15.1.0';
 const OPENMOJI_INDEX_URL =
   `https://cdn.jsdelivr.net/npm/openmoji@${OPENMOJI_VERSION}/data/openmoji.json`;
@@ -672,9 +672,28 @@ export function isUsableQuery(query: string): boolean {
   const words = tokenizeText(query);
   const first = words[0] ?? '';
   if (!first || QUERY_FRAGMENT_LEAD.has(first)) return false;
-  if (words.length === 1) return first.length >= 3;
+  // A query made only of narration filler ("ever wondered", "count them") names
+  // no picture; providers answer it with unrelated stock photos.
+  if (words.every((word) => SEARCH_NOISE.has(word))) return false;
+  if (words.length === 1) return first.length >= 3 && !SEARCH_NOISE.has(first);
   return words.length <= 4;
 }
+
+/**
+ * Words the narration uses to talk about the subject rather than to name it.
+ * They are stripped from searches so "it is built from simple parts" cannot
+ * become a request for a photo of "built".
+ */
+const SEARCH_NOISE = new Set([
+  'ever', 'wonder', 'wonders', 'wondered', 'wondering', 'build', 'builds',
+  'built', 'make', 'makes', 'made', 'count', 'counts', 'counted', 'counting',
+  'trace', 'traces', 'traced', 'tracing', 'together', 'recap', 'review',
+  'remember', 'notice', 'look', 'looks', 'looking', 'understand', 'understands',
+  'understanding', 'explain', 'explains', 'explained', 'describe', 'describes',
+  'describing', 'step', 'steps', 'begin', 'begins', 'start', 'starts', 'started',
+  'see', 'seen', 'show', 'shows', 'shown', 'call', 'called', 'example', 'imagine',
+  'suppose', 'now', 'still', 'even', 'like', 'just', 'very', 'help', 'helps',
+]);
 
 /**
  * Reduce a scene's search phrase to the nouns a provider can actually match.
@@ -868,7 +887,14 @@ export function buildSceneAssetQueries(
     .trim();
 
   const clean = (raw: string): string => {
-    const trimmed = raw.trim();
+    const trimmed = raw
+      .split(/\s+/)
+      .filter((word) => {
+        const bare = word.toLowerCase().replace(/[^a-z0-9%]/g, '');
+        return bare.length > 0 && !SEARCH_NOISE.has(bare);
+      })
+      .join(' ')
+      .trim();
     if (!trimmed) return '';
     // A short search the model wrote on purpose ("solar panel", "number line")
     // is left alone; only a descriptive phrase needs its nouns extracted.

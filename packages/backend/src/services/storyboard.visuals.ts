@@ -95,6 +95,15 @@ const STOPWORDS = new Set<string>([
   'another', 'nothing', 'something', 'anything', 'everything', 'thing', 'things',
   'matches', 'basket', 'leftover', 'leftovers',
   'eat', 'eats', 'ate', 'eating',
+  // Narration filler that used to become diagram tiles and artwork searches
+  // ("Ever Wondered", "Shapes Built"). These name no picture, so a tile or a
+  // search built from them can only produce unrelated artwork.
+  'ever', 'wonder', 'wonders', 'wondered', 'wondering', 'build', 'builds',
+  'built', 'count', 'counts', 'counted', 'counting', 'trace', 'traces',
+  'traced', 'tracing', 'together', 'recap', 'review', 'remember', 'notice',
+  'look', 'looks', 'looking', 'understand', 'understands', 'understanding',
+  'explain', 'explains', 'explained', 'describing', 'describe', 'describes',
+  'step', 'steps', 'begin', 'begins', 'started', 'seen', 'shown', 'called',
 ]);
 
 /**

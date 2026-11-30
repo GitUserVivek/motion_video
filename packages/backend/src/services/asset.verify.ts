@@ -75,6 +75,7 @@ const SEMANTIC_FIELDS: Record<string, readonly string[]> = {
   computing: [
     'computer', 'software', 'hardware', 'code', 'coding', 'programming',
     'server', 'database', 'internet', 'network', 'algorithm', 'chip',
+    'microsoft', 'tablet', 'laptop', 'keyboard', 'touchscreen', 'smartphone',
   ],
   geometry: [
     'geometry', 'geometric', 'shape', 'shapes', 'cube', 'cubes', 'pyramid',
@@ -91,6 +92,24 @@ const SEMANTIC_FIELDS: Record<string, readonly string[]> = {
     'tree', 'trees', 'ecosystem', 'ecosystems', 'habitat', 'habitats',
     'blood', 'heart', 'brain', 'lung', 'lungs', 'muscle', 'muscles', 'nerve',
     'nerves', 'pulse', 'artery', 'arteries', 'vein', 'veins',
+  ],
+  // Anatomy/clinical photographs. A placenta or a surgical specimen is never
+  // artwork for a geometry tile, even if a file name happens to say "side".
+  anatomy: [
+    'placenta', 'placental', 'fetus', 'foetus', 'embryo', 'womb', 'uterus',
+    'childbirth', 'newborn', 'infant', 'baby', 'babies', 'surgery', 'surgical',
+    'hospital', 'clinic', 'clinical', 'doctor', 'nurse', 'specimen', 'dissection',
+    'anatomical', 'cadaver', 'pregnancy', 'pregnant',
+  ],
+  // Built environment: railway lines, retaining walls and street furniture.
+  infrastructure: [
+    'railway', 'railways', 'rail', 'rails', 'retaining', 'geograph', 'bridge',
+    'bridges', 'road', 'roads', 'highway', 'motorway', 'pavement', 'fence',
+    'fences', 'platform', 'station', 'construction', 'scaffold', 'scaffolding',
+  ],
+  aviation: [
+    'convair', 'aviation', 'aircraft', 'airplane', 'aeroplane', 'airline',
+    'airforce', 'flight', 'pilot', 'cockpit', 'hangar', 'airfield',
   ],
   chemistry: [
     'chemistry', 'chemical', 'molecule', 'molecules', 'atom', 'atoms', 'acid',
@@ -156,22 +175,23 @@ function candidateIdentity(match: MatchedAsset): Set<string> {
  * This keeps a plant-cell diagram in a photosynthesis scene from being rejected
  * merely because the scene uses words outside the marker list.
  */
+function detectFields(tokens: Set<string>): Set<string> {
+  const fields = new Set<string>();
+  for (const [field, markers] of Object.entries(SEMANTIC_FIELDS)) {
+    if (markers.some((word) => hasToken(tokens, word))) fields.add(field);
+  }
+  return fields;
+}
+
 function conflictingFields(
   identity: Set<string>,
   sceneTokens: Set<string>,
 ): string[] {
-  const sceneFields = new Set<string>();
-  for (const [field, markers] of Object.entries(SEMANTIC_FIELDS)) {
-    if (markers.some((word) => hasToken(sceneTokens, word))) sceneFields.add(field);
-  }
+  const sceneFields = detectFields(sceneTokens);
   if (sceneFields.size === 0) return [];
 
-  const conflicts: string[] = [];
-  for (const [field, markers] of Object.entries(SEMANTIC_FIELDS)) {
-    if (sceneFields.has(field)) continue;
-    if (markers.some((word) => hasToken(identity, word))) conflicts.push(field);
-  }
-  return conflicts;
+  const identityFields = detectFields(identity);
+  return [...identityFields].filter((field) => !sceneFields.has(field));
 }
 
 export function verifyAssetMatch(
@@ -250,6 +270,27 @@ export function verifyAssetMatch(
       matchedTerms,
       conflicts,
     };
+  }
+
+  // A photograph is only usable when it names the lesson's own subject area.
+  // Icons and diagrams are exempt: their names are authored for the concept,
+  // while a stock photo can share one word and show something unrelated.
+  if (match.id.startsWith('auto/') && /\.(jpe?g|webp)$/i.test(match.id)) {
+    const academic = ['geometry', 'chemistry', 'biology', 'anatomy', 'space', 'computing'];
+    const required = [...detectFields(sceneTokens)].filter((field) => academic.includes(field));
+    if (
+      required.length > 0
+      && !required.some((field) => SEMANTIC_FIELDS[field]?.some((word) => hasToken(assetTokens, word)))
+    ) {
+      return {
+        accepted: false,
+        reason:
+          `Photo names none of the scene's subject terms (${required.join(', ')}) — ` +
+          'likely an unrelated stock image.',
+        matchedTerms,
+        conflicts: [],
+      };
+    }
   }
 
   return {
