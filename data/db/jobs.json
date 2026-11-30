@@ -5,14 +5,14 @@
     "script_id": "6c8d09dc-e7e5-4e3e-b1be-e27027d448e4",
     "config_json": "{\"duration\":40,\"aspectRatio\":\"9:16\",\"language\":\"en\",\"voice\":\"en-US-female-1\",\"animationTheme\":\"educational\",\"subtitles\":true,\"backgroundMusic\":false,\"fps\":30,\"width\":1080,\"height\":1920}",
     "created_at": "2026-11-30",
-    "updated_at": "2026-11-30 13:36:31",
-    "status": "awaiting_assets",
-    "progress": 38,
-    "current_step": "awaiting_asset_approval",
+    "updated_at": "2026-11-30 13:56:42",
+    "status": "completed",
+    "progress": 100,
+    "current_step": "completed",
     "retry_count": 0,
     "error": null,
     "assets_json": "[{\"sceneIndex\":0,\"label\":\"Simple parts\",\"icon\":\"book\",\"asset\":null,\"source\":\"builtin\",\"candidate\":\"auto/to-understand-part-three-07d59e2e.jpg\",\"reason\":\"Photo names none of the scene's subject terms (geometry) — likely an unrelated stock image.\",\"rejected\":[{\"asset\":\"auto/to-understand-part-three-07d59e2e.jpg\",\"reason\":\"Photo names none of the scene's subject terms (geometry) — likely an unrelated stock image.\"}]},{\"sceneIndex\":0,\"label\":\"Shapes\",\"icon\":\"book\",\"asset\":\"auto/geometric-shapes-01-d57a3e54.svg\",\"source\":\"downloaded\"},{\"sceneIndex\":1,\"label\":\"A flat, transparent square with a violet background and dot pattern. The square is labeled 'Face' with a callout arrow pointing to it.\",\"icon\":\"book\",\"asset\":\"auto/cube-replace-face-cd877cc6.svg\",\"source\":\"downloaded\"},{\"sceneIndex\":2,\"label\":\"A thin, glowing line segment in a coral background with wave pattern. The line is labeled 'Edge' with a callout arrow pointing to it.\",\"icon\":\"book\",\"asset\":\"auto/edges-in-the-face-lattice-of-the-tesseract-rank-2-to-3-6-squ-6d22e689.png\",\"source\":\"downloaded\"},{\"sceneIndex\":3,\"label\":\"A single white dot on a teal background with no pattern. The dot is labeled 'Vertex' with a callout arrow pointing to it.\",\"icon\":\"book\",\"asset\":\"auto/two-dots-up-down-in-tall-rounded-rectangle-1a18afa0.svg\",\"source\":\"downloaded\"},{\"sceneIndex\":4,\"label\":\"Pyramid\",\"icon\":\"book\",\"asset\":null,\"source\":\"builtin\"},{\"sceneIndex\":4,\"label\":\"Tip\",\"icon\":\"book\",\"asset\":null,\"source\":\"builtin\"},{\"sceneIndex\":4,\"label\":\"Part\",\"icon\":\"book\",\"asset\":null,\"source\":\"builtin\",\"candidate\":\"auto/to-understand-part-three-07d59e2e.jpg\",\"reason\":\"Photo names none of the scene's subject terms (geometry) — likely an unrelated stock image.\",\"rejected\":[{\"asset\":\"auto/to-understand-part-three-07d59e2e.jpg\",\"reason\":\"Photo names none of the scene's subject terms (geometry) — likely an unrelated stock image.\"}]},{\"sceneIndex\":5,\"label\":\"faces first\",\"icon\":\"book\",\"asset\":\"auto/cube-replace-face-cd877cc6.svg\",\"source\":\"downloaded\"},{\"sceneIndex\":5,\"label\":\"edges\",\"icon\":\"book\",\"asset\":\"auto/edges-in-the-face-lattice-of-the-tesseract-rank-2-to-3-6-squ-6d22e689.png\",\"source\":\"downloaded\"},{\"sceneIndex\":5,\"label\":\"vertices.\",\"icon\":\"book\",\"asset\":\"auto/a-graph-on-7-vertices-such-that-vertices-other-than-the-cent-d56d4324.png\",\"source\":\"downloaded\"},{\"sceneIndex\":5,\"label\":\"For example, a cube has multiple faces\",\"icon\":\"calculator\",\"asset\":\"auto/3-cube-graph-dd379da0.png\",\"source\":\"downloaded\",\"candidate\":\"auto/grinning-face-8cc1ef39.svg\",\"reason\":\"Names the shared term(s) faces, face, but its identity belongs to emotion — a field this scene does not discuss.\",\"rejected\":[{\"asset\":\"auto/grinning-face-8cc1ef39.svg\",\"reason\":\"Names the shared term(s) faces, face, but its identity belongs to emotion — a field this scene does not discuss.\"}]},{\"sceneIndex\":6,\"label\":\"A summary screen with a mint background and wave pattern. It lists the definitions of face, edge, and vertex with icons next to each.\",\"icon\":\"book\",\"asset\":\"auto/cube-replace-face-cd877cc6.svg\",\"source\":\"downloaded\"}]",
-    "scenes_completed": 0,
-    "scenes_total": 6
+    "scenes_completed": 8,
+    "scenes_total": 8
   }
 ]
