@@ -185,10 +185,13 @@ export const config = {
     // automatically. Iconify sits second because a diagram tile is illustrated
     // far better by an exact vector glyph than by a stock photograph whose file
     // name happens to share a word with the scene.
-    providers: (process.env['ASSET_PROVIDERS'] ?? 'openmoji,iconify,wikimedia,openverse,met,cleveland,nasa')
+    providers: (process.env['ASSET_PROVIDERS'] ?? 'openmoji,iconify,wikimedia,openverse,met,cleveland,nasa,phylopic')
       .split(',')
       .map((provider) => provider.trim().toLowerCase())
       .filter((provider) => provider.length > 0),
+    // BHL has no keyless API. Add `bhl` to ASSET_PROVIDERS and set a free key
+    // from biodiversitylibrary.org/getapikey.aspx to enable it.
+    bhlApiKey: (process.env['BHL_API_KEY'] ?? '').trim(),
     // Downloaded artwork lands inside the existing artwork folder, so the same
     // matcher that indexes `resources/` picks it up with no extra wiring.
     autoAssetsDir: path.join(ROOT_DIR, 'resources', 'auto'),

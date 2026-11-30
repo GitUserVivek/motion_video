@@ -282,7 +282,7 @@ can be inspected or downloaded whole.
 ### Artwork
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `/api/assets/search?q=` | Search the local artwork library |
+| GET | `/api/assets/search?q=` | Search the library, fetching live provider results for the query |
 | GET | `/api/assets/<path>` | Read-only image preview (path-traversal safe) |
 
 ### Videos
@@ -308,6 +308,28 @@ still be overridden at the confirmation gate.
 2. **Confirmed choice** at the artwork gate — replaces the automatic match.
 3. **Automatic verified match** — downloaded (`auto/…`) or local library.
 4. **Built-in glyph** — drawn by the renderer when no file is chosen.
+
+### Providers
+
+Tried in `ASSET_PROVIDERS` order; the first fully confident match ends the
+search. Every source is optional, and a failing one is skipped.
+
+| Provider | Key | What it adds |
+|---|---|---|
+| `openmoji`, `iconify` | keyless | Colour vector glyphs for a tile |
+| `wikimedia` | keyless | Diagrams, photos, historical plates |
+| `openverse` | keyless | CC-licensed photos from many archives |
+| `met`, `cleveland` | keyless | CC0 museum artwork |
+| `nasa` | keyless | Space and Earth-science imagery |
+| `phylopic` | keyless | Species silhouettes (SVG, CC0/CC BY) |
+| `bhl` | `BHL_API_KEY` | Illustration plates from public-domain books |
+
+Unavailable as automatic sources: **Freepik** (paid API key; the free section
+is not a public API), **SVGRepo** (no public API; the site is behind a bot
+check) and **World Bank Open Data** (data-only API, photos live on Flickr). BHL
+needs a free key and is off unless `bhl` is listed in `ASSET_PROVIDERS` **and**
+`BHL_API_KEY` is set. PhyloPic vector files are pure black, so downloaded
+silhouettes are tinted before they are stored.
 
 `SceneAssetUse.source` records which one was used (`user`, `downloaded`,
 `library`, `builtin`), and the render page shows the file (or the glyph) per
@@ -368,8 +390,8 @@ npm run build -w packages/backend
   occupied and later jobs stay queued.
 - A backend restart during a paused render discards that run's progress: the job
   restarts from narration and asks for confirmation again.
-- Artwork search is local-only; it never calls an image provider. A word that was
-  never downloaded simply returns no results, and the built-in glyph remains the
-  fallback.
+- The confirmation search fetches from the live providers for that query, caches
+the result on disk for a week, and merges it with the local library. An offline
+box returns local files only, and the built-in glyph remains the fallback.
 - Asset folders are written for jobs started after this flow existed; older job
   folders are not backfilled.

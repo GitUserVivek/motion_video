@@ -16,10 +16,13 @@ import { logInfo, logStep, logSuccess, logWarn } from '../logger.js';
  * bookkeeping.
  *
  * Rules this module follows:
- *  - only public, keyless sources with an open licence (Iconify, OpenMoji,
- *    Wikimedia Commons, Openverse, the Met's Open Access collection, Cleveland
- *    Museum of Art, NASA); unDraw / LottieFiles have no public search API and
- *    are deliberately NOT scraped;
+ *  - only sources with an open licence (Iconify, OpenMoji, Wikimedia Commons,
+ *    Openverse, the Met's Open Access collection, Cleveland Museum of Art,
+ *    NASA, PhyloPic). PhyloPic is public and keyless; the Biodiversity
+ *    Heritage Library needs a free key (BHL_API_KEY) and stays off until one is
+ *    configured. Freepik (paid key, licence restrictions), SVGRepo (no API) and
+ *    the World Bank (data-only API, photos live on Flickr) are deliberately NOT
+ *    scraped;
  *  - downloads are cached by content hash and search results are cached on disk
  *    for a week, so a repeated topic costs nothing;
  *  - SVGs are sanitised (no scripts, no event handlers, no external references)
@@ -89,7 +92,9 @@ export type AssetProviderId =
   | 'openverse'
   | 'met'
   | 'cleveland'
-  | 'nasa';
+  | 'nasa'
+  | 'phylopic'
+  | 'bhl';
 
 export interface AssetLicense {
   name: string;
@@ -226,6 +231,74 @@ interface NasaResponse {
   collection?: { items?: NasaSearchItem[] };
 }
 
+interface PhylopicLink {
+  href?: string;
+  title?: string;
+}
+
+/** Both list endpoints answer with the same page envelope. */
+interface PhylopicList {
+  build?: number;
+  _embedded?: { items?: unknown[] };
+}
+
+export interface PhylopicNode {
+  uuid?: string;
+  names?: Array<{ text?: string; class?: string }>;
+  _links?: {
+    cladeImages?: PhylopicLink;
+    images?: PhylopicLink;
+  };
+}
+
+export interface PhylopicImage {
+  uuid?: string;
+  attribution?: string;
+  _links?: {
+    vectorFile?: PhylopicLink;
+    thumbnailFiles?: PhylopicLink[];
+    license?: PhylopicLink;
+    specificNode?: PhylopicLink;
+    generalNode?: PhylopicLink;
+  };
+}
+
+interface BhlAuthor {
+  Name?: string;
+}
+
+export interface BhlPage {
+  PageID?: number;
+  PageUrl?: string;
+  ThumbnailUrl?: string;
+  FullSizeImageUrl?: string;
+  PageTypes?: Array<{ PageTypeName?: string }>;
+}
+
+export interface BhlItem {
+  ItemID?: string | number;
+  Title?: string;
+  Authors?: BhlAuthor[];
+  Date?: string;
+  CopyrightStatus?: string;
+  LicenseUrl?: string;
+  ItemUrl?: string;
+  Pages?: BhlPage[];
+}
+
+interface BhlSearchItem {
+  ItemID?: string | number;
+  Title?: string;
+  Authors?: BhlAuthor[];
+  Date?: string;
+}
+
+interface BhlResponse<T> {
+  Status?: string;
+  ErrorMessage?: string;
+  Result?: T;
+}
+
 interface IconifyCollection {
   info?: {
     name?: string;
@@ -260,6 +333,137 @@ const NASA_LICENSE: AssetLicense = {
   url: 'https://www.nasa.gov/nasa-brand-center/images-and-media/',
   attribution: 'NASA',
 };
+
+/**
+ * PhyloPic publishes free silhouettes of animals, plants and other life forms
+ * under Creative Commons licences, through a public API that needs no key.
+ * Its vector files are pure black, which disappears on the dark scene cards, so
+ * downloads are tinted to a warm off-white when they are stored.
+ */
+const PHYLOPIC_API = 'https://api.phylopic.org';
+const BHL_API = 'https://www.biodiversitylibrary.org/api3';
+const PHYLOPIC_TINT = '#F4EBDD';
+const PHYLOPIC_ATTRIBUTION = 'PhyloPic';
+
+/** A PhyloPic silhouette: the file is a `vectorFile` SVG under a CC licence. */
+export function phylopicLicense(href: string | undefined): AssetLicense {
+  const url = (href ?? '').trim();
+  const lower = url.toLowerCase();
+  if (!url) return { name: 'See PhyloPic', url: 'https://www.phylopic.org/', attribution: PHYLOPIC_ATTRIBUTION };
+  if (lower.includes('/publicdomain/mark/') || lower.includes('/zero/')) {
+    return { name: 'Public domain', url, attribution: PHYLOPIC_ATTRIBUTION };
+  }
+  const shareAlike = lower.match(/\/by-sa\/([\d.]+)/);
+  if (shareAlike) {
+    return { name: `CC BY-SA ${shareAlike[1]}`, url, attribution: PHYLOPIC_ATTRIBUTION };
+  }
+  const attributionOnly = lower.match(/\/by\/([\d.]+)/);
+  if (attributionOnly) {
+    return { name: `CC BY ${attributionOnly[1]}`, url, attribution: PHYLOPIC_ATTRIBUTION };
+  }
+  return { name: 'See PhyloPic', url, attribution: PHYLOPIC_ATTRIBUTION };
+}
+
+/** The scientific name of a PhyloPic node, which is what its images describe. */
+export function phylopicNodeName(node: PhylopicNode): string {
+  const names = node.names ?? [];
+  const scientific = names.find((entry) => entry.class === 'scientific')?.text;
+  return (scientific ?? names[0]?.text ?? '').trim();
+}
+
+/**
+ * Silhouettes of one node, as candidates for the normal ranking. The image's own
+ * node title is used when it has one: a fox silhouette filed under Canidae is
+ * still a fox, and the specific name is what the verifier reads.
+ */
+export function phylopicCandidateList(
+  node: PhylopicNode,
+  images: PhylopicImage[],
+  query: string,
+  limit = 4,
+): AssetCandidate[] {
+  const nodeName = phylopicNodeName(node) || 'PhyloPic silhouette';
+  const candidates: AssetCandidate[] = [];
+
+  for (const image of images) {
+    const url = image._links?.vectorFile?.href;
+    if (!url || !/^https:\/\/images\.phylopic\.org\//i.test(url)) continue;
+
+    const specific = (image._links?.specificNode?.title ?? '').trim();
+    const general = (image._links?.generalNode?.title ?? '').trim();
+    const name = specific || general || nodeName;
+
+    const base: Omit<AssetCandidate, 'score'> = {
+      provider: 'phylopic',
+      id: image.uuid ?? url,
+      name,
+      tags: [name, nodeName, specific, general, image.attribution ?? '', 'silhouette'].filter(Boolean),
+      format: 'svg',
+      colorful: false,
+      url,
+      license: phylopicLicense(image._links?.license?.href),
+    };
+
+    const score = scoreAssetCandidate(base, query);
+    if (score > 0) candidates.push({ ...base, score });
+    if (candidates.length >= limit) break;
+  }
+
+  return candidates;
+}
+
+/** PhyloPic silhouettes are black; keep them visible on the dark tiles. */
+export function tintSilhouetteSvg(svg: string, color = PHYLOPIC_TINT): string {
+  return svg
+    .replace(/fill\s*=\s*"#000000"/gi, `fill="${color}"`)
+    .replace(/fill\s*=\s*"#000"/gi, `fill="${color}"`)
+    .replace(/fill\s*=\s*"black"/gi, `fill="${color}"`);
+}
+
+interface BhlItemMetadata extends BhlItem {
+  Pages?: BhlPage[];
+}
+
+/** BHL scan pages that carry an illustration, which is what a tile can use. */
+export function bhlIllustrationPages(item: BhlItem, limit = 3): BhlPage[] {
+  const pages: BhlPage[] = [];
+  for (const page of item.Pages ?? []) {
+    const types = (page.PageTypes ?? []).map((type) => (type.PageTypeName ?? '').trim().toLowerCase());
+    if (!types.includes('illustration')) continue;
+    if (!/^https?:\/\//i.test(page.FullSizeImageUrl ?? '')) continue;
+    pages.push(page);
+    if (pages.length >= limit) break;
+  }
+  return pages;
+}
+
+/**
+ * BHL only serves public-domain or openly-licensed items here. Everything else
+ * is skipped: an in-copyright plate must never end up in a rendered video.
+ */
+export function bhlLicense(item: BhlItem): AssetLicense | null {
+  const licenseUrl = (item.LicenseUrl ?? '').trim();
+  if (/^https?:\/\//i.test(licenseUrl)) {
+    return {
+      name: 'Creative Commons (see BHL)',
+      url: licenseUrl,
+      attribution: 'Biodiversity Heritage Library',
+    };
+  }
+  const status = (item.CopyrightStatus ?? '').toLowerCase();
+  if (
+    status.includes('public domain') ||
+    status.includes('no known copyright') ||
+    status.includes('not in copyright')
+  ) {
+    return {
+      name: 'Public domain',
+      url: 'https://creativecommons.org/publicdomain/mark/1.0/',
+      attribution: 'Biodiversity Heritage Library',
+    };
+  }
+  return null;
+}
 
 /**
  * NASA publishes four renditions of every image (`~thumb`, `~small`,
@@ -367,6 +571,8 @@ const PROVIDER_WEIGHT: Record<AssetProviderId, number> = {
   openverse: 1.0,
   met: 0.99,
   cleveland: 1.0,
+  phylopic: 1.03,
+  bhl: 0.98,
   iconify: 0.95,
 };
 
@@ -500,6 +706,11 @@ export function compactQuery(query: string): string {
 
 function message(err: unknown): string {
   return err instanceof Error ? err.message : String(err);
+}
+
+/** API keys ride in the query string; never write one to the log. */
+export function redactUrl(url: string): string {
+  return url.replace(/([?&](?:apikey|api_key|key)=)[^&]*/gi, '$1***');
 }
 
 function delay(ms: number): Promise<void> {
@@ -921,6 +1132,8 @@ class AssetDiscoveryService {
       else if (provider === 'met') candidates = await this.searchMet(query);
       else if (provider === 'cleveland') candidates = await this.searchCleveland(query);
       else if (provider === 'nasa') candidates = await this.searchNasa(query);
+      else if (provider === 'phylopic') candidates = await this.searchPhyloPic(query);
+      else if (provider === 'bhl') candidates = await this.searchBhl(query);
 
       const confident = candidates.filter((candidate) => isConfidentCandidate(candidate, query));
       if (confident.length === 0) continue;
@@ -1435,6 +1648,119 @@ class AssetDiscoveryService {
     return candidates;
   }
 
+  /**
+   * PhyloPic holds free silhouettes of species, indexed by taxonomic name. The
+   * name list also tells us which build to page through, so an old cached build
+   * can never be requested. Only the first two matching nodes are expanded: each
+   * one costs another request and a tile needs a single picture.
+   */
+  private async searchPhyloPic(query: string): Promise<AssetCandidate[]> {
+    const name = compactQuery(query) || query.trim().toLowerCase();
+    if (!name || !isUsableQuery(name)) return [];
+
+    const meta = await this.fetchJson<PhylopicList>(
+      `${PHYLOPIC_API}/nodes?filter_name=${encodeURIComponent(name)}`,
+    );
+    const build = typeof meta?.build === 'number' ? meta.build : null;
+    if (!build) return [];
+
+    const nodePage = await this.fetchJson<PhylopicList>(
+      `${PHYLOPIC_API}/nodes?build=${build}&embed_items=true` +
+        `&filter_name=${encodeURIComponent(name)}&page=0`,
+    );
+    const nodes = Array.isArray(nodePage?._embedded?.items)
+      ? (nodePage._embedded.items as PhylopicNode[])
+      : [];
+
+    const candidates: AssetCandidate[] = [];
+    for (const node of nodes.slice(0, 2)) {
+      const href = node._links?.cladeImages?.href ?? node._links?.images?.href;
+      if (!href) continue;
+
+      // The link already carries the build; only the page and the embedded
+      // items have to be added.
+      const separator = href.includes('?') ? '&' : '?';
+      const imagePage = await this.fetchJson<PhylopicList>(
+        `${PHYLOPIC_API}${href}${separator}embed_items=true&page=0`,
+      );
+      const images = Array.isArray(imagePage?._embedded?.items)
+        ? (imagePage._embedded.items as PhylopicImage[])
+        : [];
+      candidates.push(...phylopicCandidateList(node, images, query));
+    }
+
+    return candidates;
+  }
+
+  /**
+   * The Biodiversity Heritage Library has no keyless API and its image search
+   * works at item level, so this provider only runs when a free API key is
+   * configured. It looks for plates (pages BHL itself tags as illustrations) of
+   * public-domain or openly-licensed items — never an in-copyright scan.
+   */
+  private async searchBhl(query: string): Promise<AssetCandidate[]> {
+    const key = config.assets.bhlApiKey;
+    if (!key || !isUsableQuery(query)) return [];
+
+    const bhlUrl = (params: Record<string, string>): string =>
+      `${BHL_API}?${new URLSearchParams({ ...params, format: 'json', apikey: key }).toString()}`;
+
+    const search = await this.fetchJson<BhlResponse<BhlSearchItem[]>>(
+      bhlUrl({
+        op: 'PublicationSearch',
+        searchterm: query,
+        searchtype: 'F',
+        pageSize: '5',
+      }),
+    );
+    const items = Array.isArray(search?.Result) ? search.Result : [];
+
+    const candidates: AssetCandidate[] = [];
+    for (const item of items.slice(0, 3)) {
+      if (item.ItemID === undefined || item.ItemID === null) continue;
+
+      const metadata = await this.fetchJson<BhlResponse<BhlItemMetadata[]>>(
+        bhlUrl({ op: 'GetItemMetadata', id: String(item.ItemID), pages: 't' }),
+      );
+      const detail = Array.isArray(metadata?.Result) ? metadata.Result[0] : undefined;
+      if (!detail) continue;
+
+      const license = bhlLicense(detail);
+      if (!license) continue;
+
+      const title = stripHtml(detail.Title ?? item.Title ?? '').trim();
+      if (!title) continue;
+
+      const authors = (detail.Authors ?? [])
+        .map((author) => stripHtml(author.Name ?? ''))
+        .filter(Boolean)
+        .slice(0, 2);
+      const dated = stripHtml(detail.Date ?? item.Date ?? '').trim();
+
+      for (const page of bhlIllustrationPages(detail)) {
+        const url = page.FullSizeImageUrl ?? '';
+        if (!url) continue;
+
+        const base: Omit<AssetCandidate, 'score'> = {
+          provider: 'bhl',
+          id: String(page.PageID ?? `${item.ItemID}`),
+          name: title,
+          tags: [title, ...authors, dated, 'illustration', 'plate'],
+          format: 'jpg',
+          colorful: true,
+          url,
+          license,
+        };
+
+        const score = scoreAssetCandidate(base, query);
+        if (score > 0) candidates.push({ ...base, score });
+      }
+      if (candidates.length >= 4) break;
+    }
+
+    return candidates;
+  }
+
   private async loadOpenMojiIndex(): Promise<OpenMojiEntry[] | null> {
     if (this.openMojiIndex) return this.openMojiIndex;
 
@@ -1511,7 +1837,10 @@ class AssetDiscoveryService {
         logWarn('Assets', `Rejected unsafe SVG from ${candidate.provider}: ${candidate.id}`);
         return 'skipped';
       }
-      body = Buffer.from(cleaned, 'utf-8');
+      body = Buffer.from(
+        candidate.provider === 'phylopic' ? tintSilhouetteSvg(cleaned) : cleaned,
+        'utf-8',
+      );
     }
 
     const manifest = this.loadManifest();
@@ -1758,7 +2087,7 @@ class AssetDiscoveryService {
 
         const declared = Number(response.headers.get('content-length') ?? '0');
         if (Number.isFinite(declared) && declared > maxBytes) {
-          logWarn('Assets', `Skipping oversized response (${declared} bytes): ${url}`);
+          logWarn('Assets', `Skipping oversized response (${declared} bytes): ${redactUrl(url)}`);
           return null;
         }
 
@@ -1769,7 +2098,7 @@ class AssetDiscoveryService {
         const timedOut = controller.signal.aborted;
         if (attempt === MAX_FETCH_ATTEMPTS || !retryable || timedOut) {
           if (host) this.failedHosts.add(host);
-          logWarn('Assets', `Download failed: ${url} — ${message(err)}`);
+          logWarn('Assets', `Download failed: ${redactUrl(url)} — ${message(err)}`);
           return null;
         }
         await delay(retryDelayMs(attempt, null));
