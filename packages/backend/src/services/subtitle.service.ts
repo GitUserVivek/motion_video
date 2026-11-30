@@ -1,6 +1,13 @@
 import fs from 'fs';
 import path from 'path';
 import type { SceneInstruction, SubtitleEntry } from '@edumotion/shared';
+
+/**
+ * Shortest caption worth painting on one side of a cut. A sentence that is just
+ * starting or just ending when the scene changes is shown once, in the scene
+ * that holds most of it, rather than flashing for a few frames in both.
+ */
+const MIN_VISIBLE_CUE_MS = 250;
 import { WORDS_PER_SECOND } from '@edumotion/shared';
 
 /** Longest caption phrase we are willing to put on screen. */
@@ -326,8 +333,14 @@ class SubtitleService {
   }
 
   /**
-   * Distribute subtitle entries across scenes proportionally.
+   * Distribute subtitle entries across scenes.
    * Returns a map of sceneId -> SubtitleEntry[]
+   *
+   * A caption that is being spoken when the picture cuts keeps its complete
+   * sentence on both sides of the cut; only its display window is clipped to
+   * the scene. Splitting the text at the boundary used to produce exactly the
+   * fragments that read badly — "…कार्य आहे," on one side and "आणि हवेत…" on
+   * the other — even though the narration never paused there.
    */
   alignToScenes(
     subtitles: SubtitleEntry[],
@@ -342,8 +355,12 @@ class SubtitleService {
       const sceneSubtitles: SubtitleEntry[] = [];
       for (const cue of subtitles) {
         if (cue.startMs >= sceneEndMs || cue.endMs <= sceneStartMs) continue;
-        const clipped = this.clipCueToWindow(cue, sceneStartMs, sceneEndMs);
-        if (clipped) sceneSubtitles.push(clipped);
+        const startMs = Math.max(cue.startMs, sceneStartMs);
+        const endMs = Math.min(cue.endMs, sceneEndMs);
+        // A few frames at the edge of a cut are a flash, not a caption. The
+        // scene that shows the rest of the same sentence carries the text.
+        if (endMs - startMs < MIN_VISIBLE_CUE_MS) continue;
+        sceneSubtitles.push(this.cueForWindow(cue, startMs, endMs));
       }
 
       // Clipping two neighbouring cues to the same scene can bring their edges
@@ -355,79 +372,32 @@ class SubtitleService {
   }
 
   /**
-   * Clip a cue to one scene window. A cue crossing a boundary is split into two
-   * scene-local pieces instead of being copied whole into both scenes. When the
-   * engine supplied word timings, the split follows them; otherwise words are
-   * divided proportionally across the cue's duration and marked as estimated.
+   * Restrict a cue's display window to one scene without touching its text.
+   * Word timings are trimmed to the window so a highlight cannot outlive the
+   * caption; a cue that already sits inside the window is returned as-is.
    */
-  private clipCueToWindow(
-    cue: SubtitleEntry,
-    windowStartMs: number,
-    windowEndMs: number,
-  ): SubtitleEntry | null {
-    const startMs = Math.max(cue.startMs, windowStartMs);
-    const endMs = Math.min(cue.endMs, windowEndMs);
-    if (endMs <= startMs) return null;
+  private cueForWindow(cue: SubtitleEntry, startMs: number, endMs: number): SubtitleEntry {
+    if (startMs === cue.startMs && endMs === cue.endMs) return cue;
 
-    // Whole cue is already inside this scene.
-    if (startMs === cue.startMs && endMs === cue.endMs) {
-      return cue;
-    }
-
-    const words = cue.words;
-    if (words && words.length > 0) {
-      const keptWords = words
-        .filter((word) => {
-          // Assign each word to exactly one scene by its midpoint, so a word
-          // that straddles a boundary is not repeated in both captions.
-          const midpoint = (word.startMs + word.endMs) / 2;
-          return midpoint >= startMs && midpoint < endMs;
-        })
-        .map((word) => ({
-          ...word,
-          startMs: Math.max(word.startMs, startMs),
-          endMs: Math.min(word.endMs, endMs),
-        }))
-        .filter((word) => word.endMs > word.startMs);
-      if (keptWords.length === 1 && words.length >= 5) return null;
-      const text = keptWords.map((word) => word.text).join(' ');
-      if (!text.trim()) return null;
-      return {
-        ...cue,
-        startMs,
-        endMs,
-        text: text.replace(/\s+([,.!?;:%])/g, '$1').trim(),
-        words: keptWords,
-      };
-    }
-
-    const text = this.textForWindow(cue, startMs, endMs);
-    if (!text) return null;
-    return { ...cue, startMs, endMs, text };
-  }
-
-  /**
-   * Split a cue without word timings by estimated word midpoints. Each word is
-   * assigned to exactly one scene, so a boundary cue cannot be duplicated whole
-   * in both scenes. A very short sliver may have no word midpoint; it is dropped
-   * rather than repeating the neighbouring scene's text.
-   */
-  private textForWindow(cue: SubtitleEntry, startMs: number, endMs: number): string {
-    const words = cue.text.trim().split(/\s+/).filter(Boolean);
-    if (words.length === 0) return '';
-
-    const duration = Math.max(1, cue.endMs - cue.startMs);
-    const wordDuration = duration / words.length;
-    const kept = words.filter((_, index) => {
-      const midpoint = cue.startMs + (index + 0.5) * wordDuration;
-      return midpoint >= startMs && midpoint < endMs;
-    });
-
-    // A one-word sliver is a flash, not a caption. When the rest of the cue is
-    // substantial, leave that word to the neighbouring scene instead of
-    // flashing it for a few frames.
-    if (kept.length === 1 && words.length >= 5) return '';
-    return kept.join(' ');
+    // Each word belongs to exactly one scene (by its midpoint) so a highlight
+    // is never painted twice across a cut.
+    const words = cue.words
+      ?.filter((word) => {
+        const midpoint = (word.startMs + word.endMs) / 2;
+        return midpoint >= startMs && midpoint < endMs;
+      })
+      .map((word) => ({
+        ...word,
+        startMs: Math.max(word.startMs, startMs),
+        endMs: Math.min(word.endMs, endMs),
+      }))
+      .filter((word) => word.endMs > word.startMs);
+    return {
+      ...cue,
+      startMs,
+      endMs,
+      ...(words && words.length > 0 ? { words } : {}),
+    };
   }
 
   /**

@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import type { SubtitleEntry } from '@edumotion/shared';
+import type { SceneChild, SceneInstruction, StoryboardPlan, SubtitleEntry } from '@edumotion/shared';
 import { subtitleService } from '../services/subtitle.service.js';
+import { validateSubtitles } from '../services/subtitle.validation.js';
+import { validateLayout } from '../services/layout.validation.js';
 
 const scenes = [
   { id: 'scene-1', startFrame: 0, endFrame: 30, fps: 30 },
@@ -9,9 +11,9 @@ const scenes = [
 ];
 
 describe('subtitleService.alignToScenes', () => {
-  it('splits a cue that crosses a scene boundary instead of duplicating it', () => {
+  it('keeps a cue that crosses a cut whole, clipping only its display window', () => {
     const cues: SubtitleEntry[] = [
-      { index: 0, startMs: 900, endMs: 2100, text: 'one two three four five six' },
+      { index: 0, startMs: 900, endMs: 2600, text: 'one two three four five six' },
     ];
 
     const aligned = subtitleService.alignToScenes(cues, scenes);
@@ -19,26 +21,24 @@ describe('subtitleService.alignToScenes', () => {
     const second = aligned.get('scene-2') ?? [];
     const third = aligned.get('scene-3') ?? [];
 
+    // 100 ms of the sentence remain in scene 1: a flash, so the scene that has
+    // the rest of it shows the caption.
     expect(first).toHaveLength(0);
     expect(second).toHaveLength(1);
-    expect(second[0]?.startMs).toBe(1000);
-    expect(second[0]?.endMs).toBe(2000);
-    // The remaining one-word sliver at 2000 ms is dropped instead of flashing
-    // on screen for 100 ms.
-    expect(third).toHaveLength(0);
-    const allText = [...first, ...second, ...third].map((cue) => cue.text).join(' ');
-    expect(allText.match(/one/g)?.length ?? 0).toBe(1);
+    expect(second[0]).toMatchObject({ startMs: 1000, endMs: 2000, text: 'one two three four five six' });
+    expect(third).toHaveLength(1);
+    expect(third[0]).toMatchObject({ startMs: 2000, endMs: 2600, text: 'one two three four five six' });
   });
 
   it('keeps word timings inside the scene window', () => {
     const cues: SubtitleEntry[] = [
       {
         index: 0,
-        startMs: 800,
+        startMs: 700,
         endMs: 2200,
         text: 'alpha beta gamma delta',
         words: [
-          { text: 'alpha', startMs: 800, endMs: 1100 },
+          { text: 'alpha', startMs: 700, endMs: 1100 },
           { text: 'beta', startMs: 1100, endMs: 1400 },
           { text: 'gamma', startMs: 1400, endMs: 1800 },
           { text: 'delta', startMs: 1800, endMs: 2200 },
@@ -50,6 +50,9 @@ describe('subtitleService.alignToScenes', () => {
     const first = aligned.get('scene-1')?.[0];
     const second = aligned.get('scene-2')?.[0];
 
+    // The text stays whole; the highlight follows the words spoken on screen.
+    expect(first?.text).toBe('alpha beta gamma delta');
+    expect(second?.text).toBe('alpha beta gamma delta');
     expect(first?.words?.map((word) => word.text)).toEqual(['alpha']);
     expect(second?.words?.map((word) => word.text)).toEqual(['beta', 'gamma']);
     expect(first?.words?.[0]?.endMs).toBeLessThanOrEqual(1000);
@@ -102,6 +105,97 @@ describe('subtitleService.alignToScenes', () => {
     expect(shifted.shifted).toBe(1);
     expect(shifted.scenes[0]?.endFrame).toBe(161);
     expect(shifted.scenes[1]?.startFrame).toBe(161);
+  });
+
+  it('allows the same caption in two scenes only while it is not painted twice', () => {
+    const storyboard: StoryboardPlan = {
+      jobId: 'subtitle-fixture',
+      totalFrames: 90,
+      fps: 30,
+      audioDurationMs: 3000,
+      scenes: [
+        {
+          id: 'scene-1',
+          startFrame: 0,
+          endFrame: 30,
+          component: 'BackgroundScene',
+          props: {},
+          children: [{
+            component: 'Subtitle',
+            props: { entries: [{ index: 0, startMs: 900, endMs: 1000, text: 'a sentence continues' }] },
+          }],
+        },
+        {
+          id: 'scene-2',
+          startFrame: 30,
+          endFrame: 60,
+          component: 'BackgroundScene',
+          props: {},
+          children: [{
+            component: 'Subtitle',
+            props: { entries: [{ index: 0, startMs: 1000, endMs: 2000, text: 'a sentence continues' }] },
+          }],
+        },
+      ],
+    };
+
+    expect(validateSubtitles(storyboard, 3000)).toEqual([]);
+
+    // The same text painted at the same time in two places is still blocking.
+    const duplicated: StoryboardPlan = {
+      ...storyboard,
+      scenes: storyboard.scenes.map((scene) => ({
+        ...scene,
+        children: [{
+          component: 'Subtitle' as const,
+          props: { entries: [{ index: 0, startMs: 1000, endMs: 2000, text: 'a sentence continues' }] },
+        }],
+      })),
+    };
+    const issues = validateSubtitles(duplicated, 3000);
+    expect(issues.some((issue) => issue.severity === 'blocking' && /twice/.test(issue.message))).toBe(true);
+  });
+
+  it('warns only when a cut sentence is not continued by the next scene', () => {
+    const subtitle = (text: string, startMs: number, endMs: number): SceneChild => ({
+      component: 'Subtitle',
+      props: { entries: [{ index: 0, startMs, endMs, text }] },
+    });
+    const scene = (id: string, children: SceneChild[]): SceneInstruction => ({
+      id,
+      startFrame: 0,
+      endFrame: 60,
+      component: 'BackgroundScene',
+      props: {},
+      children,
+    });
+    const plan = (scenes: SceneInstruction[]): StoryboardPlan => ({
+      jobId: 'continuity-fixture',
+      totalFrames: 180,
+      fps: 30,
+      audioDurationMs: 6000,
+      scenes,
+    });
+
+    const continued = validateLayout(
+      plan([
+        scene('scene-1', [subtitle('हवेत ऑक्सिजन मुक्त होते,', 0, 2000)]),
+        scene('scene-2', [subtitle('आणि वनस्पतींना ऊर्जा मिळते.', 2000, 4000)]),
+      ]),
+      1080,
+      1920,
+    );
+    expect(continued.filter((issue) => /Caption/.test(issue.message))).toEqual([]);
+
+    const orphaned = validateLayout(
+      plan([
+        scene('scene-1', [subtitle('पानांमध्ये असलेला क्लोरोफिल सूर्यप्रकाश शोषून', 0, 2000)]),
+        scene('scene-2', [{ component: 'AnimatedText', props: { text: 'ग्लूकोज' } }]),
+      ]),
+      1080,
+      1920,
+    );
+    expect(orphaned.some((issue) => /next scene does not continue/.test(issue.message))).toBe(true);
   });
 
   it('leaves a cue wholly inside one scene untouched', () => {

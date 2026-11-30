@@ -5,6 +5,7 @@ import {
   percentProp,
   type BoxedComponent,
   type SceneChild,
+  type SceneInstruction,
   type StoryboardPlan,
 } from '@edumotion/shared';
 import { normalizeForComparison } from './text.language.js';
@@ -393,30 +394,87 @@ function checkTitle(sceneId: string, child: SceneChild): LayoutIssue[] {
   return [];
 }
 
-function checkCaptionFragments(sceneId: string, children: SceneChild[]): LayoutIssue[] {
+/** A caption spoken this soon after the previous one is a continuation. */
+const CONTINUATION_GAP_MS = 600;
+
+interface CueInfo {
+  text: string;
+  startMs: number;
+  endMs: number;
+}
+
+function cuesOf(scene: SceneInstruction | undefined): CueInfo[] {
+  if (!scene) return [];
+  return (scene.children ?? [])
+    .filter((child) => child.component === 'Subtitle')
+    .flatMap((child) => {
+      const entries = child.props['entries'];
+      if (!Array.isArray(entries)) return [];
+      return entries
+        .map((entry) => {
+          if (typeof entry !== 'object' || entry === null) return null;
+          const record = entry as { text?: unknown; startMs?: unknown; endMs?: unknown };
+          if (typeof record.text !== 'string' || !record.text.trim()) return null;
+          const startMs = typeof record.startMs === 'number' ? record.startMs : 0;
+          const endMs = typeof record.endMs === 'number' ? record.endMs : startMs;
+          return { text: record.text, startMs, endMs };
+        })
+        .filter((cue): cue is CueInfo => cue !== null)
+        .sort((a, b) => a.startMs - b.startMs);
+    });
+}
+
+/**
+ * A sentence may cross a scene cut, so a caption that stops mid-sentence is
+ * only wrong when nothing continues it. The neighbouring scenes are therefore
+ * part of the check: a cut is reported when the sentence simply stops, and a
+ * conjunction opening a scene is reported when the previous scene did not show
+ * the phrase that leads into it.
+ */
+function checkCaptionContinuity(
+  sceneId: string,
+  scene: SceneInstruction,
+  previous: SceneInstruction | undefined,
+  next: SceneInstruction | undefined,
+): LayoutIssue[] {
   const issues: LayoutIssue[] = [];
-  const cues = children.flatMap(subtitleTexts);
+  const cues = cuesOf(scene);
   const first = cues[0];
   if (!first) return issues;
 
+  const previousCues = cuesOf(previous);
+  const previousLast = previousCues[previousCues.length - 1];
+  const nextFirst = cuesOf(next)[0];
+
   // Only the first visible cue of a scene can look like a continuation; later
   // cues inside the same sentence are normal.
-  if (CONJUNCTION_START.test(first.trim()) || MARATHI_CONJUNCTION_START.test(first.trim())) {
-    issues.push({
-      sceneId,
-      severity: 'warning',
-      message: `Caption starts with a conjunction, so the scene boundary split a sentence: "${first.slice(0, 48)}"`,
-    });
+  if (CONJUNCTION_START.test(first.text.trim()) || MARATHI_CONJUNCTION_START.test(first.text.trim())) {
+    const shownBefore = previousLast !== undefined && (
+      previousLast.text.trim() === first.text.trim()
+      // The leading cue ended on a comma, so this scene opens the next clause.
+      || !TERMINAL_PUNCTUATION.test(previousLast.text.trim())
+    );
+    if (!shownBefore) {
+      issues.push({
+        sceneId,
+        severity: 'warning',
+        message: `Caption starts with a conjunction, so the scene boundary split a sentence: "${first.text.slice(0, 48)}"`,
+      });
+    }
   }
 
   // The last visible cue of a scene is what the viewer is left reading. If it
-  // has no terminal punctuation it was cut at the scene boundary mid-sentence.
-  const last = cues[cues.length - 1];
-  if (last && !TERMINAL_PUNCTUATION.test(last.trim())) {
+  // has no terminal punctuation, the next scene must pick the sentence up.
+  const last = cues[cues.length - 1]!;
+  const continues = nextFirst !== undefined && (
+    nextFirst.text.trim() === last.text.trim()
+    || nextFirst.startMs - last.endMs <= CONTINUATION_GAP_MS
+  );
+  if (!TERMINAL_PUNCTUATION.test(last.text.trim()) && !continues) {
     issues.push({
       sceneId,
       severity: 'warning',
-      message: `Caption ends mid-sentence at the scene boundary: "${last.slice(-48)}"`,
+      message: `Caption ends mid-sentence and the next scene does not continue it: "${last.text.slice(-48)}"`,
     });
   }
   return issues;
@@ -449,7 +507,7 @@ export function validateLayout(
   const maxWidth = Math.max(240, width * 0.82);
   const lastScene = storyboard.scenes[storyboard.scenes.length - 1];
 
-  for (const scene of storyboard.scenes) {
+  for (const [sceneIndex, scene] of storyboard.scenes.entries()) {
     const children = scene.children ?? [];
     const boxes: BoxedComponent[] = [];
 
@@ -536,7 +594,12 @@ export function validateLayout(
     }
 
     issues.push(...checkDuplicateText(scene.id, children));
-    issues.push(...checkCaptionFragments(scene.id, children));
+    issues.push(...checkCaptionContinuity(
+      scene.id,
+      scene,
+      storyboard.scenes[sceneIndex - 1],
+      storyboard.scenes[sceneIndex + 1],
+    ));
     issues.push(...checkArtwork(scene.id, children));
     issues.push(...checkOverlap(scene.id, boxes, width, height));
 

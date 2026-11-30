@@ -20,9 +20,13 @@ function sceneEntries(storyboard: StoryboardPlan): Map<string, SubtitleEntry[]> 
 }
 
 /**
- * Validate caption placement after scene injection. A cue that appears whole in
- * two adjacent scenes is the classic boundary bug this catches; overlapping
- * cues inside one scene and timestamps outside the audio are also blocking.
+ * Validate caption placement after scene injection.
+ *
+ * A cue may legitimately appear in two neighbouring scenes: when the picture
+ * cuts while a sentence is being spoken, both scenes show that sentence for
+ * their own part of it. That is only a defect when the two copies cover the
+ * same frames (the caption would be painted twice). Overlapping cues inside one
+ * scene and timestamps outside the audio remain blocking.
  */
 export function validateSubtitles(
   storyboard: StoryboardPlan,
@@ -30,7 +34,7 @@ export function validateSubtitles(
 ): SubtitleIssue[] {
   const issues: SubtitleIssue[] = [];
   const byScene = sceneEntries(storyboard);
-  const seen = new Map<string, string>();
+  const seen = new Map<string, Array<{ sceneId: string; startMs: number; endMs: number }>>();
 
   for (const [sceneId, entries] of byScene) {
     const sorted = [...entries].sort((a, b) => a.startMs - b.startMs);
@@ -60,15 +64,22 @@ export function validateSubtitles(
 
       const key = cue.text.trim().toLowerCase();
       if (key.length > 0) {
-        const previousScene = seen.get(key);
-        if (previousScene && previousScene !== sceneId) {
+        const places = seen.get(key) ?? [];
+        const overlap = places.find(
+          (place) =>
+            place.sceneId !== sceneId
+            && cue.startMs < place.endMs - 1
+            && place.startMs < cue.endMs - 1,
+        );
+        if (overlap) {
           issues.push({
             sceneId,
             severity: 'blocking',
-            message: `Caption is duplicated in ${previousScene}: "${cue.text}".`,
+            message: `Caption is shown twice at the same time (also in ${overlap.sceneId}): "${cue.text}".`,
           });
         }
-        seen.set(key, sceneId);
+        places.push({ sceneId, startMs: cue.startMs, endMs: cue.endMs });
+        seen.set(key, places);
       }
     }
   }
