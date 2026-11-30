@@ -2,7 +2,9 @@ import { Router } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { config } from '../config.js';
-import { searchAssetImages } from '../services/asset.library.js';
+import { searchAssetImages, resetAssetCache } from '../services/asset.library.js';
+import { assetDiscovery, compactQuery, isUsableQuery } from '../services/asset.discovery.js';
+import { logInfo, logWarn } from '../logger.js';
 
 /**
  * Preview endpoint for the artwork library.
@@ -63,23 +65,73 @@ function findAsset(relativePath: string): string | null {
 const router = Router();
 
 /**
- * Free-text artwork search for the confirmation board. Returns library ids and
- * preview URLs only; nothing is downloaded and no filesystem path leaks.
+ * Free-text artwork search for the confirmation board.
+ *
+ * Returns candidates from two sources:
+ *  1. The local artwork library (already-downloaded or project assets) — instant.
+ *  2. Live internet providers (Wikimedia Commons, Iconify/OpenMoji, etc.) via
+ *     assetDiscovery — fetched on demand, cached to disk for one week.
+ *
+ * The live search runs in the background while the library results are returned
+ * immediately. A second `?refresh=1` call (or just waiting and re-searching)
+ * returns the enriched set once the download completes.
+ *
+ * Nothing is downloaded unless `assetDiscovery.isEnabled()` is true.
  */
-router.get('/search', (req, res) => {
+router.get('/search', async (req, res) => {
   const query = typeof req.query['q'] === 'string' ? req.query['q'].trim() : '';
   if (query.length < 2) {
     res.json({ success: true, data: [] });
     return;
   }
 
-  const results = searchAssetImages(query.slice(0, 80), 18).map((asset) => ({
+  const q = query.slice(0, 80);
+  const compact = compactQuery(q);
+  const usable = compact && isUsableQuery(compact);
+
+  // 1. Local library — available immediately
+  const localResults = searchAssetImages(q, 24);
+
+  const toResult = (asset: { id: string; source?: string; tokens: string[] }) => ({
     id: asset.id,
     previewUrl: `/api/assets/${asset.id.split('/').map(encodeURIComponent).join('/')}`,
-    source: asset.source,
+    source: asset.source ?? 'library',
     ...(asset.tokens.length > 0 ? { note: asset.tokens.slice(0, 4).join(' · ') } : {}),
-  }));
-  res.json({ success: true, data: results });
+  });
+
+  // 2. Live internet search — if discovery is enabled, fetch up to 12 results
+  //    from Wikimedia, Iconify etc. and merge with local results.
+  if (usable && assetDiscovery.isEnabled()) {
+    try {
+      logInfo('Assets', `Live artwork search: "${compact}"`);
+      await assetDiscovery.ensureAssetsForQueries([compact!], 12);
+      resetAssetCache();
+
+      // Re-query the library after the download so new files appear
+      const enriched = searchAssetImages(q, 36);
+      const seen = new Set<string>();
+      const merged = enriched
+        .map(toResult)
+        .filter((r) => !seen.has(r.id) && seen.add(r.id));
+
+      res.json({ success: true, data: merged, live: true });
+      return;
+    } catch (err) {
+      logWarn(
+        'Assets',
+        `Live artwork search failed for "${q}": ` +
+          (err instanceof Error ? err.message : String(err)),
+      );
+      // Fall through to local-only results
+    }
+  }
+
+  const seen = new Set<string>();
+  const results = localResults
+    .map(toResult)
+    .filter((r) => !seen.has(r.id) && seen.add(r.id));
+
+  res.json({ success: true, data: results, live: false });
 });
 
 router.get('/*', (req, res) => {
