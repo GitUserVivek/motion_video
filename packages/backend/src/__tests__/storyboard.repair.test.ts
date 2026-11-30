@@ -72,6 +72,39 @@ describe('repairStoryboardProps', () => {
     expect(diagram?.props['items']).toEqual([]);
   });
 
+  it('turns string ObjectGroup items into renderable objects', () => {
+    const repaired = repairStoryboardProps(plan([
+      scene('scene-1', 0, 120, [{
+        component: 'ObjectGroup',
+        props: { items: ['cube', 'pyramid'], layout: 'horizontal' },
+      }]),
+    ])).storyboard;
+
+    const props = repaired.scenes[0]?.children?.[0]?.props;
+    expect(props?.['items']).toEqual([
+      { type: 'cube', label: 'cube' },
+      { type: 'pyramid', label: 'pyramid' },
+    ]);
+    expect(props?.['layout']).toBe('row');
+  });
+
+  it('maps geometry names onto the glyphs the renderer draws', () => {
+    const repaired = repairStoryboardProps(plan([
+      scene('scene-1', 0, 120, [
+        { component: 'ObjectGroup', props: { items: ['faces', 'edges', 'vertices'], layout: 'vertical' } },
+        { component: 'EducationalObject', props: { type: 'corners' } },
+      ]),
+    ])).storyboard;
+
+    const children = repaired.scenes[0]?.children ?? [];
+    const group = children.find((child) => child.component === 'ObjectGroup');
+    const object = children.find((child) => child.component === 'EducationalObject');
+    expect((group?.props['items'] as Array<Record<string, unknown>>).map((item) => item['type']))
+      .toEqual(['cube', 'edge', 'vertex']);
+    expect(group?.props['layout']).toBe('grid');
+    expect(object?.props['type']).toBe('vertex');
+  });
+
   it('drops a word-formula or unbalanced chemical equation instead of showing it', () => {
     const repaired = repairStoryboardProps(plan([
       scene('scene-1', 0, 120, [

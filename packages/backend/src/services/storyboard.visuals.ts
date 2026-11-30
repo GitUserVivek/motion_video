@@ -125,6 +125,8 @@ export interface SceneAssetUse {
   reason?: string;
   /** Every other candidate tried before the tile fell back to a glyph. */
   tried?: string[];
+  /** Every candidate the verifier rejected, structured for the job folder. */
+  rejected?: Array<{ asset: string; reason: string }>;
 }
 
 export type AssetPick = Omit<SceneAssetUse, 'sceneIndex'>;
@@ -480,6 +482,9 @@ function recordPick(
     ...(first ? { candidate: first.asset, reason: first.reason } : {}),
     ...(rejections.length > 1
       ? { tried: rejections.slice(1).map((item) => `${item.asset} (${item.reason})`) }
+      : {}),
+    ...(rejections.length > 0
+      ? { rejected: rejections.map((item) => ({ asset: item.asset, reason: item.reason })) }
       : {}),
   });
 }

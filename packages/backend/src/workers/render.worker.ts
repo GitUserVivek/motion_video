@@ -4,6 +4,7 @@ import { subtitleService } from '../services/subtitle.service.js';
 import { storyboardService } from '../services/storyboard.service.js';
 import { applyPinnedArtwork, attachSceneArtwork } from '../services/storyboard.visuals.js';
 import { scriptAssetPicksService } from '../services/script.asset.picks.js';
+import { collectJobArtwork } from '../services/job.artwork.js';
 import { renderService } from '../services/render.service.js';
 import { qualityService } from '../services/quality.service.js';
 import {
@@ -273,6 +274,19 @@ async function processJob(job: JobRow): Promise<void> {
     );
   }
 
+  // Keep the artwork itself inside the job folder: copies of what was used and
+  // of what the verifier rejected, so the video, its source pictures and the
+  // audit move together and survive changes to the shared library.
+  const jobArtwork = collectJobArtwork(assetUses, jobFiles.assetsDir(job.id));
+  logInfo(
+    'Assets',
+    `Job ${job.id}: filed ${jobArtwork.accepted.length} accepted / ` +
+      `${jobArtwork.rejected.length} rejected artwork file(s) in the job folder` +
+      (jobArtwork.missing.length > 0
+        ? ` (${jobArtwork.missing.length} source file(s) missing)`
+        : ''),
+  );
+
   // Persist the scene/asset audit for the render page and later verification.
   const selectedAssetIds = new Set(
     assetUses.map((use) => use.asset).filter((asset): asset is string => Boolean(asset)),
@@ -291,6 +305,9 @@ async function processJob(job: JobRow): Promise<void> {
           queries: sceneDiscovery.queries,
           downloaded: downloadedManifest,
           selections: assetUses,
+          accepted: jobArtwork.accepted,
+          rejected: jobArtwork.rejected,
+          missing: jobArtwork.missing,
         },
         null,
         2,

@@ -30,6 +30,26 @@ function knownIcon(value: unknown): string {
   return typeof value === 'string' && KNOWN_ICONS.has(value) ? value : 'book';
 }
 
+/**
+ * Geometry words the model uses as object names. The renderer draws these as
+ * concrete glyphs, so "faces, edges and vertices" becomes a cube/edge/vertex
+ * row instead of three book icons.
+ */
+const OBJECT_ALIASES: Record<string, string> = {
+  face: 'cube', faces: 'cube', surface: 'square', surfaces: 'square', flat: 'square',
+  edge: 'edge', edges: 'edge', line: 'edge', lines: 'edge',
+  vertex: 'vertex', vertices: 'vertex', corner: 'vertex', corners: 'vertex', point: 'vertex', points: 'vertex',
+  box: 'cube', boxes: 'cube', dice: 'cube',
+  tent: 'pyramid', tents: 'pyramid',
+};
+
+/** Map a model-supplied object name onto a glyph the renderer implements. */
+function normalizeObjectType(value: unknown): string {
+  if (typeof value !== 'string') return 'book';
+  const word = value.toLowerCase().replace(/[^a-z]+/g, '');
+  return knownIcon(OBJECT_ALIASES[word] ?? word);
+}
+
 /** Fix label-level Marathi wording; captions are injected after this pass. */
 function localizeText(value: unknown, depth = 0): unknown {
   if (depth > 5) return value;
@@ -132,6 +152,40 @@ function repairProps(component: ComponentName, raw: Props): Props | null {
         direction,
         stepSpacing: num(raw['stepSpacing'], direction === 'vertical' ? 64 : 96),
       };
+    }
+
+    case 'EducationalObject': {
+      return { ...raw, type: normalizeObjectType(raw['type'] ?? raw['icon'] ?? raw['label']) };
+    }
+
+    case 'ObjectGroup': {
+      // The model writes items either as names (`["cube", "pyramid"]`) or as
+      // objects. A bare string used to be spread into EducationalObject props,
+      // which produced no `type` and drew nothing: three scenes rendered blank.
+      const items = Array.isArray(raw['items'])
+        ? raw['items']
+            .map((item): Props | null => {
+              if (typeof item === 'string') {
+                const name = item.trim();
+                if (!name) return null;
+                return { type: normalizeObjectType(name), label: name };
+              }
+              if (!isRecord(item)) return null;
+              const type = normalizeObjectType(item['type'] ?? item['icon'] ?? item['label'] ?? item['name']);
+              return { ...item, type };
+            })
+            .filter((item): item is Props => item !== null)
+        : [];
+      if (items.length === 0) return null;
+
+      // The renderer supports row | grid | circle. "horizontal" / "vertical"
+      // are the model's words for them; anything else falls back to a row.
+      const layout = raw['layout'] === 'vertical'
+        ? 'grid'
+        : raw['layout'] === 'grid' || raw['layout'] === 'circle'
+          ? raw['layout']
+          : 'row';
+      return { ...raw, items, layout };
     }
 
     case 'ConceptDiagram': {

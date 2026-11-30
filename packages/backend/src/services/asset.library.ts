@@ -315,6 +315,23 @@ export function matchAssetImages(
 }
 
 /**
+ * The on-disk file behind a library id, for copying the artwork a job used into
+ * its own output folder. Only indexed files resolve, so a stored id cannot
+ * point outside the artwork roots.
+ */
+export function resolveAssetFile(id: string): { filePath: string; ext: string } | null {
+  const wanted = id.replace(/\\/g, '/').replace(/^\.?\/+/, '');
+  const asset = assets().find((candidate) => candidate.id === wanted);
+  if (!asset) return null;
+  try {
+    if (!fs.statSync(asset.filePath).isFile()) return null;
+  } catch {
+    return null;
+  }
+  return { filePath: asset.filePath, ext: asset.ext };
+}
+
+/**
  * Resolve one specific library file the user picked.
  *
  * Only files the index already found are resolvable, so a path from the browser

@@ -190,6 +190,8 @@ export interface SceneAssetUsage {
   source: 'downloaded' | 'library' | 'builtin' | 'user';
   /** Same-origin URL that renders the file, so the UI can show a preview. */
   previewUrl?: string;
+  /** Candidates the verifier rejected for this slot, with the reason. */
+  rejected?: Array<{ asset: string; reason: string }>;
 }
 
 export interface JobAssetsResponse {
