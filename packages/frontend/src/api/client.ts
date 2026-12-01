@@ -138,6 +138,12 @@ export const api = {
   searchArtwork: (query: string, providers?: string[]): Promise<AssetChoiceCandidate[]> =>
     request(`/assets/search?q=${encodeURIComponent(query)}${providers && providers.length ? `&providers=${encodeURIComponent(providers.join(','))}` : ''}`),
 
+  uploadAsset: async (dataUrl: string, mimeType: string, name: string): Promise<AssetChoiceCandidate> =>
+    request(`/assets/upload`, {
+      method: 'POST',
+      body: JSON.stringify({ dataUrl, mimeType, name }),
+    }).then((data) => (data as { data: AssetChoiceCandidate }).data),
+
   /** Integrated sources and labelled manual-search links for a phrase. */
   getAssetSources: (query: string): Promise<AssetSourcesResponse> =>
     request(`/assets/sources?q=${encodeURIComponent(query)}`),

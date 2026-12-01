@@ -7,6 +7,9 @@ import { assetDiscovery, buildAssetQueries, compactQuery, isUsableQuery } from '
 import { INTEGRATED_SOURCES, manualSourceLinks } from '../services/asset.engine/registry.js';
 import { processingCapabilities } from '../services/asset.engine/processor.js';
 import { logInfo, logWarn } from '../logger.js';
+import crypto from 'node:crypto';
+import { sanitizeSvg } from '../services/asset.discovery.js';
+import { AppError } from '../middleware/errorHandler.js';
 
 /**
  * Preview endpoint for the artwork library.
@@ -136,8 +139,8 @@ router.get('/search', async (req, res) => {
   //    from Wikimedia, Iconify etc. and merge with local results.
   if (usable && assetDiscovery.isEnabled()) {
     try {
-      logInfo('Assets', `Live artwork search: "${searchQuery}"`);
-      await assetDiscovery.ensureAssetsForQueries([searchQuery!], 50, {}, selectedProviders, 5);
+      logInfo('Assets', `Live artwork search: "${searchQuery}" providers=${selectedProviders && selectedProviders.length ? selectedProviders.join(',') : 'ALL'}`);
+      await assetDiscovery.ensureAssetsForQueries([searchQuery!], 50, {}, selectedProviders, 5, true);
       resetAssetCache();
 
       // Re-query the library after the download so new files appear
@@ -194,6 +197,63 @@ router.get('/sources', (req, res) => {
         configured: !source.requiresCredentials || Boolean(credentials[source.id]?.trim()),
       })),
       manual: manualSourceLinks(query || 'educational illustration'),
+    },
+  });
+});
+
+router.post('/upload', (req, res) => {
+  const body = req.body as { dataUrl?: unknown; mimeType?: unknown; name?: unknown };
+  const dataUrl = typeof body.dataUrl === 'string' ? body.dataUrl : '';
+  const mimeType = typeof body.mimeType === 'string' ? body.mimeType : '';
+  const name = typeof body.name === 'string' ? body.name : 'uploaded-image';
+
+  const match = /^data:(image\/(?:png|jpeg|webp|svg\+xml));base64,([\s\S]+)$/.exec(dataUrl);
+  if (!match || match[1] !== mimeType) {
+    throw new AppError('INVALID_ASSET', 'Invalid image data URL', 400);
+  }
+
+  let buffer: Buffer;
+  try {
+    buffer = Buffer.from(match[2] ?? '', 'base64');
+  } catch {
+    throw new AppError('INVALID_ASSET', 'Invalid base64 image', 400);
+  }
+  if (buffer.length === 0 || buffer.length > 5 * 1024 * 1024) {
+    throw new AppError('INVALID_ASSET', 'Image must be smaller than 5 MB', 400);
+  }
+
+  const isSvg = mimeType === 'image/svg+xml';
+  const ext = isSvg ? '.svg' : mimeType === 'image/png' ? '.png' : mimeType === 'image/webp' ? '.webp' : '.jpg';
+  const dir = path.join(config.storage.resourcesDir, 'user-uploads');
+  fs.mkdirSync(dir, { recursive: true });
+  const storedName = `${crypto.randomUUID()}${ext}`;
+  const filePath = path.join(dir, storedName);
+
+  if (isSvg) {
+    const cleaned = sanitizeSvg(buffer.toString('utf-8'));
+    if (!cleaned) throw new AppError('INVALID_ASSET', 'Unsafe or invalid SVG', 400);
+    fs.writeFileSync(filePath, cleaned, 'utf-8');
+  } else {
+    // Sniff raster bytes.
+    const png = buffer[0] === 0x89 && buffer[1] === 0x50;
+    const jpeg = buffer[0] === 0xff && buffer[1] === 0xd8;
+    const webp = buffer.toString('ascii', 0, 4) === 'RIFF' && buffer.toString('ascii', 8, 12) === 'WEBP';
+    if ((mimeType === 'image/png' && !png) || (mimeType === 'image/jpeg' && !jpeg) || (mimeType === 'image/webp' && !webp)) {
+      throw new AppError('INVALID_ASSET', 'Unsupported or mismatched image format', 400);
+    }
+    fs.writeFileSync(filePath, buffer);
+  }
+
+  resetAssetCache();
+  const id = `user-uploads/${storedName}`;
+  logInfo('Assets', `Uploaded artwork stored as ${id}`);
+  res.status(201).json({
+    success: true,
+    data: {
+      id,
+      previewUrl: `/api/assets/${encodeURIComponent(id)}`,
+      source: 'library',
+      note: name,
     },
   });
 });

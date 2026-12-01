@@ -153,3 +153,14 @@ auto/chlorophyll-fluorescence-f787a77f.jpg — wikimedia: File:Chlorophyll Fluor
 auto/60-cell-24-volt-solar-panel-clipart-foruse-in-wiring-diagram-fd619154.jpg — wikimedia: File:60 Cell 24 Volt Solar Panel Clipart foruse in wiring diagrams and charts.jpg (CC0) by CharlesMJames http://creativecommons.org/publicdomain/zero/1.0/deed.en
 auto/sugar-ebbedecc.svg — iconify: mdi:sugar (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
 auto/clinical-thermometer-6fcbb06e.svg — openmoji: E324 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/3d-shapes-in-isometric-projection-e997aa58.png — wikimedia: File:3D shapes in isometric projection.svg (CC BY-SA 3.0) by Cmglee https://creativecommons.org/licenses/by-sa/3.0
+auto/shape-question-simple-who-wants-to-be-a-millionaire-273a1339.png — wikimedia: File:Shape Question simple (Who Wants to Be a Millionaire?).svg (CC0) by PantheraLeo1359531 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/double-cube-regular-map-45890f0b.png — wikimedia: File:Double-cube-regular-map.png (CC BY-SA 4.0) by Tomruen https://creativecommons.org/licenses/by-sa/4.0
+auto/cube-subspaces-hasse-matrix-61cbb3ea.png — wikimedia: File:Cube subspaces Hasse matrix.svg (CC BY-SA 4.0) by Watchduck You can name the author as "T. Piesk", "Tilman Piesk" or "Watchduck". https://creativecommons.org/licenses/by-sa/4.0
+auto/glass-pyramid-forbidden-corner-2-3a87b949.jpg — wikimedia: File:Glass pyramid Forbidden Corner 2.jpg (Public domain) by Immanuel Giel
+auto/time-cube-6e8bec44.png — wikimedia: File:Time Cube.svg (CC0) by RoxySaunders http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/cube-with-rgb-faces-and-wy-comets-e0c9032e.png — wikimedia: File:Cube with RGB faces and WY comets.png (CC BY-SA 4.0) by Watchduck You can name the author as "T. Piesk", "Tilman Piesk" or "Watchduck". https://creativecommons.org/licenses/by-sa/4.0
+auto/tip-of-pyramid-of-caius-cestius-ab1cd2df.jpg — wikimedia: File:Tip of Pyramid of Caius Cestius.jpg (CC BY-SA 4.0) by Livioandronico2013 https://creativecommons.org/licenses/by-sa/4.0
+auto/5-vertices-graph-c421641a.png — wikimedia: File:5-vertices-graph.png (CC0) by Randdv259 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/equilateral-triangle-vertices-2-colorings-f3e5d583.png — wikimedia: File:Equilateral triangle vertices 2-colorings.svg (CC0) by Grasso Luigi http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/double-polygonal-pyramid-verf-23330e23.png — wikimedia: File:Double polygonal pyramid verf.png (CC BY-SA 4.0) by Tomruen https://creativecommons.org/licenses/by-sa/4.0

@@ -43,6 +43,7 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
   const [providerOptions, setProviderOptions] = useState<AssetSourceInfo[]>([]);
   const [selectedProviders, setSelectedProviders] = useState<string[]>([]);
   const [sourcesBusy, setSourcesBusy] = useState<string | null>(null);
+  const [uploading, setUploading] = useState<string | null>(null);
 
   async function load(): Promise<void> {
     setLoading(true);
@@ -108,6 +109,30 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
       setError(errorMessage(e, 'Could not search the artwork library.'));
     } finally {
       setSearching(null);
+    }
+  }
+
+  async function uploadFile(slot: AssetChoiceSlot, file: File): Promise<void> {
+    setUploading(slot.key);
+    setError(null);
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result));
+        reader.onerror = () => reject(reader.error ?? new Error('Could not read file'));
+        reader.readAsDataURL(file);
+      });
+      const candidate = await api.uploadAsset(dataUrl, file.type, file.name);
+      setResults((current) => ({
+        ...current,
+        [slot.key]: [...(current[slot.key] ?? []), candidate],
+      }));
+      setSearched((current) => ({ ...current, [slot.key]: 'uploaded' }));
+      choose(slot, candidate.id);
+    } catch (e) {
+      setError(errorMessage(e, 'Could not upload the artwork.'));
+    } finally {
+      setUploading(null);
     }
   }
 
@@ -315,6 +340,25 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
                   >
                     {searching === slot.key ? '⏳ Searching…' : '🔍 Search'}
                   </button>
+                  <button
+                    type="button"
+                    onClick={() => document.getElementById(`upload-${slot.key}`)?.click()}
+                    disabled={uploading === slot.key || saving}
+                    className="btn btn--secondary btn--small"
+                  >
+                    {uploading === slot.key ? '⏳ Uploading…' : '⬆ Upload your own'}
+                  </button>
+                  <input
+                    id={`upload-${slot.key}`}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    style={{ display: 'none' }}
+                    onChange={(event) => {
+                      const file = event.target.files?.[0];
+                      if (file) void uploadFile(slot, file);
+                      event.target.value = '';
+                    }}
+                  />
                 </div>
 
                 <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>

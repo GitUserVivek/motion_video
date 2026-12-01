@@ -93,6 +93,15 @@ export function RenderProgress(): React.ReactElement {
   });
   const assetReport = assetsQuery.data;
 
+  // The artwork report is rewritten when the user confirms their choices, so
+  // re-fetch it once the job leaves the approval step instead of trusting a
+  // cached copy taken before confirmation.
+  useEffect(() => {
+    if (job?.assetsAvailable && job.status !== 'awaiting_assets') {
+      void assetsQuery.refetch();
+    }
+  }, [job?.status, job?.assetsAvailable]);
+
   // Stay on this page and play the result here; the preview route is still
   // reachable from the link below for sharing/download details.
   useEffect(() => {

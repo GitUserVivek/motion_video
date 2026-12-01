@@ -1210,6 +1210,7 @@ class AssetDiscoveryService {
     rankContext: RankingContext = {},
     providers?: string[],
     perProviderLimit = 1,
+    bypassCache = false,
   ): Promise<DiscoverySummary> {
     const summary: DiscoverySummary = {
       enabled: this.isEnabled(),
@@ -1227,7 +1228,7 @@ class AssetDiscoveryService {
 
     for (const query of summary.queries) {
       try {
-        const candidates = await this.discover(query, providers);
+        const candidates = await this.discover(query, providers, bypassCache);
         if (candidates.length === 0) {
           summary.skipped++;
           continue;
@@ -1362,12 +1363,18 @@ class AssetDiscoveryService {
    * covered query; otherwise keep the partial results and try the next provider
    * so a generic colour emoji cannot beat a precise illustration.
    */
-  private async discover(query: string, providers?: string[]): Promise<AssetCandidate[]> {
+  private async discover(
+    query: string,
+    providers?: string[],
+    bypassCache = false,
+  ): Promise<AssetCandidate[]> {
     const providerList = providers && providers.length > 0 ? providers : config.assets.providers;
-    const cached = this.readSearchCache(query);
-    if (cached) {
-      logInfo('Assets', `Search "${query}": ${cached.length} cached candidate(s)`);
-      return cached;
+    if (!bypassCache) {
+      const cached = this.readSearchCache(query);
+      if (cached) {
+        logInfo('Assets', `Search "${query}": ${cached.length} cached candidate(s)`);
+        return cached;
+      }
     }
 
     this.failedHosts.clear();
@@ -1418,8 +1425,15 @@ class AssetDiscoveryService {
     }
 
     const ranked = [...collected].sort((a, b) => b.score - a.score);
+    const byProvider = ranked.reduce<Record<string, number>>((acc, c) => {
+      acc[c.provider] = (acc[c.provider] ?? 0) + 1;
+      return acc;
+    }, {});
+    const providerSummary = Object.entries(byProvider)
+      .map(([p, n]) => `${p}:${n}`)
+      .join(', ');
     this.writeSearchCache(query, ranked);
-    logSuccess('Assets', `Search "${query}": ${ranked.length} candidate(s)`);
+    logSuccess('Assets', `Search "${query}": ${ranked.length} candidate(s) [${providerSummary}]`);
     return ranked;
   }
 

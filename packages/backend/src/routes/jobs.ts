@@ -15,6 +15,7 @@ import {
   validateJobPicks,
 } from '../services/job.asset.approval.js';
 import { logInfo, logWarn } from '../logger.js';
+import { resolveAssetById, assetSource } from '../services/asset.library.js';
 
 const router = Router();
 
@@ -185,6 +186,33 @@ router.put('/:jobId/asset-picks', (req, res) => {
   if (!validation.ok) {
     throw new AppError(validation.code, validation.message, 400);
   }
+
+  // Reflect the confirmed choices in jobs.assets_json immediately, so the render
+  // page shows the picked files instead of the pre-confirmation auto matches.
+  const picksByKey = new Map(parsed.data.picks.map((pick) => [pick.key, pick.assetId]));
+  for (const scene of doc.scenes) {
+    for (const slot of scene.slots) {
+      if (!picksByKey.has(slot.key)) continue;
+      const assetId = picksByKey.get(slot.key) ?? null;
+      const use = doc.uses[slot.useIndex];
+      if (!use) continue;
+      use.asset = assetId;
+      if (assetId === null) {
+        use.source = 'builtin';
+      } else if (assetId.startsWith('user-uploads/')) {
+        use.source = 'user';
+      } else {
+        const match = resolveAssetById(assetId);
+        use.source = match ? assetSource(match.id) : use.source;
+      }
+      delete use.candidate;
+      delete use.reason;
+      delete use.tried;
+    }
+  }
+  getDb()
+    .prepare(`UPDATE jobs SET assets_json = ?, updated_at = datetime('now') WHERE id = ?`)
+    .run(JSON.stringify(doc.uses), jobId);
 
   saveApproval(jobId, { ...doc, status: 'confirmed', picks: parsed.data.picks });
   getDb().prepare(`

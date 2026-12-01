@@ -404,7 +404,12 @@ export function applyApprovedPicks(
       const use = uses[slot.useIndex];
       if (use) {
         use.asset = assetId;
-        use.source = match ? assetSource(match.id) : 'builtin';
+        use.source =
+          assetId?.startsWith('user-uploads/')
+            ? 'user'
+            : match
+              ? assetSource(match.id)
+              : 'builtin';
         delete use.candidate;
         delete use.reason;
         delete use.tried;
