@@ -144,6 +144,7 @@ export function classifyCandidateStyle(candidate: ProviderCandidate): AssetType 
     return looksLikeDiagram ? 'scientific_diagram' : 'photograph';
   }
 
+  if (candidate.provider === 'clipart') return 'illustration';
   if (candidate.provider === 'flaticon') return 'icon';
   if (candidate.provider === 'openmoji') return 'illustration';
   if (candidate.provider === 'iconify') return candidate.colorful ? 'illustration' : 'icon';

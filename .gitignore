@@ -18,6 +18,10 @@ assets/sounds/
 Thumbs.db
 logs/
 *lock.json
+*.jpg
+*.png
+*.svg
+*.jpeg
 *.mp4
 *tar.gz
 # Local tunnel credentials

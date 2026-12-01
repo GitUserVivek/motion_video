@@ -125,6 +125,15 @@ export const INTEGRATED_SOURCES: readonly IntegratedSourceInfo[] = [
     docsUrl: 'https://api.flaticon.com/v3/docs',
     note: 'Vector icons via the documented v3 API; free-plan items require attribution.',
   },
+  {
+    id: 'clipart',
+    label: 'clipart.free',
+    category: 'illustration',
+    requiresCredentials: true,
+    credentialEnv: 'CLIPART_API_KEY',
+    docsUrl: 'https://clipart.free/api',
+    note: 'CC0 clipart via the clipart.free search API; needs a free API key.',
+  },
 ];
 
 export interface ManualSource {

@@ -130,7 +130,7 @@ export const config = {
     // Which GGUF file inside that repo to fetch
     hfFile: process.env['LLM_HF_FILE'] ?? 'qwen3-8b-instruct-q4_k_m.gguf',
     // Context window size (tokens)
-    contextSize: parseInt(process.env['LLM_CONTEXT_SIZE'] ?? '4096', 10),
+    contextSize: parseInt(process.env['LLM_CONTEXT_SIZE'] ?? '8192', 10),
     // GPU layers to offload ('auto'/max = offload what fits, 0 = CPU only)
     gpuLayers: parseGpuLayers(process.env['LLM_GPU_LAYERS']),
     // Compile llama.cpp with the local CUDA toolkit instead of downloading the
@@ -207,7 +207,7 @@ export const config = {
     // far better by an exact vector glyph than by a stock photograph whose file
     // name happens to share a word with the scene.
     providers: (process.env['ASSET_PROVIDERS'] ??
-      'openmoji,iconify,wikimedia,openverse,met,cleveland,nasa,phylopic,pexels,unsplash,flaticon')
+      'openmoji,iconify,wikimedia,openverse,met,cleveland,nasa,phylopic,pexels,unsplash,flaticon,clipart')
       .split(',')
       .map((provider) => provider.trim().toLowerCase())
       .filter((provider) => provider.length > 0),
@@ -219,6 +219,7 @@ export const config = {
     pexelsApiKey: (process.env['PEXELS_API_KEY'] ?? '').trim(),
     unsplashAccessKey: (process.env['UNSPLASH_ACCESS_KEY'] ?? '').trim(),
     flaticonApiKey: (process.env['FLATICON_API_KEY'] ?? '').trim(),
+    clipartApiKey: (process.env['CLIPART_API_KEY'] ?? '').trim(),
     // Strict = refuse unknown/non-commercial/no-derivative licences.
     licensePolicy: parseLicensePolicy(process.env['ASSET_LICENSE_POLICY']),
     // Search results are cached on disk; a repeated topic costs no requests.

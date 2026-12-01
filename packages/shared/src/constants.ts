@@ -164,7 +164,7 @@ export function resolveInstructor(value?: string): InstructorProfile {
 export const LOCAL_LLM_MODEL_NAME = 'qwen3-8b-instruct-q4';
 export const LOCAL_LLM_HF_REPO = 'Qwen/Qwen3-8B-GGUF';
 export const LOCAL_LLM_HF_FILE = 'qwen3-8b-instruct-q4_k_m.gguf';
-export const LOCAL_LLM_CONTEXT_SIZE = 4096;
+export const LOCAL_LLM_CONTEXT_SIZE = 8192;
 
 /** @deprecated — Ollama is no longer used. Kept for reference only. */
 export const OLLAMA_DEFAULT_MODEL = 'qwen2.5:7b';

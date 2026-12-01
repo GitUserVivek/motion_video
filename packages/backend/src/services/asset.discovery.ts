@@ -11,6 +11,7 @@ import type { ProviderCandidate, ProviderSearchOptions } from './asset.engine/pr
 import { searchPexels } from './asset.engine/providers/pexels.js';
 import { searchUnsplash, trackUnsplashDownload } from './asset.engine/providers/unsplash.js';
 import { searchFlaticon } from './asset.engine/providers/flaticon.js';
+import { searchClipart } from './asset.engine/providers/clipart.js';
 
 /**
  * Automatic artwork discovery.
@@ -103,7 +104,8 @@ export type AssetProviderId =
   | 'bhl'
   | 'pexels'
   | 'unsplash'
-  | 'flaticon';
+  | 'flaticon'
+  | 'clipart';
 
 export interface AssetLicense {
   name: string;
@@ -639,6 +641,7 @@ const PROVIDER_WEIGHT: Record<AssetProviderId, number> = {
   pexels: 0.99,
   unsplash: 0.99,
   flaticon: 1.0,
+  clipart: 1.0,
 };
 
 /**
@@ -1360,6 +1363,8 @@ class AssetDiscoveryService {
         candidates = await this.searchKeyed('unsplash', query, config.assets.unsplashAccessKey, searchUnsplash);
       } else if (provider === 'flaticon') {
         candidates = await this.searchKeyed('flaticon', query, config.assets.flaticonApiKey, searchFlaticon);
+      } else if (provider === 'clipart') {
+        candidates = await this.searchKeyed('clipart', query, config.assets.clipartApiKey, searchClipart);
       }
 
       const confident = candidates.filter((candidate) => isConfidentCandidate(candidate, query));

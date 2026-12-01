@@ -4,6 +4,7 @@ import type {
   SceneInstruction,
   StoryboardPlan,
 } from '@edumotion/shared';
+import { percentProp } from '@edumotion/shared';
 import { isBalancedChemicalEquation } from './math.check.js';
 import { fixMarathiWording } from './text.language.js';
 
@@ -239,6 +240,19 @@ function repairProps(component: ComponentName, raw: Props): Props | null {
         ...raw,
         ...(title ? { title } : {}),
       };
+    }
+
+    case 'AnimatedText': {
+      // A title placed below the top safe band collides with the scene's
+      // visual (diagram/object group) and fails layout validation. Clamp it
+      // back into the title band instead of dropping the whole storyboard.
+      const top = percentProp(raw['top'], 10);
+      const bottom = raw['bottom'] === undefined ? null : percentProp(raw['bottom'], 8);
+      if (top <= 32 && (bottom === null || bottom >= 8)) return raw;
+      const next = { ...raw };
+      if (top > 32) next['top'] = '28%';
+      if (bottom !== null && bottom < 8) next['bottom'] = '8%';
+      return next;
     }
 
     case 'Timeline': {

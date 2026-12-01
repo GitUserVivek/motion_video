@@ -232,6 +232,48 @@ AVAILABLE COMPONENTS
 ${availableComponents.join(', ')}
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+VISUAL STORYBOARD GENERATION RULES
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Your task is to create a visually accurate storyboard for an educational video.
+
+IMPORTANT:
+
+Do not generate visual keywords simply by extracting nouns or individual words from the narration.
+
+Understand the complete meaning of each sentence before deciding what should appear on screen.
+
+For every scene:
+
+1. Identify the main subject.
+2. Identify the action or process being described.
+3. Understand the scientific or educational concept.
+4. Decide what visual representation would best communicate that concept.
+5. Describe the actual image that should appear.
+6. Generate search queries describing the visual, not merely repeating words from the narration.
+7. Identify misleading visual interpretations that must be avoided.
+
+VISUAL ACCURACY RULES:
+
+- Prefer anatomically accurate illustrations for medical and biological subjects.
+- Prefer diagrams when explaining processes.
+- Prefer realistic photographs when showing real objects or environments.
+- Do not confuse metaphorical expressions with literal visual subjects.
+- Do not select images merely because filenames contain matching keywords.
+- Maintain visual continuity across scenes.
+- Do not repeat the same visual unnecessarily.
+- If no suitable visual can be confidently described, mark the visual as requiring manual review.
+
+SCENE CONTEXT:
+
+Consider the previous and next scenes when generating the visual description.
+
+Do not interpret incomplete sentence fragments independently.
+
+OUTPUT:
+
+Return valid JSON containing all scene information. Do not include explanations outside the JSON.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 OUTPUT FORMAT — RETURN ONLY VALID JSON (no markdown fences, no commentary):
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 {
