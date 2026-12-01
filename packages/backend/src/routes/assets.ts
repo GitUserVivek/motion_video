@@ -88,6 +88,8 @@ router.get('/search', async (req, res) => {
   }
 
   const q = query.slice(0, 80);
+  const providersParam = typeof req.query['providers'] === 'string' ? req.query['providers'].trim() : '';
+  const selectedProviders = providersParam ? providersParam.split(',').map((p) => p.trim()).filter(Boolean) : undefined;
   const compact = compactQuery(q);
   let usable = Boolean(compact && isUsableQuery(compact));
   // A free-text caption ("Have you ever wondered...") compacts to noise words,
@@ -135,7 +137,7 @@ router.get('/search', async (req, res) => {
   if (usable && assetDiscovery.isEnabled()) {
     try {
       logInfo('Assets', `Live artwork search: "${searchQuery}"`);
-      await assetDiscovery.ensureAssetsForQueries([searchQuery!], 12);
+      await assetDiscovery.ensureAssetsForQueries([searchQuery!], 50, {}, selectedProviders, 5);
       resetAssetCache();
 
       // Re-query the library after the download so new files appear

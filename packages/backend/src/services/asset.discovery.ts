@@ -1208,6 +1208,8 @@ class AssetDiscoveryService {
     max = config.assets.maxQueriesPerJob,
     /** Style/format/type preferences of the video being built. */
     rankContext: RankingContext = {},
+    providers?: string[],
+    perProviderLimit = 1,
   ): Promise<DiscoverySummary> {
     const summary: DiscoverySummary = {
       enabled: this.isEnabled(),
@@ -1225,7 +1227,7 @@ class AssetDiscoveryService {
 
     for (const query of summary.queries) {
       try {
-        const candidates = await this.discover(query);
+        const candidates = await this.discover(query, providers);
         if (candidates.length === 0) {
           summary.skipped++;
           continue;
@@ -1246,9 +1248,35 @@ class AssetDiscoveryService {
           continue;
         }
 
-        const status = await this.persistFirst(usable, query);
-        if (status === 'downloaded') summary.downloaded++;
-        else if (status === 'reused') summary.reused++;
+        // When a per-provider limit > 1 is requested (e.g. the search box),
+        // persist up to that many candidates from every selected provider so
+        // the picker can offer a real choice instead of one file per query.
+        let downloaded = 0;
+        let reused = 0;
+        let skipped = 0;
+        if (perProviderLimit > 1) {
+          const byProvider = new Map<string, typeof usable>();
+          for (const candidate of usable) {
+            const list = byProvider.get(candidate.provider) ?? [];
+            list.push(candidate);
+            byProvider.set(candidate.provider, list);
+          }
+          for (const [, list] of byProvider) {
+            for (const candidate of list.slice(0, perProviderLimit)) {
+              const status = await this.persist(candidate, query);
+              if (status === 'downloaded') downloaded++;
+              else if (status === 'reused') reused++;
+              else skipped++;
+            }
+          }
+        } else {
+          const status = await this.persistFirst(usable, query);
+          if (status === 'downloaded') downloaded++;
+          else if (status === 'reused') reused++;
+          else skipped++;
+        }
+        if (downloaded > 0) summary.downloaded++;
+        else if (reused > 0) summary.reused++;
         else summary.skipped++;
       } catch (err) {
         summary.errors.push(`${query}: ${message(err)}`);
@@ -1334,7 +1362,8 @@ class AssetDiscoveryService {
    * covered query; otherwise keep the partial results and try the next provider
    * so a generic colour emoji cannot beat a precise illustration.
    */
-  private async discover(query: string): Promise<AssetCandidate[]> {
+  private async discover(query: string, providers?: string[]): Promise<AssetCandidate[]> {
+    const providerList = providers && providers.length > 0 ? providers : config.assets.providers;
     const cached = this.readSearchCache(query);
     if (cached) {
       logInfo('Assets', `Search "${query}": ${cached.length} cached candidate(s)`);
@@ -1345,7 +1374,7 @@ class AssetDiscoveryService {
     logStep('Assets', `Searching "${query}"`, '🔎');
     const collected: AssetCandidate[] = [];
 
-    for (const provider of config.assets.providers) {
+    for (const provider of providerList) {
       let candidates: AssetCandidate[] = [];
 
       if (provider === 'iconify') candidates = await this.searchIconify(query);

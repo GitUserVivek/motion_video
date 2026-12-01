@@ -152,3 +152,4 @@ auto/c4-photosynthesis-nad-me-type-8313696c.png — wikimedia: File:C4 photosynt
 auto/chlorophyll-fluorescence-f787a77f.jpg — wikimedia: File:Chlorophyll Fluorescence.jpg (CC BY-SA 4.0) by G Lens Microscopist. Chris Straub, Charlie Fisher, Peter Kushaev https://creativecommons.org/licenses/by-sa/4.0
 auto/60-cell-24-volt-solar-panel-clipart-foruse-in-wiring-diagram-fd619154.jpg — wikimedia: File:60 Cell 24 Volt Solar Panel Clipart foruse in wiring diagrams and charts.jpg (CC0) by CharlesMJames http://creativecommons.org/publicdomain/zero/1.0/deed.en
 auto/sugar-ebbedecc.svg — iconify: mdi:sugar (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
+auto/clinical-thermometer-6fcbb06e.svg — openmoji: E324 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/

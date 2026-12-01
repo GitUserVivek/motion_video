@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type {
   AssetChoiceCandidate,
   AssetChoiceSlot,
+  AssetSourceInfo,
   AssetSourceLink,
   JobAssetOptions,
   JobAssetPick,
@@ -39,6 +40,8 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
   const [searched, setSearched] = useState<Record<string, string>>({});
   const [searching, setSearching] = useState<string | null>(null);
   const [manualSources, setManualSources] = useState<Record<string, AssetSourceLink[]>>({});
+  const [providerOptions, setProviderOptions] = useState<AssetSourceInfo[]>([]);
+  const [selectedProviders, setSelectedProviders] = useState<string[]>([]);
   const [sourcesBusy, setSourcesBusy] = useState<string | null>(null);
 
   async function load(): Promise<void> {
@@ -67,6 +70,19 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [jobId]);
 
+  useEffect(() => {
+    api
+      .getAssetSources('')
+      .then((response) => {
+        const integrated = response.integrated.filter(
+          (source) => source.enabled && source.configured,
+        );
+        setProviderOptions(integrated);
+        setSelectedProviders(integrated.map((source) => source.id));
+      })
+      .catch(() => {});
+  }, []);
+
   const slots = options?.scenes.flatMap((scene) => scene.slots) ?? [];
   const confirmedCount = slots.filter((slot) => slot.key in picks).length;
   const fileCandidates = slots.filter((slot) => picks[slot.key]).length;
@@ -82,7 +98,10 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
     setSearching(slot.key);
     setError(null);
     try {
-      const found = await api.searchArtwork(query);
+      const found = await api.searchArtwork(
+        query,
+        selectedProviders.length > 0 ? selectedProviders : undefined,
+      );
       setResults((current) => ({ ...current, [slot.key]: found }));
       setSearched((current) => ({ ...current, [slot.key]: query }));
     } catch (e) {
@@ -249,6 +268,28 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
                     </span>
                   </button>
                 </div>
+
+                {providerOptions.length > 0 && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, margin: '8px 0', alignItems: 'center' }}>
+                    <span className="tiny">Sources:</span>
+                    {providerOptions.map((source) => (
+                      <label key={source.id} style={{ display: 'inline-flex', alignItems: 'center', gap: 4, fontSize: 12 }}>
+                        <input
+                          type="checkbox"
+                          checked={selectedProviders.includes(source.id)}
+                          onChange={(event) => {
+                            setSelectedProviders((current) =>
+                              event.target.checked
+                                ? [...current, source.id]
+                                : current.filter((id) => id !== source.id),
+                            );
+                          }}
+                        />
+                        {source.label ?? source.id}
+                      </label>
+                    ))}
+                  </div>
+                )}
 
                 <div className="search-row">
                   <input

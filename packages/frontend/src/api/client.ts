@@ -135,8 +135,8 @@ export const api = {
   getJobAssets: (jobId: string): Promise<JobAssetsResponse> =>
     request(`/jobs/${jobId}/assets`),
 
-  searchArtwork: (query: string): Promise<AssetChoiceCandidate[]> =>
-    request(`/assets/search?q=${encodeURIComponent(query)}`),
+  searchArtwork: (query: string, providers?: string[]): Promise<AssetChoiceCandidate[]> =>
+    request(`/assets/search?q=${encodeURIComponent(query)}${providers && providers.length ? `&providers=${encodeURIComponent(providers.join(','))}` : ''}`),
 
   /** Integrated sources and labelled manual-search links for a phrase. */
   getAssetSources: (query: string): Promise<AssetSourcesResponse> =>
