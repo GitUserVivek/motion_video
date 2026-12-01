@@ -56,7 +56,28 @@ interface ScriptRow {
   content: string;
 }
 
-function updateJob(
+/** Statuses a running pipeline step must never overwrite. */
+const TERMINAL_JOB_STATUSES = new Set(['completed', 'failed', 'cancelled']);
+
+function jobStatus(jobId: string): string | undefined {
+  const row = getDb()
+    .prepare('SELECT status FROM jobs WHERE id = ?')
+    .get(jobId) as { status?: string } | undefined;
+  return row?.status;
+}
+
+function jobIsCancelled(jobId: string): boolean {
+  return jobStatus(jobId) === 'cancelled';
+}
+
+/** Stop a long pipeline cleanly when the user cancelled it meanwhile. */
+function stopIfCancelled(jobId: string, stage: string): boolean {
+  if (!jobIsCancelled(jobId)) return false;
+  logWarn('Worker', `Job ${jobId} cancelled during ${stage}; stopping without re-queueing`);
+  return true;
+}
+
+export function updateJob(
   jobId: string,
   status: string,
   progress: number,
@@ -64,6 +85,17 @@ function updateJob(
   error?: string,
 ): void {
   const db = getDb();
+  const current = jobStatus(jobId);
+  if (!current) return;
+
+  // Progress updates used to resurrect a job the user had just cancelled, which
+  // put a finished/cancelled job back into the queue. A terminal job may only
+  // be updated to another terminal state; a cancelled job never moves again.
+  if (TERMINAL_JOB_STATUSES.has(current) && !TERMINAL_JOB_STATUSES.has(status)) {
+    return;
+  }
+  if (current === 'cancelled' && status !== 'cancelled') return;
+
   db.prepare(`
     UPDATE jobs
     SET status = ?, progress = ?, current_step = ?, error = ?, updated_at = datetime('now')
@@ -124,6 +156,7 @@ async function processJob(job: JobRow): Promise<void> {
     ttsVoice.engine,
   );
   logSuccess('Worker', `Job ${job.id} audio ready (${(durationMs / 1000).toFixed(1)}s)`);
+  if (stopIfCancelled(job.id, 'audio synthesis')) return;
   logStep('Worker', `Job ${job.id} [2/8] subtitle alignment`, '📝');
 
   updateJob(job.id, 'processing', 20, 'aligning_subtitles');
@@ -170,6 +203,7 @@ async function processJob(job: JobRow): Promise<void> {
       `${contentAnalysis.claims.filter((claim) => claim.status === 'supported').length}/` +
       `${contentAnalysis.claims.length} claim(s) supported`,
   );
+  if (stopIfCancelled(job.id, 'content analysis')) return;
 
   updateJob(job.id, 'processing', 30, 'planning_storyboard');
 
@@ -187,6 +221,7 @@ async function processJob(job: JobRow): Promise<void> {
     'Storyboard',
     `Job ${job.id}: planned ${planned.storyboard.scenes.length} scene(s) / ${planned.storyboard.totalFrames} frame(s)`,
   );
+  if (stopIfCancelled(job.id, 'storyboard planning')) return;
 
   // 4b. Optional images uploaded by the user on Review Script. Analyze them
   // once, then let the scene matcher attach only the ones whose caption or
@@ -290,6 +325,7 @@ async function processJob(job: JobRow): Promise<void> {
   let storyboard = pinned.storyboard;
   let assetUses = [...attached.assetUses, ...pinned.uses];
   logSuccess('Assets', `Job ${job.id}: ${assetUses.length} visual(s) attached`);
+  if (stopIfCancelled(job.id, 'artwork discovery')) return;
 
   const usedUserAssetIds = new Set(
     assetUses
@@ -460,6 +496,7 @@ async function processJob(job: JobRow): Promise<void> {
   updateJob(job.id, 'processing', 38, 'applying_asset_choices');
 
   // 4c. Semantic and structural validation before any expensive render work.
+  if (stopIfCancelled(job.id, 'artwork confirmation')) return;
   updateJob(job.id, 'processing', 39, 'validating_storyboard');
   logStep('Worker', `Job ${job.id} [6/8] validating storyboard`, '🧪');
   const validation = validateVideo({
@@ -557,13 +594,7 @@ async function processJob(job: JobRow): Promise<void> {
   updateJob(job.id, 'processing', 40, 'rendering');
 
   // 5. Check for cancellation before heavy render
-  const jobStatus = db
-    .prepare('SELECT status FROM jobs WHERE id = ?')
-    .get(job.id) as { status: string } | undefined;
-  if (jobStatus?.status === 'cancelled') {
-    logWarn('Worker', `Job ${job.id} cancelled before render`);
-    return;
-  }
+  if (stopIfCancelled(job.id, 'the pre-render checks')) return;
 
   // 6. Render video
   logStep(
@@ -591,6 +622,9 @@ async function processJob(job: JobRow): Promise<void> {
     `Job ${job.id}: MP4 ready ${result.videoPath} ` +
       `(${(result.sizeBytes / 1024 / 1024).toFixed(1)} MB, ${result.durationSec.toFixed(1)}s)`,
   );
+  // The render cannot be aborted mid-frame, but a cancelled job must not publish
+  // its output or update the job row any further.
+  if (stopIfCancelled(job.id, 'rendering')) return;
 
   // 7. Quality control on the actual MP4 before the job may be called complete.
   updateJob(job.id, 'processing', 88, 'validating');
@@ -651,6 +685,7 @@ async function processJob(job: JobRow): Promise<void> {
     return;
   }
 
+  if (stopIfCancelled(job.id, 'quality inspection')) return;
   updateJob(job.id, 'processing', 96, 'saving');
   logStep('Worker', `Job ${job.id}: saving video record`, '💾');
 
@@ -717,6 +752,29 @@ async function runWorkerCycle(): Promise<void> {
     const message = err instanceof Error ? err.message : String(err);
     logError('Worker', `Job ${job.id} failed: ${message}`);
 
+    // A cancelled job must stay cancelled, and a job that already has a saved
+    // video must not be re-rendered just because a later bookkeeping step threw.
+    const currentStatus = jobStatus(job.id);
+    if (currentStatus === 'cancelled') {
+      logWarn('Worker', `Job ${job.id} was cancelled; not re-queueing`);
+      return;
+    }
+    if (currentStatus === 'completed') {
+      logWarn('Worker', `Job ${job.id} is already completed; not re-queueing`);
+      return;
+    }
+    const savedVideo = db
+      .prepare('SELECT id FROM videos WHERE job_id = ?')
+      .get(job.id) as { id?: string } | undefined;
+    if (savedVideo) {
+      updateJob(job.id, 'completed', 100, 'completed');
+      logWarn(
+        'Worker',
+        `Job ${job.id} already has video ${savedVideo.id}; marked completed instead of re-queueing`,
+      );
+      return;
+    }
+
     const retryCount = (job.retry_count ?? 0) + 1;
     const maxRetries = config.render.maxRetryCount;
 
@@ -737,21 +795,84 @@ async function runWorkerCycle(): Promise<void> {
   }
 }
 
+/**
+ * Recover jobs left mid-flight by a previous process.
+ *
+ * A job that already has a saved video record is completed, never re-queued.
+ * A job whose output MP4 exists but whose record is missing is marked failed
+ * with an explicit reason instead of silently re-rendering the same work — the
+ * user can still resume it deliberately. Only jobs with no output are requeued.
+ */
+export function reconcileInterruptedJobs(): {
+  requeued: number;
+  completed: number;
+  failed: number;
+} {
+  const db = getDb();
+  // The JSON store does not implement SQL `IN (...)`: such a query is parsed as
+  // "no WHERE clause" and returns EVERY job. Filtering in code is deliberate —
+  // the previous version re-queued completed videos on every backend restart.
+  const allJobs = db.prepare('SELECT id, status FROM jobs').all() as Array<{
+    id: string;
+    status: string;
+  }>;
+  const stuck = allJobs.filter(
+    (row) => row.status === 'processing' || row.status === 'awaiting_assets',
+  );
+
+  let requeued = 0;
+  let completed = 0;
+  let failed = 0;
+
+  for (const row of stuck) {
+    const savedVideo = db
+      .prepare('SELECT id FROM videos WHERE job_id = ?')
+      .get(row.id) as { id?: string } | undefined;
+    if (savedVideo) {
+      updateJob(row.id, 'completed', 100, 'completed');
+      logWarn(
+        'RenderWorker',
+        `Job ${row.id} already has video ${savedVideo.id}; marked completed instead of re-queueing`,
+      );
+      completed++;
+      continue;
+    }
+
+    const videoPath = jobFiles.video(row.id);
+    if (fs.existsSync(videoPath)) {
+      updateJob(
+        row.id,
+        'failed',
+        0,
+        'interrupted',
+        `The backend restarted after an MP4 was written but before its video record was saved. ` +
+          `The file is at ${videoPath}; resume the job to render it again.`,
+      );
+      logWarn(
+        'RenderWorker',
+        `Job ${row.id} left an MP4 without a video record; marked failed instead of re-queueing`,
+      );
+      failed++;
+      continue;
+    }
+
+    updateJob(row.id, 'pending', 0, 'requeued');
+    requeued++;
+  }
+
+  if (stuck.length > 0) {
+    logWarn(
+      'RenderWorker',
+      `Queue recovery: ${requeued} re-queued, ${completed} completed, ${failed} failed (interrupted with output)`,
+    );
+  }
+
+  return { requeued, completed, failed };
+}
+
 export function startRenderWorker(): void {
   logStep('RenderWorker', 'Starting job queue worker (poll interval: 2s)', '🚀');
-
-  // A job left in 'processing' belongs to a previous process that died or was
-  // restarted mid-render. Put it back in the queue so it is not stranded.
-  const db = getDb();
-  const stuck = db.prepare(
-    "SELECT id FROM jobs WHERE status IN ('processing', 'awaiting_assets')",
-  ).all() as Array<{ id: string }>;
-  for (const row of stuck) {
-    updateJob(row.id, 'pending', 0, 'requeued');
-  }
-  if (stuck.length > 0) {
-    logWarn('RenderWorker', `Re-queued ${stuck.length} interrupted job(s)`);
-  }
+  reconcileInterruptedJobs();
 
   const tick = (): void => {
     runWorkerCycle().catch((err) => {
