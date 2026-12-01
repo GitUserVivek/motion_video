@@ -126,7 +126,11 @@ class AssetOptionsService {
     if (cached && Date.now() - cached.at < cached.ttl) return cached.scenes;
 
     const analysis = deriveContentAnalysis({ script: content });
-    const keyTerms = analysis.keyTerms.flatMap((term) => [term.term, ...term.synonyms]);
+    const keyTerms = analysis.keyTerms.flatMap((term) => [
+      term.term,
+      ...term.synonyms,
+      ...(term.visualCandidates ?? []),
+    ]);
     const captions = buildSceneCaptions(content);
     let discoveryUsed = 0;
 
@@ -193,8 +197,16 @@ class AssetOptionsService {
     let matches = lookup().slice(0, OPTIONS_PER_SLOT);
     if (matches.length >= OPTIONS_PER_SLOT || !assetDiscovery.isEnabled()) return matches;
 
+    const discoveryQueries = [...queriesFor(slot)];
+    for (const kt of keyTerms) {
+      const compact = compactQuery(kt);
+      if (compact && isUsableQuery(compact) && !discoveryQueries.includes(compact)) {
+        discoveryQueries.push(compact);
+      }
+    }
+
     let attempts = 0;
-    for (const query of queriesFor(slot)) {
+    for (const query of discoveryQueries) {
       if (matches.length >= OPTIONS_PER_SLOT) break;
       if (attempts >= DISCOVERY_PER_SLOT) break;
       if (discoveryCount() >= DISCOVERY_BUDGET) break;

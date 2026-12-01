@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { config } from '../config.js';
 import { searchAssetImages, resetAssetCache } from '../services/asset.library.js';
-import { assetDiscovery, compactQuery, isUsableQuery } from '../services/asset.discovery.js';
+import { assetDiscovery, buildAssetQueries, compactQuery, isUsableQuery } from '../services/asset.discovery.js';
 import { INTEGRATED_SOURCES, manualSourceLinks } from '../services/asset.engine/registry.js';
 import { processingCapabilities } from '../services/asset.engine/processor.js';
 import { logInfo, logWarn } from '../logger.js';
@@ -89,7 +89,23 @@ router.get('/search', async (req, res) => {
 
   const q = query.slice(0, 80);
   const compact = compactQuery(q);
-  const usable = compact && isUsableQuery(compact);
+  let usable = Boolean(compact && isUsableQuery(compact));
+  // A free-text caption ("Have you ever wondered...") compacts to noise words,
+  // which would silently disable the web search and return only the local
+  // folder. Fall back to the content nouns buildAssetQueries extracts so a
+  // pasted caption still reaches the providers instead of the cached library.
+  let searchQuery = compact;
+  if (!usable) {
+    const derived = buildAssetQueries(q, 1);
+    if (derived.length > 0) {
+      searchQuery = compactQuery(derived[0]!);
+      usable = Boolean(searchQuery && isUsableQuery(searchQuery));
+    }
+  }
+  if (!usable && q.trim().length >= 3) {
+    searchQuery = q.trim().slice(0, 80);
+    usable = true;
+  }
 
   // 1. Local library — available immediately
   const localResults = searchAssetImages(q, 24);
@@ -118,8 +134,8 @@ router.get('/search', async (req, res) => {
   //    from Wikimedia, Iconify etc. and merge with local results.
   if (usable && assetDiscovery.isEnabled()) {
     try {
-      logInfo('Assets', `Live artwork search: "${compact}"`);
-      await assetDiscovery.ensureAssetsForQueries([compact!], 12);
+      logInfo('Assets', `Live artwork search: "${searchQuery}"`);
+      await assetDiscovery.ensureAssetsForQueries([searchQuery!], 12);
       resetAssetCache();
 
       // Re-query the library after the download so new files appear

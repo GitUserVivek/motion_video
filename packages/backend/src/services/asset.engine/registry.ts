@@ -236,6 +236,17 @@ export const MANUAL_SOURCES: readonly ManualSource[] = [
     searchUrl: (query) => `https://blush.design/search?query=${encode(query)}`,
   },
   {
+    id: 'openclipart',
+    name: 'Openclipart',
+    site: 'https://openclipart.org/',
+    category: 'svg',
+    license: 'Public domain (CC0) — openclipart.org',
+    licenseUrl: 'https://openclipart.org/',
+    note: 'Open clipart library. The site no longer exposes an unauthenticated JSON search, so this is a manual browse link.',
+    requiresManualDownload: true,
+    searchUrl: (query) => `https://openclipart.org/search/?query=${encode(query)}`,
+  },
+  {
     id: 'svgrepo',
     name: 'SVG Repo',
     site: 'https://www.svgrepo.com/',

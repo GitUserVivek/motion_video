@@ -214,7 +214,11 @@ function slotsForScene(
   const sites = sitesForScene(scene);
   const keyTerms = [
     ...(scene.keyTerms ?? []),
-    ...(analysis?.keyTerms ?? []).flatMap((term) => [term.term, ...term.synonyms]),
+    ...(analysis?.keyTerms ?? []).flatMap((term) => [
+      term.term,
+      ...term.synonyms,
+      ...(term.visualCandidates ?? []),
+    ]),
   ].filter(Boolean);
   const remaining = [...sites];
   const slots: ApprovalSlot[] = [];

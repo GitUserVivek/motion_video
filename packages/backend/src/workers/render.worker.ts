@@ -13,7 +13,7 @@ import {
 } from '../services/job.asset.approval.js';
 import { renderService } from '../services/render.service.js';
 import { qualityService } from '../services/quality.service.js';
-import { assetDiscovery, isPartTerm } from '../services/asset.discovery.js';
+import { assetDiscovery, compactQuery, isPartTerm } from '../services/asset.discovery.js';
 import { buildStyleProfile } from '../services/asset.engine/style.js';
 import { buildStoryboardRequirements } from '../services/asset.engine/requirements.js';
 import { buildAttributionReport } from '../services/asset.engine/licenses.js';
@@ -266,7 +266,15 @@ async function processJob(job: JobRow): Promise<void> {
     style: styleProfile,
     limit: 2,
   });
-  const sceneQueries = storyboardRequirements.queries;
+  const sceneQueriesBase = storyboardRequirements.queries;
+  // The content analysis already named concrete drawable visuals per key term
+  // (visualCandidates). Fold them into the discovery queries so searches use
+  // "leaf with sunlight rays" instead of the scene caption.
+  const visualCandidateQueries = (contentAnalysis.keyTerms ?? [])
+    .flatMap((term) => term.visualCandidates ?? [])
+    .map((candidate) => compactQuery(String(candidate)))
+    .filter((candidate) => candidate && candidate.length >= 3);
+  const sceneQueries = [...new Set([...sceneQueriesBase, ...visualCandidateQueries])];
   try {
     fs.mkdirSync(jobFiles.dir(job.id), { recursive: true });
     fs.writeFileSync(

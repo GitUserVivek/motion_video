@@ -207,7 +207,7 @@ export const config = {
     // far better by an exact vector glyph than by a stock photograph whose file
     // name happens to share a word with the scene.
     providers: (process.env['ASSET_PROVIDERS'] ??
-      'openmoji,iconify,wikimedia,openverse,met,cleveland,nasa,phylopic,pexels,unsplash,flaticon,clipart')
+      'openmoji,clipart,iconify,wikimedia,openverse,met,cleveland,nasa,phylopic,pexels,unsplash,flaticon')
       .split(',')
       .map((provider) => provider.trim().toLowerCase())
       .filter((provider) => provider.length > 0),

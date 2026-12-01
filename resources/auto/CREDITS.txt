@@ -134,3 +134,21 @@ auto/anterior-leaflet-of-left-atrioventricular-valve-dfdf59bf.png — wikimedia:
 auto/blood-vessels-retouched-sl-6cabe9b6.png — wikimedia: File:Blood vessels (retouched) -sl.svg (CC BY-SA 3.0) by Original file by User:Kelvinsong https://creativecommons.org/licenses/by-sa/3.0
 auto/a-liquid-oxygen-delivery-at-the-borders-general-hospital-geo-11dd99ac.jpg — openverse: 3991f960-3c1e-4550-a3e5-d4d25f97b64f (CC BY-SA 2.0) by Walter Baxter https://creativecommons.org/licenses/by-sa/2.0/
 auto/mending-heart-b72c70a0.svg — openmoji: 2764-FE0F-200D-1FA79 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/cactus-b19504e4.svg — openmoji: 1F335 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/face-savoring-food-707d7a11.svg — openmoji: 1F60B (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/low-battery-bc76ebdb.svg — openmoji: 1FAAB (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/green-leaf-with-sunlight-374c1f1a.jpg — wikimedia: File:Green leaf with sunlight.jpg (CC0) by Joselodos http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/periodic-table-carbon-dioxide-e58741bd.svg — iconify: mdi:periodic-table-carbon-dioxide (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
+auto/factory-worker-aaa95305.svg — openmoji: 1F9D1-200D-1F3ED (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/fuel-pump-d382ea7b.svg — openmoji: 26FD (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/smiling-face-with-sunglasses-7c1e8fd4.svg — openmoji: 1F60E (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/ligh-trap-59e3e16c.jpg — wikimedia: File:Ligh Trap.jpg (CC0) by MegaMind169 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/light-bulb-fb98f398.svg — openmoji: 1F4A1 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/nuclear-power-plant-2a0657e5.svg — openmoji: E2D4 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/flexed-biceps-e0650362.svg — openmoji: 1F4AA (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/plunger-6cef4568.svg — openmoji: 1FAA0 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/moon-cake-581f99f4.svg — openmoji: 1F96E (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/c4-photosynthesis-nad-me-type-8313696c.png — wikimedia: File:C4 photosynthesis NAD-ME type.svg (CC BY-SA 3.0) by Yikrazuul ( talk ) https://creativecommons.org/licenses/by-sa/3.0
+auto/chlorophyll-fluorescence-f787a77f.jpg — wikimedia: File:Chlorophyll Fluorescence.jpg (CC BY-SA 4.0) by G Lens Microscopist. Chris Straub, Charlie Fisher, Peter Kushaev https://creativecommons.org/licenses/by-sa/4.0
+auto/60-cell-24-volt-solar-panel-clipart-foruse-in-wiring-diagram-fd619154.jpg — wikimedia: File:60 Cell 24 Volt Solar Panel Clipart foruse in wiring diagrams and charts.jpg (CC0) by CharlesMJames http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/sugar-ebbedecc.svg — iconify: mdi:sugar (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
