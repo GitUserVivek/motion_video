@@ -1211,6 +1211,7 @@ class AssetDiscoveryService {
     providers?: string[],
     perProviderLimit = 1,
     bypassCache = false,
+    exhaustive = false,
   ): Promise<DiscoverySummary> {
     const summary: DiscoverySummary = {
       enabled: this.isEnabled(),
@@ -1228,7 +1229,7 @@ class AssetDiscoveryService {
 
     for (const query of summary.queries) {
       try {
-        const candidates = await this.discover(query, providers, bypassCache);
+        const candidates = await this.discover(query, providers, bypassCache, exhaustive);
         if (candidates.length === 0) {
           summary.skipped++;
           continue;
@@ -1367,6 +1368,7 @@ class AssetDiscoveryService {
     query: string,
     providers?: string[],
     bypassCache = false,
+    exhaustive = false,
   ): Promise<AssetCandidate[]> {
     const providerList = providers && providers.length > 0 ? providers : config.assets.providers;
     if (!bypassCache) {
@@ -1408,7 +1410,7 @@ class AssetDiscoveryService {
       collected.push(...confident);
 
       const best = Math.max(...confident.map((candidate) => candidate.score));
-      if (best >= CONFIDENT_ASSET_SCORE) break;
+      if (!exhaustive && best >= CONFIDENT_ASSET_SCORE) break;
     }
 
     if (collected.length === 0) {

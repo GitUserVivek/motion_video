@@ -180,3 +180,19 @@ auto/desktop-computer-14855ea4.svg — openmoji: 1F5A5 (CC BY-SA 4.0) by OpenMoj
 auto/pows-play-a-game-of-indoor-tennis-9c8a18b1.jpg — wikimedia: File:Pows play a game of indoor tennis.jpg (Public domain) by Unknown author Unknown author
 auto/play-button-64ba31ff.svg — openmoji: 25B6 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
 auto/baby-bottle-c5aef048.svg — openmoji: 1F37C (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/city-lights-outline-egypt-s-nile-river-and-highlight-its-del-ca8e9769.jpg — nasa: iss075e0155946 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/city-lights-outline-southern-japan-from-fukuoka-to-tokyo-9853e2a8.jpg — nasa: iss073e0824492 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/city-lights-outline-the-boot-of-italy-dd2ac68e.jpg — nasa: iss074e0162703 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/city-lights-outline-the-mediterranean-sea-coast-aeca9786.jpg — nasa: iss073e0312086 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/kennedy-space-center-fla-an-overview-of-the-columbia-debris--c174b87c.jpg — nasa: KSC-03pd1673 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/outlines-of-jainism-bha-rata-kshetra-4df0543f.png — wikimedia: File:Outlines of Jainism, Bhārata-kshetra.png (Public domain) by Jagmanderlal Jaini
+auto/outlines-of-jainism-cosmology-1dcae37f.png — wikimedia: File:Outlines of Jainism, cosmology.png (Public domain) by Jagmanderlal Jaini
+auto/outlines-1939-899b9a61.jpg — wikimedia: File:Outlines.1939.jpg (Public domain) by Photo: Agota , book cover: Les Éditions du Maghreb
+auto/plan-for-a-church-with-a-nave-recto-framing-outlines-verso-efe4b99a.jpg — met: 343224 (CC0 1.0) by Anonymous, Italian, 16th century https://creativecommons.org/publicdomain/zero/1.0/
+auto/plate-11-outlines-of-figures-landscapes-and-cattle-for-the-u-8b6f00c7.jpg — met: 738620 (CC0 1.0) by Thomas Rowlandson https://creativecommons.org/publicdomain/zero/1.0/
+auto/plate-4-outlines-of-figures-landscapes-and-cattle-for-the-us-5f6bc3a3.jpg — met: 738637 (CC0 1.0) by Thomas Rowlandson https://creativecommons.org/publicdomain/zero/1.0/
+auto/my-dissertation-presentation-outline-slide-0590e336.jpg — openverse: 1c32a2aa-72eb-44b7-9b79-4d33e2d56ec0 (CC BY 2.0) by Sean MacEntee https://creativecommons.org/licenses/by/2.0/
+auto/outline-map-showing-keriya-yutian-county-in-xinjiang-china-54c36a2d.jpg — openverse: 32260d06-da29-4a3a-9f14-5ac9bfd00ebb (CC BY 2.0) by centralasiatraveler https://creativecommons.org/licenses/by/2.0/
+auto/outlined-ac27c98a.jpg — openverse: 55210c96-4ba2-4720-aacd-2904e71b64d7 (CC BY 2.0) by garryknight https://creativecommons.org/licenses/by/2.0/
+auto/presentation-outline-c7f10b2b.jpg — openverse: f682f7c4-1b06-48d7-9666-787c42d65715 (CC BY 2.0) by Sean MacEntee https://creativecommons.org/licenses/by/2.0/
+auto/riding-a-good-outline-25dacf5c.jpg — openverse: c00aa907-ef95-4ac9-9286-ce5a07050c2c (CC BY 2.0) by Ian Sane https://creativecommons.org/licenses/by/2.0/

@@ -140,7 +140,7 @@ router.get('/search', async (req, res) => {
   if (usable && assetDiscovery.isEnabled()) {
     try {
       logInfo('Assets', `Live artwork search: "${searchQuery}" providers=${selectedProviders && selectedProviders.length ? selectedProviders.join(',') : 'ALL'}`);
-      await assetDiscovery.ensureAssetsForQueries([searchQuery!], 50, {}, selectedProviders, 5, true);
+      await assetDiscovery.ensureAssetsForQueries([searchQuery!], 50, {}, selectedProviders, 5, true, true);
       resetAssetCache();
 
       // Re-query the library after the download so new files appear
