@@ -862,8 +862,21 @@ const PART_TERMS = new Set([
   'side', 'sides', 'angle', 'angles', 'surface', 'surfaces', 'base', 'bases',
 ]);
 
+/** Geometric relationship terms that should generate multi-word searches. */
+const GEO_RELATION_TERMS = new Set([
+  'connect', 'connecting', 'meets', 'meeting', 'meet at', 'joins', 'joining',
+  'forms', 'forming', 'comprises', 'comprising', 'consists', 'consisting',
+  'count', 'counting', 'steps', 'step by', 'step-by-step',
+  'together', 'separate', 'across', 'along',
+]);
+
 export function isPartTerm(term: string): boolean {
   return PART_TERMS.has(term.trim().toLowerCase());
+}
+
+/** Check if a term is a geometric relationship word that should trigger multi-word searches. */
+function isGeoRelation(term: string): boolean {
+  return GEO_RELATION_TERMS.has(term.trim().toLowerCase());
 }
 
 export function buildSceneAssetQueries(
@@ -915,7 +928,9 @@ export function buildSceneAssetQueries(
   // and its part. The model's descriptive searches follow, then words salvaged
   // from the caption as a last resort — this ordering means a verbose query can
   // no longer consume the whole per-scene budget and lock out "cube"/"box".
+  // Check for geometric relationship terms that should generate multi-word searches.
   const subject = anchor.trim().toLowerCase();
+  const hasGeoRelation = [...keyTerms, ...explicit].some(isGeoRelation);
   const planned = [
     ...keyTerms.map((term) =>
       subject && isPartTerm(term) && !term.toLowerCase().includes(subject)
@@ -925,9 +940,46 @@ export function buildSceneAssetQueries(
     ...explicit,
   ];
 
+  // If the scene describes geometric relationships (edges meeting at vertices,
+  // steps of counting, etc.), ensure multi-word queries are generated.
+  const geoQueries: string[] = [];
+  if (hasGeoRelation) {
+    // Extract relationship phrases from the caption
+    const caption = (scene.children ?? [])
+      .flatMap((child) => {
+        const entries = child.props['entries'];
+        if (Array.isArray(entries)) {
+          return entries
+            .map((entry) => (entry as { text?: unknown }).text)
+            .filter((value): value is string => typeof value === 'string');
+        }
+        const text = child.props['text'];
+        return typeof text === 'string' ? [text] : [];
+      })
+      .join(' ');
+    const captionLower = caption.toLowerCase();
+    // Look for geometric relationship patterns
+    const relationPatterns = [/edge.*vertex/, /vertex.*edge/, /corner.*edge/, /edge.*corner/];
+    for (const pattern of relationPatterns) {
+      if (pattern.test(captionLower)) {
+        const match = captionLower.match(pattern);
+        if (match) {
+          geoQueries.push(match[0]);
+        }
+      }
+    }
+    // Also add 'edges meeting' and 'vertices counting' as fallback geometric queries
+    if (!geoQueries.includes('edges meeting') && captionLower.includes('edges') && captionLower.includes('vertex')) {
+      geoQueries.push('edges meeting');
+    }
+    if (!geoQueries.includes('vertices counting') && captionLower.includes('vertices') && captionLower.includes('count')) {
+      geoQueries.push('vertices counting');
+    }
+  }
+
   const queries: string[] = [];
   const seen = new Set<string>();
-  for (const query of [...planned, ...derived]) {
+  for (const query of [...geoQueries, ...planned, ...derived]) {
     if (!isUsableQuery(query)) continue;
     const slug = slugify(query);
     if (!slug || seen.has(slug)) continue;
