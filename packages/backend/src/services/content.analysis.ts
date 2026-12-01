@@ -3,7 +3,7 @@ import path from 'path';
 import { ContentAnalysisSchema, type ContentAnalysis, type ContentClaim } from '@edumotion/shared';
 import { ollamaService } from './ollama.service.js';
 import { parseLooseJson } from './json.repair.js';
-import { buildContentAnalysisPrompt } from '../prompts/content-analysis.prompt.js';
+import { buildContentAnalysisPrompt, CONTENT_ANALYSIS_SYSTEM_PROMPT } from '../prompts/llm_prompts.js';
 import { jobFiles } from './job.files.js';
 import { researchService } from './research.service.js';
 import { researchQueriesFor, verifyClaims } from './fact.check.js';
@@ -161,9 +161,7 @@ class ContentAnalysisService {
           [
             {
               role: 'system',
-              content:
-                'You are a precise educational content analyst. Return only valid JSON. ' +
-                'Never invent sources or statistics.',
+              content: CONTENT_ANALYSIS_SYSTEM_PROMPT,
             },
             {
               role: 'user',

@@ -2,16 +2,12 @@ import { ollamaService } from './ollama.service.js';
 import {
   buildClaimSafeRewritePrompt,
   buildScriptGeneratePrompt,
-  buildScriptSystemPrompt,
-} from '../prompts/script-generate.prompt.js';
-import {
+  SCRIPT_SYSTEM_PROMPT,
   buildScriptValidatePrompt,
-  buildValidateSystemPrompt,
-} from '../prompts/script-validate.prompt.js';
-import {
+  VALIDATE_SYSTEM_PROMPT,
   buildScriptRewritePrompt,
-  buildRewriteSystemPrompt,
-} from '../prompts/script-rewrite.prompt.js';
+  REWRITE_SYSTEM_PROMPT,
+} from '../prompts/llm_prompts.js';
 import { AppError } from '../middleware/errorHandler.js';
 import { WORDS_PER_SECOND, isEnglish } from '@edumotion/shared';
 import { contentAnalysisService } from './content.analysis.js';
@@ -35,7 +31,7 @@ class ScriptService {
     });
 
     const content = await ollamaService.chat([
-      { role: 'system', content: buildScriptSystemPrompt() },
+      { role: 'system', content: SCRIPT_SYSTEM_PROMPT },
       {
         role: 'user',
         content: buildScriptGeneratePrompt(topic, duration, language, analysis),
@@ -94,7 +90,7 @@ class ScriptService {
       );
       const rewritten = await ollamaService.chat(
         [
-          { role: 'system', content: buildScriptSystemPrompt() },
+          { role: 'system', content: SCRIPT_SYSTEM_PROMPT },
           {
             role: 'user',
             content: buildClaimSafeRewritePrompt(
@@ -120,7 +116,7 @@ class ScriptService {
   async validateScript(content: string): Promise<string> {
     logStep('Script', `Validating own script (${content.length} chars)`, '✍️');
     const result = await ollamaService.chat([
-      { role: 'system', content: buildValidateSystemPrompt() },
+      { role: 'system', content: VALIDATE_SYSTEM_PROMPT },
       { role: 'user', content: buildScriptValidatePrompt(content) },
     ], {
       temperature: 0.3,
@@ -134,7 +130,7 @@ class ScriptService {
   async rewriteScript(content: string, mode: 'improve' | 'preserve'): Promise<string> {
     logStep('Script', `Rewriting script (${mode}, ${content.length} chars)`, '✍️');
     const result = await ollamaService.chat([
-      { role: 'system', content: buildRewriteSystemPrompt() },
+      { role: 'system', content: REWRITE_SYSTEM_PROMPT },
       { role: 'user', content: buildScriptRewritePrompt(content, mode) },
     ], {
       temperature: mode === 'improve' ? 0.6 : 0.2,

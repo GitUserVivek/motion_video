@@ -1,7 +1,7 @@
 import { ollamaService } from './ollama.service.js';
 import { subtitleService } from './subtitle.service.js';
 import { storyboardValidator } from './storyboard.validation.js';
-import { buildStoryboardPrompt } from '../prompts/storyboard.prompt.js';
+import { buildStoryboardPrompt, STORYBOARD_SYSTEM_PROMPT } from '../prompts/llm_prompts.js';
 import { ensureSceneVisuals, type SceneAssetUse } from './storyboard.visuals.js';
 import { directStoryboard } from './scene.director.js';
 import { splitOversizedScenes } from './scene.balance.js';
@@ -18,7 +18,7 @@ import {
   type ComponentName,
   type ContentAnalysis,
 } from '@edumotion/shared';
-import { formatContentAnalysisForStoryboard } from '../prompts/content-analysis.prompt.js';
+import { formatContentAnalysisForStoryboard } from '../prompts/llm_prompts.js';
 import { deriveContentAnalysis } from './content.analysis.js';
 import { AppError } from '../middleware/errorHandler.js';
 import fs from 'fs';
@@ -157,11 +157,7 @@ class StoryboardService {
     const messages = [
       {
         role: 'system' as const,
-        content:
-          'You are a professional educational video storyboard planner. You output only valid JSON with no markdown fences, no explanation. ' +
-          'Every scene MUST have relevant visuals that explain the narration. ' +
-          'Use diverse layouts and animations. ' +
-          'Separate every array element and every object property with a comma and never leave a trailing comma.',
+        content: STORYBOARD_SYSTEM_PROMPT,
       },
       { role: 'user' as const, content: prompt },
     ];

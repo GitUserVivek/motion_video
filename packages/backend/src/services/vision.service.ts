@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import { config } from '../config.js';
+import { buildVisionAuditPrompt, VISION_IDENTIFY_PROMPT } from '../prompts/llm_prompts.js';
 
 /**
  * Optional image understanding for user-uploaded artwork.
@@ -272,10 +273,7 @@ class VisionService {
               content: [
                 {
                   type: 'text',
-                  text:
-                    'Identify this image for an educational video. Return only JSON with ' +
-                    '{"caption":"one short sentence","keywords":["3-8 concrete visual nouns"]}. ' +
-                    'Do not identify people by name and do not guess private information.',
+                  text: VISION_IDENTIFY_PROMPT,
                 },
                 { type: 'image_url', image_url: { url: dataUrl } },
               ],
@@ -352,23 +350,7 @@ class VisionService {
               content: [
                 {
                   type: 'text',
-                  text: [
-                    'You are a strict picture editor for an educational video. Look at the image only.',
-                    `It would illustrate: "${label}".`,
-                    terms ? `Scene concept words: ${terms}.` : '',
-                    narration ? `Scene narration: "${narration}".` : '',
-                    'Answer whether the MAIN subject of the image clearly is that concept.',
-                    'A shared word in a file name is not enough. Answer false when the image',
-                    'shows something else, even if it is a nice picture: people or faces, body',
-                    'parts or medical specimens, animals, vehicles or aircraft, buildings or',
-                    'roads, machinery, documents, text pages, logos, or an unrelated place.',
-                    'Answer false for decorative patterns or pictures with no clear subject.',
-                    'Answer true only when a teacher could point at this image and say "this is',
-                    'the thing the narration is explaining".',
-                    'Return only JSON: {"match": true|false, "reason": "max 20 words"}.',
-                    'If you cannot answer in JSON, describe what the picture shows in one',
-                    'sentence instead.',
-                  ].filter(Boolean).join('\n'),
+                  text: buildVisionAuditPrompt(label, terms, narration),
                 },
                 { type: 'image_url', image_url: { url: dataUrl } },
               ],
