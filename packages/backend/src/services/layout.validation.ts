@@ -35,6 +35,10 @@ const DANGLING_END_MR =
   /(?:[,;:\-–—]|(?:आणि|व|पण|परंतु|म्हणून|कारण|म्हणजे|की|जे|जी|ते|त्या|हे|ही|या|असलेले|असलेला|असलेली|चा|ची|चे|ला|ली|ने|मध्ये))$/u;
 const TERMINAL_PUNCTUATION = /[.!?।॥]["')\]]?\s*$/u;
 
+/** A heading that describes the artwork instead of naming the idea. */
+const VISUAL_NOTE_TITLE =
+  /\b(background|backgrounds|pattern|patterns|screen with|model of|photo of|image of|illustration of|diagram of)\b/i;
+
 /** Glyphs the renderer actually has; anything else silently becomes a book. */
 const KNOWN_ICONS = new Set([
   'book', 'apple', 'globe', 'atom', 'lightbulb', 'calculator', 'pencil', 'star',
@@ -347,6 +351,33 @@ function checkEmptyVisual(sceneId: string, child: SceneChild): LayoutIssue[] {
     }
   }
 
+  if (child.component === 'AnnotatedCallout') {
+    // The component returns an empty fragment without points, so a callout the
+    // model planned with only a palette left most of the frame blank.
+    const points = Array.isArray(child.props['points']) ? child.props['points'] : [];
+    const content = typeof child.props['content'] === 'string'
+      ? child.props['content'].trim()
+      : '';
+    if (points.length === 0 && !content) {
+      issues.push({
+        sceneId,
+        severity: 'blocking',
+        message: 'AnnotatedCallout has no points or content, so it renders an empty panel.',
+      });
+    }
+  }
+
+  if (child.component === 'SummaryScene') {
+    const points = Array.isArray(child.props['points']) ? child.props['points'] : [];
+    if (points.length === 0) {
+      issues.push({
+        sceneId,
+        severity: 'blocking',
+        message: 'SummaryScene has no points, so the recap renders empty.',
+      });
+    }
+  }
+
   if (child.component === 'ProcessFlow') {
     const steps = Array.isArray(child.props['steps']) ? child.props['steps'] : [];
     if (steps.length === 0) {
@@ -389,6 +420,13 @@ function checkTitle(sceneId: string, child: SceneChild): LayoutIssue[] {
       sceneId,
       severity: 'blocking',
       message: `Title ends on a dangling connector: "${text.slice(0, 48)}"`,
+    }];
+  }
+  if (VISUAL_NOTE_TITLE.test(text)) {
+    return [{
+      sceneId,
+      severity: 'blocking',
+      message: `Title describes the artwork instead of the idea: "${text.slice(0, 48)}"`,
     }];
   }
   return [];

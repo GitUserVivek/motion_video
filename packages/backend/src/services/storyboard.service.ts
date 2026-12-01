@@ -6,6 +6,7 @@ import { ensureSceneVisuals, type SceneAssetUse } from './storyboard.visuals.js'
 import { directStoryboard } from './scene.director.js';
 import { splitOversizedScenes } from './scene.balance.js';
 import { repairStoryboardProps } from './storyboard.repair.js';
+import { repairSceneScreens } from './storyboard.screens.js';
 import { ensureEndScreenDuration, normalizeStoryboardTiming } from './timing.service.js';
 import { parseLooseJson } from './json.repair.js';
 import {
@@ -398,7 +399,22 @@ class StoryboardService {
         );
       }
 
-      const repairedFinal = repairStoryboardProps(directed).storyboard;
+      // Screens: headings that name the idea, filled callouts and recaps, and
+      // closing-card copy. Runs after the director, which can reintroduce a
+      // descriptive heading, and before timing is normalised.
+      const screens = repairSceneScreens(directed, {
+        analysis: content,
+        script,
+        language: config.language,
+      });
+      if (screens.fixes.length > 0) {
+        logInfo(
+          'Storyboard',
+          `Job ${jobId}: repaired ${screens.fixes.length} screen(s) — ${screens.fixes.slice(0, 4).join('; ')}`,
+        );
+      }
+
+      const repairedFinal = repairStoryboardProps(screens.storyboard).storyboard;
       const ending = ensureEndScreenDuration(repairedFinal);
       if (ending.extendedFrames > 0) {
         logWarn(
@@ -456,7 +472,10 @@ class StoryboardService {
       content,
     );
     const directedFallback = repairStoryboardProps(
-      directStoryboard(fallback, script, config.voice, config.language).storyboard,
+      repairSceneScreens(
+        directStoryboard(fallback, script, config.voice, config.language).storyboard,
+        { analysis: content, script, language: config.language },
+      ).storyboard,
     ).storyboard;
     const endingFallback = ensureEndScreenDuration(directedFallback);
     const { storyboard: timedFallback, report: fallbackTiming } =

@@ -25,13 +25,31 @@ node_ok() {
 }
 NODE_BIN="${NODE_BIN:-node}"
 if ! node_ok "$NODE_BIN"; then
-  if command -v node20 >/dev/null 2>&1 && node_ok node20; then
-    NODE_BIN=node20
-    echo "  Using $(node20 -v); system node is older than 20"
-  else
-    echo -e "  ${RED}ERROR: Node 20+ is required — set NODE_BIN to a Node 20+ binary${NC}"
-    exit 1
-  fi
+  # Kaggle images keep a modern Node in /tools/node/bin while the system `node`
+  # (18.x) stays first on PATH, so look in the usual alternate installs too.
+  for candidate in node20 /tools/node/bin/node /opt/node/bin/node \
+                   /usr/local/node/bin/node \
+                   $(compgen -G "$HOME/.nvm/versions/node/*/bin/node" 2>/dev/null || true) \
+                   $(compgen -G "$HOME/nvm/versions/node/*/bin/node" 2>/dev/null || true) \
+                   $(compgen -G /usr/local/n/versions/node/*/bin/node 2>/dev/null || true); do
+    if node_ok "$candidate"; then
+      NODE_BIN="$candidate"
+      break
+    fi
+  done
+fi
+if ! node_ok "$NODE_BIN"; then
+  echo -e "  ${RED}ERROR: Node 20+ is required — set NODE_BIN to a Node 20+ binary${NC}"
+  echo "         ($(node -v 2>/dev/null || echo 'no node') is on PATH; tried node20, /tools/node/bin/node, nvm)"
+  exit 1
+fi
+if [[ "$NODE_BIN" == */* ]]; then
+  # A full path (e.g. /tools/node/bin/node): put its directory first so npm,
+  # npx and everything they spawn run on the same Node.
+  NODE_DIR="$(cd "$(dirname "$NODE_BIN")" && pwd)"
+  NODE_BIN="$NODE_DIR/$(basename "$NODE_BIN")"
+  export PATH="$NODE_DIR:$PATH"
+  echo "  Using $("$NODE_BIN" -v) from $NODE_DIR (system node is older than 20)"
 fi
 NPM_BIN=npm
 if [[ "$NODE_BIN" != "node" ]] && command -v npm20 >/dev/null 2>&1; then
