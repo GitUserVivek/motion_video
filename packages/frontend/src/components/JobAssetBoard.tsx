@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import type {
   AssetChoiceCandidate,
   AssetChoiceSlot,
+  AssetSourceLink,
   JobAssetOptions,
   JobAssetPick,
 } from '@edumotion/shared';
@@ -37,6 +38,8 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
   const [results, setResults] = useState<Record<string, AssetChoiceCandidate[]>>({});
   const [searched, setSearched] = useState<Record<string, string>>({});
   const [searching, setSearching] = useState<string | null>(null);
+  const [manualSources, setManualSources] = useState<Record<string, AssetSourceLink[]>>({});
+  const [sourcesBusy, setSourcesBusy] = useState<string | null>(null);
 
   async function load(): Promise<void> {
     setLoading(true);
@@ -86,6 +89,27 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
       setError(errorMessage(e, 'Could not search the artwork library.'));
     } finally {
       setSearching(null);
+    }
+  }
+
+  async function toggleSources(slot: AssetChoiceSlot): Promise<void> {
+    if (manualSources[slot.key]) {
+      setManualSources((current) => {
+        const next = { ...current };
+        delete next[slot.key];
+        return next;
+      });
+      return;
+    }
+    setSourcesBusy(slot.key);
+    setError(null);
+    try {
+      const response = await api.getAssetSources(slot.label || slot.word);
+      setManualSources((current) => ({ ...current, [slot.key]: response.manual }));
+    } catch (e) {
+      setError(errorMessage(e, 'Could not load the other asset sources.'));
+    } finally {
+      setSourcesBusy(null);
     }
   }
 
@@ -183,7 +207,7 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
                         onClick={() => choose(slot, candidate.id)}
                         disabled={saving}
                         aria-pressed={isSelected}
-                        title={`${slot.label} option ${candidateIndex + 1} — ${candidate.id}`}
+                        title={`${slot.label} option ${candidateIndex + 1} — ${candidate.id}${candidate.license ? ` · ${candidate.provider ?? candidate.source} · ${candidate.license}` : ''}`}
                         className={`tile${isSelected ? ' is-selected' : ''}`}
                       >
                         <span className="tile-media">
@@ -196,6 +220,12 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
                         <span className="tile-cap">
                           {isSelected ? '✓ Selected' : `Option ${candidateIndex + 1}`}
                           {candidate.id === slot.autoAssetId ? ' · auto' : ''}
+                          {candidate.license && (
+                            <span className="tiny" style={{ display: 'block', marginTop: 2 }}>
+                              {candidate.provider ?? candidate.source} · {candidate.license}
+                              {candidate.attributionRequired ? ' · credit required' : ''}
+                            </span>
+                          )}
                         </span>
                       </button>
                     );
@@ -245,6 +275,39 @@ export function JobAssetBoard({ jobId, onConfirmed }: Props): React.ReactElement
                     {searching === slot.key ? '⏳ Searching…' : '🔍 Search'}
                   </button>
                 </div>
+
+                <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap', marginTop: 8 }}>
+                  <button
+                    type="button"
+                    onClick={() => void toggleSources(slot)}
+                    disabled={sourcesBusy === slot.key}
+                    className="btn btn--secondary btn--small"
+                  >
+                    {sourcesBusy === slot.key
+                      ? '⏳ Loading sources…'
+                      : manualSources[slot.key]
+                        ? 'Hide other sources'
+                        : '🌐 Browse other sources'}
+                  </button>
+                  <span className="tiny">Sites without a public API — open, choose and download manually.</span>
+                </div>
+
+                {manualSources[slot.key] && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
+                    {manualSources[slot.key]!.map((source) => (
+                      <a
+                        key={source.id}
+                        href={source.searchUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="chip chip--plain"
+                        title={`${source.license}${source.note ? ` — ${source.note}` : ''}`}
+                      >
+                        {source.name} ↗
+                      </a>
+                    ))}
+                  </div>
+                )}
 
                 {searched[slot.key] !== undefined && (
                   results[slot.key]?.length ? (

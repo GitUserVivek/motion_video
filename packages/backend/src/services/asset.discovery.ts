@@ -4,6 +4,13 @@ import path from 'path';
 import type { SceneInstruction } from '@edumotion/shared';
 import { config } from '../config.js';
 import { logInfo, logStep, logSuccess, logWarn } from '../logger.js';
+import { assessLicense, type AttributionRecord } from './asset.engine/licenses.js';
+import { rankAssetCandidates, type RankingContext } from './asset.engine/ranker.js';
+import { inspectImage } from './asset.engine/processor.js';
+import type { ProviderCandidate, ProviderSearchOptions } from './asset.engine/providers/base.js';
+import { searchPexels } from './asset.engine/providers/pexels.js';
+import { searchUnsplash, trackUnsplashDownload } from './asset.engine/providers/unsplash.js';
+import { searchFlaticon } from './asset.engine/providers/flaticon.js';
 
 /**
  * Automatic artwork discovery.
@@ -32,10 +39,9 @@ import { logInfo, logStep, logSuccess, logWarn } from '../logger.js';
  */
 
 const USER_AGENT = 'Anupam Classes/1.0 (local educational video generator)';
-const SEARCH_CACHE_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const COLLECTION_LICENSE_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 /** Bump when cached search results gain fields, so old entries are ignored. */
-const SEARCH_CACHE_VERSION = 'v7';
+const SEARCH_CACHE_VERSION = 'v8';
 const OPENMOJI_VERSION = '15.1.0';
 const OPENMOJI_INDEX_URL =
   `https://cdn.jsdelivr.net/npm/openmoji@${OPENMOJI_VERSION}/data/openmoji.json`;
@@ -94,7 +100,10 @@ export type AssetProviderId =
   | 'cleveland'
   | 'nasa'
   | 'phylopic'
-  | 'bhl';
+  | 'bhl'
+  | 'pexels'
+  | 'unsplash'
+  | 'flaticon';
 
 export interface AssetLicense {
   name: string;
@@ -113,19 +122,70 @@ export interface AssetCandidate {
   license: AssetLicense;
   /** True when the provider delivers inherently colourful artwork. */
   colorful?: boolean;
+  /** Reported dimensions, when the API publishes them. */
+  width?: number;
+  height?: number;
+  /** Creator credited by the source, for the attribution report. */
+  author?: string;
+  /** Page the asset came from (not the raw file URL). */
+  sourceUrl?: string;
+  /** Unsplash's required download-tracking endpoint. */
+  downloadLocation?: string;
+  /** Known alpha channel; undefined when the source does not say. */
+  transparent?: boolean;
   score: number;
+}
+
+export interface AssetLicenseAssessment {
+  commercialUse: 'allowed' | 'not_allowed' | 'unknown';
+  modification: 'allowed' | 'not_allowed' | 'unknown';
+  attributionRequired: boolean;
+  reason: string;
 }
 
 export interface AssetManifestEntry {
   query: string;
   provider: AssetProviderId;
   id: string;
+  /** Human-readable title, for the attribution report. */
+  name?: string;
   relativePath: string;
   format: AssetFormat;
   bytes: number;
   sha256: string;
   license: AssetLicense;
   downloadedAt: string;
+  /** Creator credited by the source. */
+  author?: string;
+  /** Page the asset was published on. */
+  sourceUrl?: string;
+  /** Measured from the downloaded bytes, not trusted from the API. */
+  width?: number;
+  height?: number;
+  transparent?: boolean;
+  licenseAssessment?: AssetLicenseAssessment;
+  /** Untouched download, kept when sanitising/tinting changed the stored copy. */
+  originalPath?: string;
+  /** File name at the source, for the attribution report. */
+  sourceFileName?: string;
+}
+
+/** Licence/provenance details shown next to an artwork candidate in the UI. */
+export interface AssetDescription {
+  provider: AssetProviderId;
+  title: string;
+  author?: string;
+  licenseName: string;
+  licenseUrl?: string;
+  sourceUrl?: string;
+  width?: number;
+  height?: number;
+  transparent?: boolean;
+  downloadedAt: string;
+  commercialUse: 'allowed' | 'not_allowed' | 'unknown';
+  modification: 'allowed' | 'not_allowed' | 'unknown';
+  attributionRequired: boolean;
+  licenseReason: string;
 }
 
 export interface DiscoverySummary {
@@ -574,6 +634,11 @@ const PROVIDER_WEIGHT: Record<AssetProviderId, number> = {
   phylopic: 1.03,
   bhl: 0.98,
   iconify: 0.95,
+  // Keyed sources are searched only when configured. At equal relevance a real
+  // photograph beats a white outline icon, but an exact vector still wins.
+  pexels: 0.99,
+  unsplash: 0.99,
+  flaticon: 1.0,
 };
 
 /**
@@ -1138,6 +1203,8 @@ class AssetDiscoveryService {
   async ensureAssetsForQueries(
     rawQueries: string[],
     max = config.assets.maxQueriesPerJob,
+    /** Style/format/type preferences of the video being built. */
+    rankContext: RankingContext = {},
   ): Promise<DiscoverySummary> {
     const summary: DiscoverySummary = {
       enabled: this.isEnabled(),
@@ -1160,7 +1227,23 @@ class AssetDiscoveryService {
           summary.skipped++;
           continue;
         }
-        const status = await this.persistFirst(candidates, query);
+
+        // Rank against this video's style and requirements, not the raw search
+        // order. Blocked licences are dropped here and logged, not downloaded.
+        const ranked = rankAssetCandidates(candidates, { ...rankContext, query });
+        const usable = ranked.filter((entry) => !entry.blocked).map((entry) => entry.candidate);
+        for (const entry of ranked.filter((item) => item.blocked)) {
+          logWarn(
+            'Assets',
+            `Skipped ${entry.candidate.provider} “${entry.candidate.name}”: ${entry.license.reason}`,
+          );
+        }
+        if (usable.length === 0) {
+          summary.skipped++;
+          continue;
+        }
+
+        const status = await this.persistFirst(usable, query);
         if (status === 'downloaded') summary.downloaded++;
         else if (status === 'reused') summary.reused++;
         else summary.skipped++;
@@ -1182,6 +1265,65 @@ class AssetDiscoveryService {
   /** Downloaded files recorded so far, including licence and query. */
   getManifest(): AssetManifestEntry[] {
     return [...this.loadManifest()];
+  }
+
+  /** Provenance and licence of one stored file, or null for a hand-placed one. */
+  describeAsset(relativePath: string): AssetDescription | null {
+    const wanted = relativePath.replace(/\\/g, '/').replace(/^\.?\/+/, '');
+    const entry = this.loadManifest().find((item) => item.relativePath === wanted);
+    if (!entry) return null;
+    const assessment = assessLicense(entry.license, config.assets.licensePolicy);
+    return {
+      provider: entry.provider,
+      title: entry.name ?? entry.id,
+      ...(entry.author ? { author: entry.author } : {}),
+      licenseName: entry.license.name,
+      ...(entry.license.url ? { licenseUrl: entry.license.url } : {}),
+      ...(entry.sourceUrl ? { sourceUrl: entry.sourceUrl } : {}),
+      ...(entry.width ? { width: entry.width } : {}),
+      ...(entry.height ? { height: entry.height } : {}),
+      ...(entry.transparent !== undefined ? { transparent: entry.transparent } : {}),
+      downloadedAt: entry.downloadedAt,
+      commercialUse: entry.licenseAssessment?.commercialUse ?? assessment.commercialUse,
+      modification: entry.licenseAssessment?.modification ?? assessment.modification,
+      attributionRequired:
+        entry.licenseAssessment?.attributionRequired ?? assessment.attributionRequired,
+      licenseReason: entry.licenseAssessment?.reason ?? assessment.reason,
+    };
+  }
+
+  /**
+   * Provenance records for the files one job actually used. Everything a licence
+   * report must carry is assembled here: title, source, creator, licence, terms
+   * and the untouched original file name.
+   */
+  getAttribution(relativePaths: string[]): AttributionRecord[] {
+    const manifest = new Map(this.loadManifest().map((entry) => [entry.relativePath, entry]));
+    const records: AttributionRecord[] = [];
+    for (const relativePath of new Set(relativePaths)) {
+      const entry = manifest.get(relativePath.replace(/\\/g, '/').replace(/^\.?\/+/, ''));
+      if (!entry) continue;
+      const assessment = assessLicense(entry.license, config.assets.licensePolicy);
+      records.push({
+        title: entry.name ?? entry.id,
+        ...(entry.sourceUrl ? { sourceUrl: entry.sourceUrl } : {}),
+        provider: entry.provider,
+        ...(entry.author ? { creator: entry.author } : {}),
+        licenseName: entry.license.name,
+        ...(entry.license.url ? { licenseUrl: entry.license.url } : {}),
+        ...(entry.license.attribution ? { attribution: entry.license.attribution } : {}),
+        commercialUse: entry.licenseAssessment?.commercialUse ?? assessment.commercialUse,
+        modification: entry.licenseAssessment?.modification ?? assessment.modification,
+        attributionRequired:
+          entry.licenseAssessment?.attributionRequired ?? assessment.attributionRequired,
+        downloadedAt: entry.downloadedAt,
+        originalFilename:
+          entry.sourceFileName ?? entry.originalPath?.split('/').pop() ?? entry.relativePath.split('/').pop() ?? entry.id,
+        localPath: entry.relativePath,
+        licenseReason: entry.licenseAssessment?.reason ?? assessment.reason,
+      });
+    }
+    return records;
   }
 
   /**
@@ -1212,6 +1354,13 @@ class AssetDiscoveryService {
       else if (provider === 'nasa') candidates = await this.searchNasa(query);
       else if (provider === 'phylopic') candidates = await this.searchPhyloPic(query);
       else if (provider === 'bhl') candidates = await this.searchBhl(query);
+      else if (provider === 'pexels') {
+        candidates = await this.searchKeyed('pexels', query, config.assets.pexelsApiKey, searchPexels);
+      } else if (provider === 'unsplash') {
+        candidates = await this.searchKeyed('unsplash', query, config.assets.unsplashAccessKey, searchUnsplash);
+      } else if (provider === 'flaticon') {
+        candidates = await this.searchKeyed('flaticon', query, config.assets.flaticonApiKey, searchFlaticon);
+      }
 
       const confident = candidates.filter((candidate) => isConfidentCandidate(candidate, query));
       if (confident.length === 0) continue;
@@ -1241,6 +1390,40 @@ class AssetDiscoveryService {
   }
 
   // ---- providers -------------------------------------------------------
+
+  /**
+   * Run a keyed REST adapter. No key means no request at all, so an install
+   * without Pexels/Unsplash/Flaticon credentials behaves exactly as before.
+   */
+  private async searchKeyed(
+    providerId: AssetProviderId,
+    query: string,
+    apiKey: string,
+    search: (options: ProviderSearchOptions) => Promise<ProviderCandidate[]>,
+  ): Promise<AssetCandidate[]> {
+    if (!apiKey.trim()) return [];
+
+    const fetchJson = <T>(url: string, init?: RequestInit): Promise<T | null> =>
+      this.fetchJson<T>(url, init);
+
+    try {
+      const candidates = await search({
+        query,
+        limit: 12,
+        apiKey,
+        fetchJson,
+        orientation: 'landscape',
+      });
+      return candidates.map((candidate) => ({
+        ...candidate,
+        provider: providerId,
+        score: scoreAssetCandidate(candidate, query),
+      }));
+    } catch (err) {
+      logWarn('Assets', `${providerId} search failed: ${message(err)}`);
+      return [];
+    }
+  }
 
   private async searchIconify(query: string): Promise<AssetCandidate[]> {
     const data = await this.fetchJson<{ icons?: unknown }>(
@@ -1470,6 +1653,9 @@ class AssetDiscoveryService {
           ...(licenseUrl ? { url: licenseUrl } : {}),
           ...(artist ? { attribution: artist } : {}),
         },
+        ...(artist ? { author: artist } : {}),
+        // The file page is the canonical attribution link on Commons.
+        sourceUrl: `https://commons.wikimedia.org/wiki/${title.replace(/ /g, '_')}`,
       };
 
       candidates.push({ ...base, score: scoreAssetCandidate(base, query) });
@@ -1846,7 +2032,7 @@ class AssetDiscoveryService {
 
     try {
       const stat = fs.statSync(cachePath);
-      if (Date.now() - stat.mtimeMs < SEARCH_CACHE_TTL_MS) {
+      if (Date.now() - stat.mtimeMs < config.assets.searchCacheTtlMs) {
         this.openMojiIndex = JSON.parse(fs.readFileSync(cachePath, 'utf-8')) as OpenMojiEntry[];
         return this.openMojiIndex;
       }
@@ -1902,6 +2088,17 @@ class AssetDiscoveryService {
     );
     if (alreadyStored) return 'reused';
 
+    // A licence we cannot justify is never downloaded. The default policy is
+    // strict: unknown, non-commercial and no-derivatives licences are refused.
+    const assessment = assessLicense(candidate.license, config.assets.licensePolicy);
+    if (assessment.verdict === 'blocked') {
+      logWarn(
+        'Assets',
+        `Licence blocked ${candidate.provider} “${candidate.name}”: ${assessment.reason}`,
+      );
+      return 'skipped';
+    }
+
     const isSvg = candidate.format === 'svg';
     const limit = isSvg ? config.assets.maxSvgBytes : config.assets.maxRasterBytes;
 
@@ -1921,6 +2118,35 @@ class AssetDiscoveryService {
       );
     }
 
+    // Sniff the bytes instead of trusting the provider's extension: a 404 HTML
+    // page saved as `heart.png` must never reach the renderer.
+    const inspection = inspectImage(body);
+    if (!inspection || inspection.format === 'json') {
+      logWarn('Assets', `Rejected non-image payload from ${candidate.provider}: ${candidate.url}`);
+      return 'skipped';
+    }
+    if (isSvg !== (inspection.format === 'svg')) {
+      logWarn(
+        'Assets',
+        `Rejected ${candidate.provider} ${candidate.id}: expected ${candidate.format}, got ${inspection.format}`,
+      );
+      return 'skipped';
+    }
+    if (inspection.problems.length > 0) {
+      logWarn(
+        'Assets',
+        `Rejected ${candidate.provider} ${candidate.id}: ${inspection.problems[0]}`,
+      );
+      return 'skipped';
+    }
+
+    const detected = inspection.format === 'jpeg' ? 'jpg' : inspection.format;
+    if (detected !== 'svg' && detected !== 'png' && detected !== 'jpg' && detected !== 'webp') {
+      logWarn('Assets', `Unsupported image format from ${candidate.provider}: ${inspection.format}`);
+      return 'skipped';
+    }
+    const format: AssetFormat = detected;
+
     const manifest = this.loadManifest();
     const sha256 = crypto.createHash('sha256').update(body).digest('hex');
 
@@ -1928,12 +2154,31 @@ class AssetDiscoveryService {
     const existing = manifest.find((entry) => entry.sha256 === sha256);
     if (existing) return 'reused';
 
+    // Sanitising an SVG (or tinting a PhyloPic silhouette) changes the bytes. The
+    // untouched download is kept first, so the source copy always exists.
+    let originalPath: string | undefined;
+    if (!body.equals(raw)) {
+      const rawSha = crypto.createHash('sha256').update(raw).digest('hex');
+      fs.mkdirSync(config.assets.originalsDir, { recursive: true });
+      const originalName = `${rawSha.slice(0, 16)}.${candidate.format}`;
+      fs.writeFileSync(path.join(config.assets.originalsDir, originalName), raw);
+      originalPath = path.join('originals', originalName).split(path.sep).join('/');
+    }
+
+    let sourceFileName: string | undefined;
+    try {
+      const name = decodeURIComponent(path.basename(new URL(candidate.url).pathname));
+      if (name) sourceFileName = name.slice(0, 120);
+    } catch {
+      sourceFileName = undefined;
+    }
+
     fs.mkdirSync(config.assets.autoAssetsDir, { recursive: true });
     // Name by the asset's own title, not the search query. The local matcher and
     // verifier read tokens from the file name, so query-based names would make
     // every downloaded file look like it matched the query by definition.
     const stem = (slugify(candidate.name) || slugify(candidate.id) || 'asset').slice(0, 60);
-    const fileName = `${stem}-${sha256.slice(0, 8)}.${candidate.format}`;
+    const fileName = `${stem}-${sha256.slice(0, 8)}.${format}`;
     const filePath = path.join(config.assets.autoAssetsDir, fileName);
     fs.writeFileSync(filePath, body);
 
@@ -1941,14 +2186,38 @@ class AssetDiscoveryService {
       query,
       provider: candidate.provider,
       id: candidate.id,
+      name: candidate.name,
       relativePath: path.join('auto', fileName).split(path.sep).join('/'),
-      format: candidate.format,
+      format,
       bytes: body.byteLength,
       sha256,
       license: candidate.license,
       downloadedAt: new Date().toISOString(),
+      ...(candidate.author ? { author: candidate.author } : {}),
+      ...(candidate.sourceUrl ? { sourceUrl: candidate.sourceUrl } : {}),
+      ...(inspection.width ? { width: inspection.width } : {}),
+      ...(inspection.height ? { height: inspection.height } : {}),
+      ...(inspection.hasAlpha !== null ? { transparent: inspection.hasAlpha } : {}),
+      licenseAssessment: {
+        commercialUse: assessment.commercialUse,
+        modification: assessment.modification,
+        attributionRequired: assessment.attributionRequired,
+        reason: assessment.reason,
+      },
+      ...(originalPath ? { originalPath } : {}),
+      ...(sourceFileName ? { sourceFileName } : {}),
     });
     this.saveManifest(manifest);
+
+    // Unsplash's API guidelines require reporting a download. Best-effort: a
+    // failed ping must not undo a file that is already stored.
+    if (candidate.provider === 'unsplash' && candidate.downloadLocation) {
+      await trackUnsplashDownload(
+        candidate.downloadLocation,
+        config.assets.unsplashAccessKey,
+        (url, init) => this.fetchJson(url, init),
+      );
+    }
 
     logSuccess(
       'Assets',
@@ -2023,7 +2292,7 @@ class AssetDiscoveryService {
     const cache = this.loadSearchCache();
     const entry = cache[`${SEARCH_CACHE_VERSION}:${query}`];
     if (!entry) return null;
-    if (!allowStale && Date.now() - entry.at > SEARCH_CACHE_TTL_MS) return null;
+    if (!allowStale && Date.now() - entry.at > config.assets.searchCacheTtlMs) return null;
     return entry.candidates;
   }
 
@@ -2058,8 +2327,8 @@ class AssetDiscoveryService {
 
   // ---- http ------------------------------------------------------------
 
-  private async fetchJson<T>(url: string): Promise<T | null> {
-    const raw = await this.fetchBuffer(url, MAX_JSON_BYTES);
+  private async fetchJson<T>(url: string, init?: RequestInit): Promise<T | null> {
+    const raw = await this.fetchBuffer(url, MAX_JSON_BYTES, init);
     if (!raw) return null;
 
     try {
@@ -2098,7 +2367,11 @@ class AssetDiscoveryService {
    * puts the host to sleep so callers can use cached or alternative artwork
    * instead of stalling the job.
    */
-  private async fetchBuffer(url: string, maxBytes: number): Promise<Buffer | null> {
+  private async fetchBuffer(
+    url: string,
+    maxBytes: number,
+    init?: RequestInit,
+  ): Promise<Buffer | null> {
     if (typeof fetch !== 'function') return null;
 
     const host = this.hostOf(url);
@@ -2116,8 +2389,13 @@ class AssetDiscoveryService {
         await this.paceWikimediaRequest(url);
 
         const response = await fetch(url, {
+          ...init,
           signal: controller.signal,
-          headers: { 'User-Agent': USER_AGENT, Accept: '*/*' },
+          headers: {
+            ...((init?.headers as Record<string, string> | undefined) ?? {}),
+            'User-Agent': USER_AGENT,
+            Accept: '*/*',
+          },
           redirect: 'follow',
         });
 

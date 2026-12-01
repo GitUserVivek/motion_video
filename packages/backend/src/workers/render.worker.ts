@@ -13,11 +13,10 @@ import {
 } from '../services/job.asset.approval.js';
 import { renderService } from '../services/render.service.js';
 import { qualityService } from '../services/quality.service.js';
-import {
-  assetDiscovery,
-  buildSceneAssetQueries,
-  isPartTerm,
-} from '../services/asset.discovery.js';
+import { assetDiscovery, isPartTerm } from '../services/asset.discovery.js';
+import { buildStyleProfile } from '../services/asset.engine/style.js';
+import { buildStoryboardRequirements } from '../services/asset.engine/requirements.js';
+import { buildAttributionReport } from '../services/asset.engine/licenses.js';
 import { contentAnalysisService } from '../services/content.analysis.js';
 import { validateVideo } from '../services/content.validation.js';
 import { resetAssetCache } from '../services/asset.library.js';
@@ -208,6 +207,14 @@ async function processJob(job: JobRow): Promise<void> {
   // deliberately after planning: a whole-script keyword list used to download
   // generic icons that had nothing to do with the scene.
   updateJob(job.id, 'processing', 34, 'discovering_scene_assets');
+  // One visual style for the whole video: flat vectors must not be mixed with
+  // stock photos unless the analysis explicitly asks for photographic imagery.
+  const styleProfile = buildStyleProfile({
+    animationTheme: videoConfig.animationTheme,
+    analysis: contentAnalysis,
+  });
+  logInfo('Assets', `Job ${job.id} visual style: ${styleProfile.style} — ${styleProfile.rationale}`);
+
   // The video's own subject anchors part words such as "faces" and "edges" to
   // what they are parts of, so the search names "cube faces" rather than the
   // human faces and platform edges those words find on their own.
@@ -216,9 +223,38 @@ async function processJob(job: JobRow): Promise<void> {
     .map((term) => term.trim().toLowerCase())
     .find((term) => term.length > 1 && !isPartTerm(term)) ?? '';
   if (assetAnchor) logInfo('Assets', `Job ${job.id}: scene searches anchored on "${assetAnchor}"`);
-  const sceneQueries = planned.storyboard.scenes.flatMap((scene) =>
-    buildSceneAssetQueries(scene, 2, assetAnchor),
-  );
+
+  // Each scene is turned into an explicit visual requirement (concept, forms,
+  // several queries, preferred formats) from its own words — no topic tables.
+  const storyboardRequirements = buildStoryboardRequirements(planned.storyboard.scenes, {
+    anchor: assetAnchor,
+    style: styleProfile,
+    limit: 2,
+  });
+  const sceneQueries = storyboardRequirements.queries;
+  try {
+    fs.mkdirSync(jobFiles.dir(job.id), { recursive: true });
+    fs.writeFileSync(
+      jobFiles.visualRequirements(job.id),
+      JSON.stringify(
+        {
+          createdAt: new Date().toISOString(),
+          style: styleProfile,
+          scenes: storyboardRequirements.requirements,
+        },
+        null,
+        2,
+      ),
+      'utf-8',
+    );
+  } catch (err) {
+    logWarn(
+      'Assets',
+      `Job ${job.id}: could not write visual requirements: ` +
+        (err instanceof Error ? err.message : String(err)),
+    );
+  }
+
   logStep('Worker', `Job ${job.id} [5/8] scene artwork discovery (${sceneQueries.length} queries)`, '🖼️');
   logInfo(
     'Assets',
@@ -227,6 +263,11 @@ async function processJob(job: JobRow): Promise<void> {
   const sceneDiscovery = await assetDiscovery.ensureAssetsForQueries(
     sceneQueries,
     Math.min(18, Math.max(6, planned.storyboard.scenes.length * 2)),
+    {
+      style: styleProfile,
+      assetTypes: storyboardRequirements.assetTypes,
+      preferredFormats: styleProfile.preferredFormats,
+    },
   );
   if (sceneDiscovery.errors.length > 0) {
     logWarn('Assets', `Job ${job.id}: discovery had ${sceneDiscovery.errors.length} error(s)`);
@@ -375,6 +416,39 @@ async function processJob(job: JobRow): Promise<void> {
     logWarn(
       'Assets',
       `Job ${job.id}: no artwork confirmation after ${Math.round(ASSET_APPROVAL_TIMEOUT_MS / 60000)} min; rendering the automatic matches`,
+    );
+  }
+
+  // Licence and attribution record for exactly the files that will render. This
+  // is written after the user's confirmation because a confirmed replacement
+  // changes which source files the video actually contains.
+  const attributionRecords = assetDiscovery.getAttribution(
+    assetUses
+      .filter((use) => use.source === 'downloaded' && use.asset)
+      .map((use) => use.asset as string),
+  );
+  try {
+    fs.mkdirSync(jobFiles.dir(job.id), { recursive: true });
+    fs.writeFileSync(
+      jobFiles.attribution(job.id),
+      JSON.stringify(
+        { createdAt: new Date().toISOString(), style: styleProfile, assets: attributionRecords },
+        null,
+        2,
+      ),
+      'utf-8',
+    );
+    fs.writeFileSync(jobFiles.attributionText(job.id), buildAttributionReport(attributionRecords), 'utf-8');
+    logInfo(
+      'Assets',
+      `Job ${job.id}: ${attributionRecords.length} attribution record(s) -> ` +
+        'attribution.json + CREDITS.txt',
+    );
+  } catch (err) {
+    logWarn(
+      'Assets',
+      `Job ${job.id}: could not write the attribution report: ` +
+        (err instanceof Error ? err.message : String(err)),
     );
   }
 

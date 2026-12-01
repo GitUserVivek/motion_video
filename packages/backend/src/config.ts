@@ -41,6 +41,27 @@ function parseRenderGl(raw: string | undefined): RenderGl | null {
   return match;
 }
 
+export type AssetLicensePolicy = 'strict' | 'permissive';
+
+/**
+ * ASSET_LICENSE_POLICY decides what happens to an asset whose licence is not
+ * identifiable, non-commercial or no-derivatives. Strict (the default) refuses
+ * it; permissive is the explicit opt-out for a local classroom-only install.
+ */
+function parseLicensePolicy(raw: string | undefined): AssetLicensePolicy {
+  const value = (raw ?? '').trim().toLowerCase();
+  if (!value || value === 'strict') return 'strict';
+  if (value === 'permissive') {
+    console.warn(
+      '[Config] ASSET_LICENSE_POLICY=permissive: assets with unverified licences may be used. ' +
+        'Check them before publishing.',
+    );
+    return value;
+  }
+  console.warn(`[Config] Ignoring ASSET_LICENSE_POLICY="${raw}": expected strict or permissive`);
+  return 'strict';
+}
+
 export type AssetVerifyMode = 'auto' | 'vision' | 'tags';
 
 /**
@@ -185,16 +206,32 @@ export const config = {
     // automatically. Iconify sits second because a diagram tile is illustrated
     // far better by an exact vector glyph than by a stock photograph whose file
     // name happens to share a word with the scene.
-    providers: (process.env['ASSET_PROVIDERS'] ?? 'openmoji,iconify,wikimedia,openverse,met,cleveland,nasa,phylopic')
+    providers: (process.env['ASSET_PROVIDERS'] ??
+      'openmoji,iconify,wikimedia,openverse,met,cleveland,nasa,phylopic,pexels,unsplash,flaticon')
       .split(',')
       .map((provider) => provider.trim().toLowerCase())
       .filter((provider) => provider.length > 0),
     // BHL has no keyless API. Add `bhl` to ASSET_PROVIDERS and set a free key
     // from biodiversitylibrary.org/getapikey.aspx to enable it.
     bhlApiKey: (process.env['BHL_API_KEY'] ?? '').trim(),
+    // Optional keyed sources. An empty key makes that provider a no-op, so a
+    // keyless install never makes a request it cannot authenticate.
+    pexelsApiKey: (process.env['PEXELS_API_KEY'] ?? '').trim(),
+    unsplashAccessKey: (process.env['UNSPLASH_ACCESS_KEY'] ?? '').trim(),
+    flaticonApiKey: (process.env['FLATICON_API_KEY'] ?? '').trim(),
+    // Strict = refuse unknown/non-commercial/no-derivative licences.
+    licensePolicy: parseLicensePolicy(process.env['ASSET_LICENSE_POLICY']),
+    // Search results are cached on disk; a repeated topic costs no requests.
+    searchCacheTtlMs: Math.max(
+      60 * 60 * 1000,
+      (parseInt(process.env['ASSET_SEARCH_CACHE_TTL_HOURS'] ?? '168', 10) || 168) * 60 * 60 * 1000,
+    ),
     // Downloaded artwork lands inside the existing artwork folder, so the same
     // matcher that indexes `resources/` picks it up with no extra wiring.
     autoAssetsDir: path.join(ROOT_DIR, 'resources', 'auto'),
+    // Untouched downloads whose stored copy was sanitised or tinted. Kept under
+    // data/ so the artwork library never indexes them as separate pictures.
+    originalsDir: path.join(ROOT_DIR, 'data', 'assets', 'originals'),
     cacheDir: path.join(ROOT_DIR, 'data', 'assets'),
     manifestPath: path.join(ROOT_DIR, 'data', 'assets', 'manifest.json'),
     searchCachePath: path.join(ROOT_DIR, 'data', 'assets', 'search-cache.json'),

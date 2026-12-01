@@ -11,6 +11,7 @@ import type {
   StoryboardPlan,
 } from '@edumotion/shared';
 import { assetSource, matchAssetImages, resolveAssetById } from './asset.library.js';
+import { assetDiscovery } from './asset.discovery.js';
 import { jobFiles } from './job.files.js';
 import type { SceneAssetUse } from './storyboard.visuals.js';
 
@@ -178,12 +179,25 @@ function candidatesFor(
   return matchAssetImages(
     { icon: use.icon, label: use.label, narration: caption, keyTerms },
     3,
-  ).map((match) => ({
-    id: match.id,
-    previewUrl: previewUrl(match.id),
-    source: assetSource(match.id),
-    ...(match.tokens.length > 0 ? { note: match.tokens.slice(0, 4).join(' · ') } : {}),
-  }));
+  ).map((match) => {
+    const provenance = assetDiscovery.describeAsset(match.id);
+    return {
+      id: match.id,
+      previewUrl: previewUrl(match.id),
+      source: assetSource(match.id),
+      ...(match.tokens.length > 0 ? { note: match.tokens.slice(0, 4).join(' · ') } : {}),
+      ...(provenance
+        ? {
+            provider: provenance.provider,
+            license: provenance.licenseName,
+            ...(provenance.licenseUrl ? { licenseUrl: provenance.licenseUrl } : {}),
+            ...(provenance.author ? { author: provenance.author } : {}),
+            ...(provenance.sourceUrl ? { sourceUrl: provenance.sourceUrl } : {}),
+            attributionRequired: provenance.attributionRequired,
+          }
+        : {}),
+    };
+  });
 }
 
 /**

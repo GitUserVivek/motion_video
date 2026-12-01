@@ -58,6 +58,12 @@ export const jobFiles = {
   assetsManifest: (jobId: string) => path.join(jobDir(jobId), 'assets.json'),
   /** Artwork slots paused for the user's confirmation, plus the saved picks. */
   assetApproval: (jobId: string) => path.join(jobDir(jobId), 'asset-approval.json'),
+  /** Per-scene visual requirements and the queries derived from them. */
+  visualRequirements: (jobId: string) => path.join(jobDir(jobId), 'visual-requirements.json'),
+  /** Machine-readable licence/attribution record for every external asset used. */
+  attribution: (jobId: string) => path.join(jobDir(jobId), 'attribution.json'),
+  /** Human-readable credits, shipped with the video. */
+  attributionText: (jobId: string) => path.join(jobDir(jobId), 'CREDITS.txt'),
   /** Copies of the artwork this job used, split into accepted/ and rejected/. */
   assetsDir: (jobId: string) => path.join(jobDir(jobId), 'assets'),
   /** User-uploaded images and whether each made it into the storyboard. */

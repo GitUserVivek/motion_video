@@ -81,11 +81,22 @@ function previewUrl(id: string): string {
 }
 
 function toCandidate(match: MatchedAsset): AssetChoiceCandidate {
+  const provenance = assetDiscovery.describeAsset(match.id);
   return {
     id: match.id,
     previewUrl: previewUrl(match.id),
     source: assetSource(match.id),
     ...(match.tokens.length > 0 ? { note: match.tokens.slice(0, 4).join(' · ') } : {}),
+    ...(provenance
+      ? {
+          provider: provenance.provider,
+          license: provenance.licenseName,
+          ...(provenance.licenseUrl ? { licenseUrl: provenance.licenseUrl } : {}),
+          ...(provenance.author ? { author: provenance.author } : {}),
+          ...(provenance.sourceUrl ? { sourceUrl: provenance.sourceUrl } : {}),
+          attributionRequired: provenance.attributionRequired,
+        }
+      : {}),
   };
 }
 

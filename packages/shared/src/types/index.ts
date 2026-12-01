@@ -149,6 +149,15 @@ export interface AssetChoiceCandidate {
   source: 'downloaded' | 'library';
   /** Provider or licence note shown under the thumbnail. */
   note?: string;
+  /** Source/provider name, when the file was downloaded automatically. */
+  provider?: string;
+  /** Human-readable licence name. */
+  license?: string;
+  licenseUrl?: string;
+  author?: string;
+  /** Page the asset was published on, for attribution. */
+  sourceUrl?: string;
+  attributionRequired?: boolean;
 }
 
 /** One thing a scene needs a picture of, mapped to the words it illustrates. */
@@ -204,6 +213,42 @@ export interface ScriptAssetPick {
 export interface ScriptAssetOptions {
   scenes: ScriptSceneAssets[];
   picks: ScriptAssetPick[];
+}
+
+/** One source in the asset-source directory. */
+export interface AssetSourceInfo {
+  id: string;
+  label?: string;
+  name?: string;
+  category: string;
+  requiresCredentials?: boolean;
+  credentialEnv?: string;
+  docsUrl?: string;
+  note: string;
+  enabled?: boolean;
+  configured?: boolean;
+}
+
+/** A labelled search link for a source with no public API. */
+export interface AssetSourceLink {
+  id: string;
+  name: string;
+  site: string;
+  category: string;
+  license: string;
+  licenseUrl?: string;
+  note: string;
+  browseOnly: boolean;
+  searchUrl: string;
+}
+
+/** Source availability and licence policy, plus manual search fallbacks. */
+export interface AssetSourcesResponse {
+  query: string;
+  licensePolicy: 'strict' | 'permissive';
+  processing: Record<string, boolean>;
+  integrated: AssetSourceInfo[];
+  manual: AssetSourceLink[];
 }
 
 

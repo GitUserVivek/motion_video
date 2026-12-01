@@ -239,6 +239,9 @@ render-metrics.json       render profile/timing/size
 frames/                   sampled frames used for visual review
 assets.json               selections, accepted/rejected files, queries
 asset-approval.json       published slots + confirmed picks
+visual-requirements.json  per-scene concept, asset forms, queries, style profile
+attribution.json          licence/provenance record for every external file used
+CREDITS.txt               human-readable credits, shipped with the video
 assets/accepted/          copies of every artwork file the video uses
 assets/rejected/          copies of refused candidates (with reasons)
 user-assets.json          uploads and whether each was used
@@ -283,6 +286,7 @@ can be inspected or downloaded whole.
 | Method | Path | Purpose |
 |---|---|---|
 | GET | `/api/assets/search?q=` | Search the library, fetching live provider results for the query |
+| GET | `/api/assets/sources?q=` | Integrated source status, licence policy and manual search links |
 | GET | `/api/assets/<path>` | Read-only image preview (path-traversal safe) |
 
 ### Videos
@@ -323,13 +327,64 @@ search. Every source is optional, and a failing one is skipped.
 | `nasa` | keyless | Space and Earth-science imagery |
 | `phylopic` | keyless | Species silhouettes (SVG, CC0/CC BY) |
 | `bhl` | `BHL_API_KEY` | Illustration plates from public-domain books |
+| `pexels` | `PEXELS_API_KEY` | Stock photography (official API; credit the photographer) |
+| `unsplash` | `UNSPLASH_ACCESS_KEY` | Stock photography (official API; demo 50 req/h) |
+| `flaticon` | `FLATICON_API_KEY` | Vector icons (documented v3 API; attribution required on free plan) |
 
-Unavailable as automatic sources: **Freepik** (paid API key; the free section
-is not a public API), **SVGRepo** (no public API; the site is behind a bot
-check) and **World Bank Open Data** (data-only API, photos live on Flickr). BHL
-needs a free key and is off unless `bhl` is listed in `ASSET_PROVIDERS` **and**
-`BHL_API_KEY` is set. PhyloPic vector files are pure black, so downloaded
-silhouettes are tinted before they are stored.
+Each provider is an independent adapter under `services/asset.engine/providers/`
+with the same contract: search, licence, source metadata. Downloads stay in one
+central downloader so no adapter can bypass the byte limit, SVG sanitiser,
+licence gate or path checks. A keyless install simply makes no request to a
+keyed source.
+
+Sources without a public API are **not** scraped. Storyset, unDraw, DrawKit,
+ManyPixels, Icons8 Ouch, Blush, SVG Repo, Open Peeps, Humaaans, LottieFiles,
+Lordicon, Rive and Mixkit are exposed as labelled search links
+(`GET /api/assets/sources?q=…`, and the “Browse other sources” panel on the
+artwork confirmation board). LottieFiles states that it has no public API for
+free animation search; SVG Repo has no API and blocks automated access. PhyloPic
+vector files are pure black, so downloaded silhouettes are tinted before they
+are stored.
+
+### Visual requirements, style, ranking and licensing
+
+After storyboard planning, each scene is turned into a structured requirement
+(`visual-requirements.json`): concept, preferred asset forms
+(scientific diagram / illustration / photograph / historical photograph / map /
+animation / icon), several search queries derived from the scene's own words,
+and preferred formats. The rules look for visual-form language ("labelled",
+"cycle", "map", "animation"), never for a topic name.
+
+One **style profile** is fixed per video from the animation theme and the
+content analysis (modern flat illustration, playful, minimal line,
+photorealistic, historical archive). Flat-illustration videos do not mix in
+stock photos unless the analysis explicitly asks for photographic material, so
+the video keeps a consistent visual language.
+
+Candidates are ranked with explanations before anything is downloaded:
+semantic relevance, style fit, source/scientific accuracy, measured resolution,
+transparency, format compatibility, licence suitability and duplicates. Scientific
+and historical scenes weight the accuracy of the source above looks — a labelled
+Wikimedia plate outranks a prettier stock photo. Ranking decisions and refused
+candidates are logged, and the licence assessment of every stored file is kept
+in the asset manifest (`assets.json`).
+
+Licences are classified before download. `ASSET_LICENSE_POLICY=strict` (default)
+refuses licences that are unknown, non-commercial (NC) or no-derivatives (ND);
+`permissive` is the explicit opt-out for an unpublished classroom install. Every
+job writes `attribution.json` and `CREDITS.txt` with title, source page, provider,
+creator, licence, licence URL, commercial/modification permission, attribution
+requirement, download timestamp and original filename. The original download is
+kept under `data/assets/originals/` whenever sanitising or tinting changed the
+stored copy.
+
+Downloads are inspected by their bytes, not their extension: format sniffing,
+dimensions/aspect ratio, alpha detection and SVG structure. A Lottie validation
+helper checks animation JSON (embedded assets only, no external image URLs), but
+no provider currently downloads animations. A 404 HTML page is rejected instead
+of being rendered as a picture. Resizing, background removal and format conversion are **not**
+implemented — the project has no pixel pipeline, so the original is preserved
+and the limitation is reported by `/api/assets/sources` rather than approximated.
 
 `SceneAssetUse.source` records which one was used (`user`, `downloaded`,
 `library`, `builtin`), and the render page shows the file (or the glyph) per
@@ -367,7 +422,7 @@ restart before debugging the route itself.
 Useful checks:
 
 ```bash
-npm test -w packages/backend        # 156 tests
+npm test -w packages/backend        # backend tests (includes the asset-engine suites)
 npm test -w packages/frontend       # UI tests
 npm run build -w packages/backend
 ```
@@ -391,7 +446,16 @@ npm run build -w packages/backend
 - A backend restart during a paused render discards that run's progress: the job
   restarts from narration and asks for confirmation again.
 - The confirmation search fetches from the live providers for that query, caches
-the result on disk for a week, and merges it with the local library. An offline
-box returns local files only, and the built-in glyph remains the fallback.
+  the result on disk for a week, and merges it with the local library. An offline
+  box returns local files only, and the built-in glyph remains the fallback.
+- Asset reuse is content-addressed: the same bytes are downloaded once and shared
+  by every later video; search results are cached with a configurable TTL.
+- An asset selection cannot be regenerated after the storyboard is frozen without
+  cancelling and re-queuing the job; the confirmation board offers replacement,
+  manual search and the built-in glyph instead. A confirmed pick is effectively
+  locked, because nothing replaces it after confirmation.
+- Animation sources are manual links. The renderer has no Lottie/Rive player, so
+  downloaded animation files are validated but not embedded in compositions;
+  built-in Remotion animations remain the automatic motion fallback.
 - Asset folders are written for jobs started after this flow existed; older job
   folders are not backfilled.

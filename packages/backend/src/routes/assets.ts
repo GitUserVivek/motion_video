@@ -4,6 +4,8 @@ import path from 'path';
 import { config } from '../config.js';
 import { searchAssetImages, resetAssetCache } from '../services/asset.library.js';
 import { assetDiscovery, compactQuery, isUsableQuery } from '../services/asset.discovery.js';
+import { INTEGRATED_SOURCES, manualSourceLinks } from '../services/asset.engine/registry.js';
+import { processingCapabilities } from '../services/asset.engine/processor.js';
 import { logInfo, logWarn } from '../logger.js';
 
 /**
@@ -92,12 +94,25 @@ router.get('/search', async (req, res) => {
   // 1. Local library — available immediately
   const localResults = searchAssetImages(q, 24);
 
-  const toResult = (asset: { id: string; source?: string; tokens: string[] }) => ({
-    id: asset.id,
-    previewUrl: `/api/assets/${asset.id.split('/').map(encodeURIComponent).join('/')}`,
-    source: asset.source ?? 'library',
-    ...(asset.tokens.length > 0 ? { note: asset.tokens.slice(0, 4).join(' · ') } : {}),
-  });
+  const toResult = (asset: { id: string; source?: string; tokens: string[] }) => {
+    const provenance = assetDiscovery.describeAsset(asset.id);
+    return {
+      id: asset.id,
+      previewUrl: `/api/assets/${asset.id.split('/').map(encodeURIComponent).join('/')}`,
+      source: asset.source ?? 'library',
+      ...(asset.tokens.length > 0 ? { note: asset.tokens.slice(0, 4).join(' · ') } : {}),
+      ...(provenance
+        ? {
+            provider: provenance.provider,
+            license: provenance.licenseName,
+            ...(provenance.licenseUrl ? { licenseUrl: provenance.licenseUrl } : {}),
+            ...(provenance.author ? { author: provenance.author } : {}),
+            ...(provenance.sourceUrl ? { sourceUrl: provenance.sourceUrl } : {}),
+            attributionRequired: provenance.attributionRequired,
+          }
+        : {}),
+    };
+  };
 
   // 2. Live internet search — if discovery is enabled, fetch up to 12 results
   //    from Wikimedia, Iconify etc. and merge with local results.
@@ -132,6 +147,37 @@ router.get('/search', async (req, res) => {
     .filter((r) => !seen.has(r.id) && seen.add(r.id));
 
   res.json({ success: true, data: results, live: false });
+});
+
+/**
+ * Which sources exist, which are configured, and what has to be done manually.
+ * Providers with no public API are returned as labelled search links only — the
+ * engine never scrapes them.
+ */
+router.get('/sources', (req, res) => {
+  const query = typeof req.query['q'] === 'string' ? req.query['q'].trim().slice(0, 120) : '';
+  const enabled = new Set(config.assets.providers);
+  const credentials: Record<string, string> = {
+    bhl: config.assets.bhlApiKey,
+    pexels: config.assets.pexelsApiKey,
+    unsplash: config.assets.unsplashAccessKey,
+    flaticon: config.assets.flaticonApiKey,
+  };
+
+  res.json({
+    success: true,
+    data: {
+      query,
+      licensePolicy: config.assets.licensePolicy,
+      processing: processingCapabilities,
+      integrated: INTEGRATED_SOURCES.map((source) => ({
+        ...source,
+        enabled: enabled.has(source.id),
+        configured: !source.requiresCredentials || Boolean(credentials[source.id]?.trim()),
+      })),
+      manual: manualSourceLinks(query || 'educational illustration'),
+    },
+  });
 });
 
 router.get('/*', (req, res) => {

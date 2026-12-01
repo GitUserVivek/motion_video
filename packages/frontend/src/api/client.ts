@@ -14,6 +14,7 @@ import type {
   JobAssetOptions,
   JobAssetPick,
   AssetChoiceCandidate,
+  AssetSourcesResponse,
 } from '@edumotion/shared';
 
 const BASE = '/api';
@@ -136,6 +137,10 @@ export const api = {
 
   searchArtwork: (query: string): Promise<AssetChoiceCandidate[]> =>
     request(`/assets/search?q=${encodeURIComponent(query)}`),
+
+  /** Integrated sources and labelled manual-search links for a phrase. */
+  getAssetSources: (query: string): Promise<AssetSourcesResponse> =>
+    request(`/assets/sources?q=${encodeURIComponent(query)}`),
 
   getJobAssetOptions: (jobId: string): Promise<JobAssetOptions> =>
     request(`/jobs/${jobId}/asset-options`),
