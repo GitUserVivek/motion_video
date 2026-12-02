@@ -15,6 +15,7 @@ import type {
   JobAssetPick,
   AssetChoiceCandidate,
   AssetSourcesResponse,
+  JobResumeStage,
 } from '@edumotion/shared';
 
 const BASE = '/api';
@@ -162,8 +163,12 @@ export const api = {
   cancelJob: (jobId: string): Promise<void> =>
     request(`/jobs/${jobId}/cancel`, { method: 'POST' }),
 
-  resumeJob: (jobId: string): Promise<void> =>
-    request(`/jobs/${jobId}/resume`, { method: 'POST' }),
+  /** `from` picks the pipeline stage to restart at; omit it to reuse whatever exists. */
+  resumeJob: (jobId: string, from?: JobResumeStage): Promise<void> =>
+    request(`/jobs/${jobId}/resume`, {
+      method: 'POST',
+      body: JSON.stringify(from ? { from } : {}),
+    }),
 
   listVideos: (): Promise<VideoListItem[]> => request('/videos'),
 

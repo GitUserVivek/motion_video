@@ -3,196 +3,183 @@ Anupam Classes — downloaded artwork credits
 Downloaded automatically for use inside generated videos.
 Reused files are listed once; keep this file with the assets.
 
-auto/3d-shapes-ba96f83e.png — wikimedia: File:3D Shapes.png (CC BY 4.0) by MamtaRani https://creativecommons.org/licenses/by/4.0
-auto/rotating-cube-smil-8de873fa.png — wikimedia: File:Rotating cube SMIL.svg (CC BY-SA 3.0) by Cmglee https://creativecommons.org/licenses/by-sa/3.0
-auto/352d-soamxs-support-section-engineer-3d-printed-face-masks-6-5deb301f.jpg — wikimedia: File:352d SOAMXS Support Section engineer 3D-printed face masks (6200006).jpg (Public domain) by U.S. Air Force photo by Airman 1st Class Joseph Barron
-auto/flat-surface-plateau-07ad73a9.jpg — wikimedia: File:Flat Surface plateau.jpg (CC BY-SA 4.0) by Rbutso https://creativecommons.org/licenses/by-sa/4.0
-auto/observable-sphere-for-3d-depth-a169c852.png — wikimedia: File:Observable sphere for 3d depth.png (CC BY-SA 4.0) by Pablo Carlos Budassi https://creativecommons.org/licenses/by-sa/4.0
-auto/klee-minty-cube-for-shadow-vertex-pivot-rule-30e5bf86.png — wikimedia: File:Klee-Minty-cube-for-shadow-vertex-pivot-rule.png (CC BY 4.0) by Sophie Huiberts https://creativecommons.org/licenses/by/4.0
-auto/diagram-of-point-inside-square-6b086378.png — wikimedia: File:Diagram of point inside square.svg (Public domain) by Creator:Ted Burke
-auto/the-purpose-of-foreign-policy-is-not-to-provide-an-outlet-fo-eb30ad38.jpg — openverse: 76855db7-6e51-497e-a025-90827fb28364 (CC BY 2.0) by QuotesEverlasting https://creativecommons.org/licenses/by/2.0/
-auto/shapes-0a9f66c9.svg — iconify: material-symbols:shapes (Apache-2.0) https://www.apache.org/licenses/LICENSE-2.0
-auto/cubical-b5352727.jpg — openverse: 4a4a9f8b-077c-41bb-9999-4a7dde2a4e72 (CC BY 2.0) by Kenny Nguyen Art https://creativecommons.org/licenses/by/2.0/
-auto/cube-with-rgb-faces-and-wy-comets-white-side-13e74e84.png — wikimedia: File:Cube with RGB faces and WY comets, white side.png (CC BY-SA 4.0) by Watchduck You can name the author as "T. Piesk", "Tilman Piesk" or "Watchduck". https://creativecommons.org/licenses/by-sa/4.0
-auto/medicina-memories-childhood-cc5e740f.jpg — openverse: 3ad5528f-dfba-4fa0-91c7-eeec2bd8a172 (CC BY 2.0) by the Italian voice https://creativecommons.org/licenses/by/2.0/
-auto/hollow-concrete-chamfered-cubes-texture-b4337d2f.jpg — openverse: e57c245c-5da0-4589-be56-eae33e5c08a6 (CC BY 2.0) by árticotropical https://creativecommons.org/licenses/by/2.0/
-auto/new-self-storage-building-takes-shape-geograph-org-uk-110934-b41ff76e.jpg — wikimedia: File:New Self-Storage Building Takes Shape - geograph.org.uk - 1109343.jpg (CC BY-SA 2.0) by David Lally https://creativecommons.org/licenses/by-sa/2.0
-auto/ice-e8641207.svg — openmoji: 1F9CA (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/ezimba-web-enter-the-matrix-tesselate-4x4-cd5f58bf.jpg — openverse: 4df91322-ef47-4cac-bd16-0553e26c7510 (CC BY 2.0) by krossbow https://creativecommons.org/licenses/by/2.0/
-auto/noun-project-checkmark-icon-1405610-cc-acd9c8f8.png — wikimedia: File:Noun Project checkmark icon 1405610 cc.svg (CC BY-SA 3.0) by joni https://creativecommons.org/licenses/by-sa/3.0
-auto/dog-a0113155.svg — openmoji: 1F415 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/grinning-cat-16198fff.svg — openmoji: 1F63A (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/emergency-exit-98df37ed.svg — openmoji: E201 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/mirror-4f419c57.svg — openmoji: 1FA9E (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/shape-d1bfba12.svg — iconify: mdi:shape (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
-auto/objects-2d420e27.svg — iconify: ix:objects (See icon set) by ix https://icon-sets.iconify.design/ix/
-auto/input-numbers-11174855.svg — openmoji: 1F522 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/railway-track-6b3e181d.svg — openmoji: 1F6E4 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/roadmap-0a3237e7.svg — iconify: mdi:roadmap (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
-auto/ladder-92578e31.svg — openmoji: 1FA9C (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/chart-increasing-with-yen-b87f11c7.svg — openmoji: 1F4B9 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/great-pyramid-of-giza-0d7f7c66.svg — openmoji: E20F (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/palms-up-together-4fcbc0f0.svg — openmoji: 1F932 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/friends-de168636.svg — iconify: tabler:friends (MIT) https://opensource.org/licenses/MIT
-auto/add-button-3e013878.svg — openmoji: E25F (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/edge-a0adf2e4.svg — openmoji: E057 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/cube-line-96db215f.svg — iconify: mingcute:cube-line (See icon set) by mingcute https://icon-sets.iconify.design/mingcute/
-auto/dotted-line-face-d606f180.svg — openmoji: 1FAE5 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/motorway-f6f6cf41.svg — openmoji: 1F6E3 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/stop-button-8a4eced0.svg — openmoji: 23F9 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/black-rectangle-8f71466d.svg — openmoji: 25AC (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/600px-white-border-hex-dc143c-rectangle-a3cc4f35.png — wikimedia: File:600px White border HEX-DC143C rectangle.svg (CC0) by Blackcat http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/finnish-border-sign-kilpisjarvi-8724d8cf.jpg — wikimedia: File:Finnish border sign Kilpisjarvi.JPG (CC BY-SA 3.0) by Matthew Ross ( Matthewross ) http://creativecommons.org/licenses/by-sa/3.0/
-auto/cut-of-meat-656f83f6.svg — openmoji: 1F969 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/red-paper-lantern-15cd1a00.svg — openmoji: 1F3EE (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/triangular-ruler-a91b546a.svg — openmoji: 1F4D0 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/angle-church-87d85bbd.jpg — wikimedia: File:Angle Church.jpg (CC BY-SA 2.0) by Jeremy Owen https://creativecommons.org/licenses/by-sa/2.0
-auto/brick-e3530593.svg — openmoji: 1F9F1 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/safetronic-od-construct-czech-a-s-1f5cb97b.jpg — wikimedia: File:Safetronic od CONSTRUCT CZECH a.s..jpg (CC BY 2.5) by CONSTRUCT CZECH a.s. https://creativecommons.org/licenses/by/2.5
-auto/bat-4cf1fce0.svg — openmoji: 1F987 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/batman-city-6cc01410.jpg — wikimedia: File:Batman(city).jpg (Public domain) by Ferhat 72 at Turkish Wikipedia
-auto/cityscape-6f960c58.svg — openmoji: 1F3D9 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/connect-36c05a8c.jpg — wikimedia: File:CONNECT.jpg (CC BY-SA 3.0) by SurfAst https://creativecommons.org/licenses/by-sa/3.0
-auto/truncated-5-cube-verf-b3e84ef5.png — wikimedia: File:Truncated 5-cube verf.svg (CC0) by Д.Ильин : vectorization http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/real-shape-of-a-carbon-atom-26c42100.png — wikimedia: File:Real shape of a carbon atom.png (CC BY-SA 4.0) by Samsiq https://creativecommons.org/licenses/by-sa/4.0
-auto/building-face-82ca0419.jpg — openverse: 7b36e543-e1e9-41da-b363-cf5e4d9db599 (CC BY 2.0) by TheDarkThing https://creativecommons.org/licenses/by/2.0/
-auto/edges-in-the-face-lattice-of-the-tesseract-rank-2-to-3-6-squ-6d22e689.png — wikimedia: File:Edges in the face lattice of the tesseract, rank 2 to 3 (6 squares).png (CC BY 4.0) by Watchduck You can name the author as "T. Piesk", "Tilman Piesk" or "Watchduck". https://creativecommons.org/licenses/by/4.0
-auto/cube-replace-face-cd877cc6.svg — iconify: iconoir:cube-replace-face (See icon set) by iconoir https://icon-sets.iconify.design/iconoir/
-auto/straight-ruler-181870ff.svg — openmoji: 1F4CF (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/a-graph-on-7-vertices-such-that-vertices-other-than-the-cent-d56d4324.png — wikimedia: File:A graph on 7 vertices such that vertices other than the central vertex is adjacent to at most 2 vertices.PNG (CC BY-SA 4.0) by Akshaya Mathew https://creativecommons.org/licenses/by-sa/4.0
-auto/3-cube-graph-dd379da0.png — wikimedia: File:3-cube graph.png (Public domain) by Tom Ruen ( talk )
-auto/academ-three-times-four-vertices-equals-twelve-vertices-1bc01294.png — wikimedia: File:Academ Three times four vertices equals twelve vertices.svg (CC BY-SA 3.0) by Baelde https://creativecommons.org/licenses/by-sa/3.0
-auto/golden-rectangle-regular-icosahedron-1eed6965.jpg — wikimedia: File:Golden rectangle regular icosahedron.jpg (CC BY 2.0) by fdecomite https://creativecommons.org/licenses/by/2.0
-auto/two-dots-up-down-in-tall-rounded-rectangle-1a18afa0.svg — iconify: pinhead:two-dots-up-down-in-tall-rounded-rectangle (See icon set) by pinhead https://icon-sets.iconify.design/pinhead/
-auto/brockhaus-efron-encyclopedic-dictionary-8436403d.jpg — openverse: 22b8fdc0-52cf-404c-8a48-90a320c508e6 (CC BY 2.0) by Double--M https://creativecommons.org/licenses/by/2.0/
-auto/omar-khayyam-monument-in-omar-khayyam-squeare-nishapur-01-23e2ef0c.jpg — wikimedia: File:Omar Khayyam Monument in Omar Khayyam Squeare - Nishapur 01.JPG (CC0) by Sonia Sevilla http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/person-playing-water-polo-6692408a.svg — openmoji: 1F93D (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/close-6ba424b3.svg — openmoji: E24E (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/3d-shapes-0d5abf06.png — wikimedia: File:3D Shapes.png (CC BY 4.0) by MamtaRani https://creativecommons.org/licenses/by/4.0
-auto/geometric-shapes-01-d57a3e54.svg — iconify: hugeicons:geometric-shapes-01 (See icon set) by hugeicons https://icon-sets.iconify.design/hugeicons/
-auto/container-with-the-handle-in-the-shape-of-a-face-vanderbilt--51e95daa.jpg — wikimedia: File:Container with the handle in the shape of a face - Vanderbilt Fine Arts Gallery - 1994.468.jpg (Public domain) by Vanderbilt University
-auto/observable-sphere-for-3d-depth-be137b8a.png — wikimedia: File:Observable sphere for 3d depth.png (CC BY-SA 4.0) by Pablo Carlos Budassi https://creativecommons.org/licenses/by-sa/4.0
-auto/non-monotonic-function-on-cube-eec7f451.png — wikimedia: File:Non-monotonic function on cube.png (CC BY-SA 3.0) by Theindint https://creativecommons.org/licenses/by-sa/3.0
-auto/vertex-edge-face-419d903f.png — wikimedia: File:Vertex edge face.svg (CC0) by Christian Lawson-Perfect http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/vertex-studies-03-9f88329c.jpg — openverse: a06c873c-b3c6-4ed0-b287-5f232c32a99b (CC BY 2.0) by big swift https://creativecommons.org/licenses/by/2.0/
-auto/example-1890a90a.svg — iconify: arcticons:example (See icon set) by arcticons https://icon-sets.iconify.design/arcticons/
-auto/labeled-cube-d1dabba3.jpg — wikimedia: File:Labeled cube.jpg (CC0) by Brigban http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/terracotta-architectural-plaque-with-lotus-and-palmette-desi-52eca39c.jpg — wikimedia: File:Terracotta architectural plaque with lotus and palmette designs MET DP258363.jpg (CC0) http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/10th-aamdc-video-game-tournament-8953445-70d1db43.jpg — wikimedia: File:10th AAMDC Video Game Tournament (8953445).jpg (Public domain) by U.S. Army 10AAMDC by Pfc. Lilly Pendergrass
-auto/blocks-solid-d0175e06.svg — iconify: iconaut:blocks-solid (See icon set) by iconaut https://icon-sets.iconify.design/iconaut/
-auto/shape-solid-98aa6126.svg — iconify: fluent-mdl2:shape-solid (See icon set) by fluent-mdl2 https://icon-sets.iconify.design/fluent-mdl2/
-auto/microsoft-surface-with-touch-cover-2-62ffece4.jpg — wikimedia: File:Microsoft Surface with Touch Cover 2.jpg (CC BY 3.0) by Ians18 https://creativecommons.org/licenses/by/3.0
-auto/human-placenta-baby-side-be0bac85.jpg — wikimedia: File:Human placenta baby side.jpg (Public domain) by No machine-readable author provided. Habj assumed (based on copyright claims).
-auto/northern-line-retaining-walls-geograph-org-uk-1060940-174d5406.jpg — wikimedia: File:Northern Line Retaining Walls - geograph.org.uk - 1060940.jpg (CC BY-SA 2.0) by Martin Addison https://creativecommons.org/licenses/by-sa/2.0
-auto/polyhedron-with-no-vertex-visible-from-center-inside-corner-5420d8c2.png — wikimedia: File:Polyhedron with no vertex visible from center (inside corner).png (Public domain) by Ilmari Karonen
-auto/cnblue-20160227-come-together-in-guangzhou-0-c541ac0a.jpg — wikimedia: File:CNBLUE - 20160227 Come Together in Guangzhou 0.jpg (CC BY-SA 2.5) by Jinn https://creativecommons.org/licenses/by-sa/2.5
-auto/tetrahedron-vertices-edges-2b4df8da.png — wikimedia: File:Tetrahedron vertices edges.png (CC BY-SA 4.0) by Carsten Steger https://creativecommons.org/licenses/by-sa/4.0
-auto/23-0073817-convair-negative-image-convair-employee-tracing-p-dfb1a108.jpg — wikimedia: File:23 0073817 Convair Negative Image - Convair employee tracing part outline (54268188981).jpg (Public domain) by San Diego Air Space Museum Archives
-auto/multiple-faces-9952a1e9.jpg — wikimedia: File:Multiple faces.jpg (CC BY 2.0) by KylaBorg https://creativecommons.org/licenses/by/2.0
-auto/to-understand-part-three-07d59e2e.jpg — openverse: 0cb73e2b-513c-4bc4-b513-7990d31c170f (CC BY 2.0) by Mary Ellen Thomas https://creativecommons.org/licenses/by/2.0/
-auto/main-street-s-level-design-everything-i-learned-about-level--dc9585a3.jpg — openverse: 4b958c92-b6c9-4855-b78b-d2b127d70763 (CC BY-SA 2.0) by gruntzooki https://creativecommons.org/licenses/by-sa/2.0/
-auto/cube-rotation-and-reflection-de-1908b5ef.png — wikimedia: File:Cube rotation and reflection (de).svg (Public domain) by w:de:Gunther
-auto/brain-anatomy-hoop-art-hand-embroidered-in-pink-and-blue-49630eb3.jpg — openverse: 43089730-ca17-414b-b032-916e634f2745 (CC BY 2.0) by Hey Paul Studios https://creativecommons.org/licenses/by/2.0/
-auto/grinning-face-8cc1ef39.svg — openmoji: 1F600 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/disassembled-rubik-s-cube-on-table-16-june-2013-b48eea34.png — wikimedia: File:Disassembled Rubik's Cube on table, 16 June 2013.png (CC BY-SA 3.0) by XndrK https://creativecommons.org/licenses/by-sa/3.0
-auto/cyclobishelicenes-shape-persistent-figure-eight-aromatic-mol-33be0d24.jpg — wikimedia: File:Cyclobishelicenes- Shape-Persistent Figure-Eight Aromatic Molecules with Promising Chiroptical Properties (MédiHAL 2332131).jpg (Public domain) by Nicolas Vanthuyne / Marion Jean / Yannick Carissan / Emilie Pouget / Fabien Durola / Yoann Coquerel
-auto/rotating-cube-smil-2a8a67b4.png — wikimedia: File:Rotating cube SMIL.svg (CC BY-SA 3.0) by Cmglee https://creativecommons.org/licenses/by-sa/3.0
-auto/welcome-to-the-peace-awards-admin-reserved-the-right-to-dele-a692c17d.jpg — openverse: aff4cf4e-f6da-4990-93b8-121cfb700902 (CC BY-SA 2.0) by jimpg2_2015 https://creativecommons.org/licenses/by-sa/2.0/
-auto/life-circle-6a83473c.jpg — openverse: 66af9113-ede1-4452-97d1-01ebe209e6fa (CC BY-SA 2.0) by pavlinajane https://creativecommons.org/licenses/by-sa/2.0/
-auto/construction-of-a-supermarket-on-bridge-wharf-is-taking-shap-a13a8122.jpg — wikimedia: File:Construction of a supermarket on Bridge Wharf is taking shape - geograph.org.uk - 5013090.jpg (CC BY-SA 2.0) by Roger A Smith https://creativecommons.org/licenses/by-sa/2.0
-auto/wikibase-architecture-wikidata-query-service-backend-buildin-24549834.png — openverse: b5295e11-f1c2-4b68-ab7e-95218b602924 (CC0 1.0) by Addshore https://creativecommons.org/publicdomain/zero/1.0/deed.en/
-auto/flowed-text-to-multiple-shapes-c7e93241.png — wikimedia: File:Flowed Text to Multiple Shapes.png (CC BY-SA 4.0) by Stilfehler https://creativecommons.org/licenses/by-sa/4.0
-auto/venus-3d-perspective-view-of-maat-mons-72dc4ee7.jpg — wikimedia: File:Venus - 3D Perspective View of Maat Mons.jpg (Public domain) by This image or video was catalogued by Jet Propulsion Laboratory of the United States National Aeronautics and Space Administration (NASA) under Photo ID: PIA00106 .
-auto/points-of-participation-in-algorithm-development-with-key-ch-3726d5db.jpg — wikimedia: File:Points of participation in algorithm development with key challenges.jpg (CC BY-SA 4.0) by Halfak (WMF) https://creativecommons.org/licenses/by-sa/4.0
-auto/3d-cubic-blocks-7882ed40.jpg — openverse: 9dc5204d-ef38-4921-9b56-4f225741a2f3 (CC BY 2.0) by FutUndBeidl https://creativecommons.org/licenses/by/2.0/
-auto/glowing-edges-9707226706-62fee8da.jpg — wikimedia: File:Glowing Edges (9707226706).jpg (CC BY 2.0) by Damian Gadal https://creativecommons.org/licenses/by/2.0
-auto/square-transparent-fefffd34.svg — iconify: mdi:square-transparent (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
-auto/vertex-f8a916fa.svg — iconify: at-icons:vertex (See icon set) by at-icons https://icon-sets.iconify.design/at-icons/
-auto/cube-with-balanced-ternary-labels-d7fc9975.png — wikimedia: File:Cube with balanced ternary labels.svg (CC BY-SA 4.0) by Watchduck You can name the author as "T. Piesk", "Tilman Piesk" or "Watchduck". https://creativecommons.org/licenses/by-sa/4.0
-auto/yellow-portulaca-flower-in-sunshine-on-black-background-ef8dc69c.jpg — wikimedia: File:Yellow Portulaca flower in sunshine, on black background.jpg (CC BY-SA 4.0) by Basile Morin https://creativecommons.org/licenses/by-sa/4.0
-auto/manchester-station-service-summary-screen-geograph-org-uk-74-43154189.jpg — wikimedia: File:Manchester Station service summary screen - geograph.org.uk - 7446241.jpg (CC BY-SA 2.0) by DS Pugh https://creativecommons.org/licenses/by-sa/2.0
-auto/pavilion-at-west-end-of-screen-wall-stanley-park-3-307fb8fb.jpg — wikimedia: File:Pavilion at west end of screen wall, Stanley Park 3.jpg (CC BY-SA 4.0) by Rodhullandemu https://creativecommons.org/licenses/by-sa/4.0
-auto/indigo-bubbles-4ea59df2.jpg — wikimedia: File:Indigo bubbles.jpg (CC BY 4.0) by Balise42 https://creativecommons.org/licenses/by/4.0
-auto/smiling-cat-with-heart-eyes-ae9eb21a.svg — openmoji: 1F63B (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/2nd-powerful-solenoid-designed-december-2015-2-5e3dc350.jpg — wikimedia: File:2nd powerful solenoid designed december 2015 (2).jpg (CC BY-SA 4.0) by Sekyanzi Marvin https://creativecommons.org/licenses/by-sa/4.0
-auto/1122-gluteal-muscles-that-move-the-femur-a-b3890137.png — wikimedia: File:1122 Gluteal Muscles that Move the Femur a.png (CC BY 3.0) by OpenStax College https://creativecommons.org/licenses/by/3.0
-auto/an-illustration-of-the-process-of-tracking-down-a-swatter-07af6c49.jpg — wikimedia: File:An illustration of the process of tracking down a swatter..jpg (CC BY-SA 4.0) by Mhc6kp https://creativecommons.org/licenses/by-sa/4.0
-auto/8-step-process-abfd8d9f.png — wikimedia: File:8-step-process.png (Public domain) by xs935
-auto/an-awkward-place-to-break-down-geograph-org-uk-6020234-ed1c6c2b.jpg — wikimedia: File:An awkward place to break down - geograph.org.uk - 6020234.jpg (CC BY-SA 2.0) by Malcolm Neal https://creativecommons.org/licenses/by-sa/2.0
-auto/oxygen-e9fd029a.svg — iconify: simple-icons:oxygen (CC0-1.0) https://creativecommons.org/publicdomain/zero/1.0/
-auto/artificial-heart-pump-nara-17447863-400bf530.jpg — wikimedia: File:ARTIFICIAL HEART PUMP - NARA - 17447863.jpg (Public domain) by Unknown author Unknown author or not provided
-auto/ts-01-the-case-of-the-oxygen-poor-pn-bf5f3161.png — wikimedia: File:TS 01- The Case of the Oxygen-Poor PN.png (CC BY 2.0) by Judy Schmidt from Fresh Meadows, NY, USA https://creativecommons.org/licenses/by/2.0
-auto/down-right-arrow-458e386a.svg — openmoji: 2198 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/ksc-2009-3564-6e77a47a.jpg — nasa: KSC-2009-3564 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
-auto/crossfit-s-paleo-diet-nutrient-deficient-experts-can-show-yo-528c5d16.jpg — openverse: 16c33174-fcbe-4e38-a2c1-0944ce435b08 (CC BY 2.0) by CrossfitPaleoDietFitnessClasses https://creativecommons.org/licenses/by/2.0/
-auto/tna-wrestling-logo-2002-f04b092a.png — wikimedia: File:TNA wrestling logo 2002.png (Public domain) by Total Nonstop Action Wrestling/Impact Wrestling
-auto/come-to-the-heart-side-lego-darthvader-ewok-heart-love-starw-13605621.jpg — openverse: 9b26678f-df1a-48ff-91e6-1d3a9dd9a554 (CC BY 2.0) by betsyweber https://creativecommons.org/licenses/by/2.0/
-auto/oxygen-requirement-of-bacteria-8b1eb001.png — wikimedia: File:Oxygen requirement of bacteria.png (CC BY-SA 4.0) by Eunice Laurent https://creativecommons.org/licenses/by-sa/4.0
-auto/heart-chambers-and-valves-schematic-3a22c3d2.png — wikimedia: File:Heart chambers and valves schematic.svg (CC BY-SA 4.0) by Laurens R. Krol based on an earlier file by Sam-kendrick https://creativecommons.org/licenses/by-sa/4.0
-auto/how-to-turn-any-horse-mare-or-gelding-how-to-ride-genteel-ag-341b8431.jpg — met: 823933 (CC0 1.0) by Thomas Rowlandson https://creativecommons.org/publicdomain/zero/1.0/
-auto/anterior-leaflet-of-left-atrioventricular-valve-dfdf59bf.png — wikimedia: File:Anterior leaflet of left atrioventricular valve.png (CC BY-SA 4.0) by xranatomy.com https://creativecommons.org/licenses/by-sa/4.0
-auto/blood-vessels-retouched-sl-6cabe9b6.png — wikimedia: File:Blood vessels (retouched) -sl.svg (CC BY-SA 3.0) by Original file by User:Kelvinsong https://creativecommons.org/licenses/by-sa/3.0
-auto/a-liquid-oxygen-delivery-at-the-borders-general-hospital-geo-11dd99ac.jpg — openverse: 3991f960-3c1e-4550-a3e5-d4d25f97b64f (CC BY-SA 2.0) by Walter Baxter https://creativecommons.org/licenses/by-sa/2.0/
-auto/mending-heart-b72c70a0.svg — openmoji: 2764-FE0F-200D-1FA79 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
 auto/cactus-b19504e4.svg — openmoji: 1F335 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/face-savoring-food-707d7a11.svg — openmoji: 1F60B (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/low-battery-bc76ebdb.svg — openmoji: 1FAAB (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/bassel-shadow-fe64bb21.svg — clipart: bassel-shadow-179396 (CC0 1.0 (Public Domain)) by jykhui via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
 auto/green-leaf-with-sunlight-374c1f1a.jpg — wikimedia: File:Green leaf with sunlight.jpg (CC0) by Joselodos http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/6-step-process-cycle-diagram-simplified-1acfacae.svg — clipart: 6-step-process-cycle-diagram-simplified-345587 (CC0 1.0 (Public Domain)) by nerdy via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/smiling-battery-flat-8cbdcb58.svg — clipart: smiling-battery-flat-321423 (CC0 1.0 (Public Domain)) by oldifluff via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/02021-0507-pottery-raw-materials-admixtures-to-the-potter-s--a08ec12a.jpg — wikimedia: File:02021 0507 pottery raw materials, admixtures to the potter's clay.jpg (CC BY-SA 4.0) by Silar https://creativecommons.org/licenses/by-sa/4.0
+auto/factory-pollution-frame-8f038dc9.svg — clipart: factory-pollution-frame-313542 (CC0 1.0 (Public Domain)) by GDJ via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/person-playing-water-polo-6692408a.svg — openmoji: 1F93D (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/global-ocean-chlorophyll-concentration-october-2019-90f1816c.png — wikimedia: File:Global ocean chlorophyll concentration October 2019.png (Public domain) by NASA Earth Observatory
+auto/glucose-f3cacd28.svg — clipart: glucose-62497 (CC0 1.0 (Public Domain)) by J_Alves via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/a-three-phase-electric-power-load-connected-in-y-formation-01e8f163.svg — clipart: a-three-phase-electric-power-load-connected-in-y-formation-141583 (CC0 1.0 (Public Domain)) by Eypros via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/potted-plant-2d660eed.svg — openmoji: 1FAB4 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/rosette-49f15e9a.svg — openmoji: 1F3F5 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/plant-27c89e4e.svg — iconify: mdi:plant (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
+auto/plant-65105465.svg — iconify: tabler:plant (MIT) https://opensource.org/licenses/MIT
+auto/plant-outline-0234956b.svg — iconify: mdi:plant-outline (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
+auto/plant-21652608.jpg — openverse: 836f7e8f-4ffe-4c8a-8027-a3ac6df77abf (CC BY 2.0) by Dave Stokes https://creativecommons.org/licenses/by/2.0/
+auto/foliage-plant-305fc4b4.jpg — openverse: b2cc2b5c-53be-4cdb-8318-56f092021860 (CC BY-SA 2.0) by chidorian https://creativecommons.org/licenses/by-sa/2.0/
+auto/mixed-woodland-plants-5349c426.jpg — openverse: 4710034e-371a-44b1-9964-bae9f06ac87d (CC BY 2.0) by born1945 https://creativecommons.org/licenses/by/2.0/
+auto/plant-cell-76fd653d.jpg — openverse: 07c06178-057a-468b-a665-ecf51a1b9b00 (CC BY-SA 2.0) by Dougal Campbell https://creativecommons.org/licenses/by-sa/2.0/
+auto/plant-cell-2317ef42.jpg — openverse: 410afe17-b492-4f46-af96-9df063025352 (CC BY-SA 2.0) by Dougal Campbell https://creativecommons.org/licenses/by-sa/2.0/
+auto/advanced-plant-experiment-apex-4-8171f437.jpg — nasa: GRC-2017-C-01063 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/advanced-plant-habitat-packing-and-planting-seeds-f420ff90.jpg — nasa: KSC-20170215-PH_SWW01_0026 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/advanced-plant-habitat-packing-and-planting-seeds-334d5ea8.jpg — nasa: KSC-20170215-PH_SWW01_0028 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/advanced-plant-habitat-packing-and-planting-seeds-d8ddd390.jpg — nasa: KSC-20170215-PH_SWW01_0018 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/advanced-plant-habitat-aph-ba5668b4.jpg — nasa: KSC-20170316-PH_AAG01_0001 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/banana-plants-dc105738.jpg — cleveland: 152824 (CC0 1.0) by Min Zhen (Chinese, 1730–after 1788) https://creativecommons.org/publicdomain/zero/1.0/
+auto/dish-with-inlaid-plant-design-89bdb92d.jpg — cleveland: 103732 (CC0 1.0) by Cleveland Museum of Art https://creativecommons.org/publicdomain/zero/1.0/
+auto/large-flowering-sensitive-plant-plate-16-fb92eefd.jpg — cleveland: 133056 (CC0 1.0) by Joseph Constantine Stadler (German, active 1780–1822) https://creativecommons.org/publicdomain/zero/1.0/
+auto/plant-study-8774d93c.jpg — cleveland: 154024 (CC0 1.0) by Eugene Bléry (French, 1805–1886) https://creativecommons.org/publicdomain/zero/1.0/
+auto/study-of-a-plant-possibly-thistle-3132d1c4.jpg — cleveland: 150020 (CC0 1.0) by Léon Bonvin (French, 1834–1866) https://creativecommons.org/publicdomain/zero/1.0/
+auto/plate-b524234b.jpg — met: 203615 (CC0 1.0) by James Plant https://creativecommons.org/publicdomain/zero/1.0/
+auto/combat-de-phelsumes-sur-un-bananier-5fae6e5e.jpg — wikimedia: File:Combat-de-phelsumes-sur-un-bananier.JPG (CC BY-SA 3.0) by Thierry Caro https://creativecommons.org/licenses/by-sa/3.0
+auto/du-lmen-hausdu-lmen-eisbedeckte-pflanze-2021-5015-b294b246.jpg — wikimedia: File:Dülmen, Hausdülmen, eisbedeckte Pflanze -- 2021 -- 5015.jpg (CC BY-SA 4.0) by Dietmar Rabich https://creativecommons.org/licenses/by-sa/4.0
+auto/photosynthesis-a2e47639.jpg — openverse: 19f215e8-e88e-46ef-bf5e-c58296ae8ce3 (CC BY 2.0) by snappybex https://creativecommons.org/licenses/by/2.0/
+auto/photosynthesis-174862f9.jpg — openverse: b0d1f36b-dd33-4ba3-9ff7-56f915bb5695 (CC BY-SA 2.0) by Takashi(aes256) https://creativecommons.org/licenses/by-sa/2.0/
+auto/photosynthesis-40e9a75f.jpg — openverse: 348b7143-1265-47cc-84cf-0381e4b4a702 (CC BY 2.0) by Black_Claw https://creativecommons.org/licenses/by/2.0/
+auto/fotosi-ntesis-ii-photosynthesis-ii-f0a91a6f.jpg — openverse: 3f9c7374-9a90-4cd9-a54a-ace74188db92 (CC BY 2.0) by bachmont https://creativecommons.org/licenses/by/2.0/
+auto/photosynthesis-the-process-by-which-green-plants-convert-sun-cbca6c7e.jpg — openverse: f6c77067-de5b-4bda-809b-c34f928c4927 (CC BY 2.0) by Finding Josephine https://creativecommons.org/licenses/by/2.0/
+auto/astronaut-nick-hague-processes-samples-of-micro-algae-in-the-35404a49.jpg — nasa: iss072e452598 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/genetically-modified-extemely-dwarf-tomato-plants-grow-aboar-825aefdc.jpg — nasa: iss073e0031528 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/global-solar-induced-fluorescence-80f12992.jpg — nasa: PIA18935 (NASA public domain) by NASA/JPL-Caltech https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/jsc2024e016229-b80bda2b.jpg — nasa: jsc2024e016229 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/jsc2024e016231-01d2ed28.jpg — nasa: jsc2024e016231 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/photosynthesis-ru-d4da238d.png — wikimedia: File:Photosynthesis ru.svg (CC0) by Д.Ильин : translation http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/c4-photosynthesis-is-less-complicated-58e9950d.png — wikimedia: File:C4 photosynthesis is less complicated.svg (CC BY-SA 3.0) by Kelvinsong https://creativecommons.org/licenses/by-sa/3.0
+auto/natural-photosynthesis-vs-the-bionic-leaf-8fe44e57.jpg — wikimedia: File:Natural Photosynthesis vs the Bionic Leaf.jpg (CC BY-SA 4.0) by Sickesair https://creativecommons.org/licenses/by-sa/4.0
+auto/photosynthesis-en-153a6bf6.png — wikimedia: File:Photosynthesis en.svg (CC BY-SA 4.0) by At09kg , Wattcle , Nefronus At09kg : original Wattcle : vector graphics Nefronus : redoing the vector graphics https://creativecommons.org/licenses/by-sa/4.0
+auto/photosynthesis-in-action-083b8af1.jpg — wikimedia: File:Photosynthesis in action.jpg (CC BY 4.0) by Rcaravit https://creativecommons.org/licenses/by/4.0
+auto/sunlight-ec1892d7.jpg — openverse: 7994329a-6d30-46b1-8840-955121f467a4 (CC BY-SA 2.0) by Ah Wei (Lung Wei) https://creativecommons.org/licenses/by-sa/2.0/
+auto/street-life-with-clothing-shop-entrance-and-shopping-women-i-25df6f9b.jpg — openverse: 502978a6-35c7-4c64-bcdf-7bd988c3b907 (CC0 1.0) by Amsterdam free photos & pictures of the Dutch city https://creativecommons.org/publicdomain/zero/1.0/
+auto/urban-collage-brick-wall-with-a-collection-street-graffiti-t-c619f585.jpg — openverse: bd39d997-28b0-40db-ac64-37f1f672fdcb (CC0 1.0) by Amsterdam free photos & pictures of the Dutch city https://creativecommons.org/publicdomain/zero/1.0/
+auto/urban-collage-collection-street-graffiti-tags-on-a-nice-dark-ffb8f4b4.jpg — openverse: 3b8ce43e-9698-4c2b-a579-789d437eaec5 (CC0 1.0) by Amsterdam free photos & pictures of the Dutch city https://creativecommons.org/publicdomain/zero/1.0/
+auto/aberystwyth-promenade-in-the-evening-sunlight-e4e92ce1.jpg — openverse: d6616fbb-fc32-4ebb-b422-3b4765142dbe (CC BY 2.0) by John Freshney https://creativecommons.org/licenses/by/2.0/
+auto/alternate-marco-being-tested-in-sunlight-0cd8f8d4.jpg — nasa: PIA22318 (NASA public domain) by NASA/JPL-Caltech https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/lake-michigan-beams-in-the-afternoon-sunlight-as-clouds-blan-d5c91cdd.jpg — nasa: iss073e0865640 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/marco-being-tested-in-sunlight-a6e6bda0.jpg — nasa: PIA22317 (NASA public domain) by NASA/JPL-Caltech https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/opposition-surge-sunlight-glinting-off-mars-b21333b5.jpg — nasa: PIA01432 (NASA public domain) by NASA/JPL/MSSS https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/peeking-into-the-sunlight-0ac4e990.jpg — nasa: PIA02927 (NASA public domain) by NASA/JPL/JHUAPL https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/the-sunlight-18caac27.jpg — cleveland: 159504 (CC0 1.0) by Ture Nikolaus Cederström (Swedish, 1843–1924) https://creativecommons.org/publicdomain/zero/1.0/
+auto/winter-sunlight-6867fd77.jpg — met: 488106 (CC0 1.0) by Glenn Stuart Pearce https://creativecommons.org/publicdomain/zero/1.0/
+auto/contre-jour-photograph-of-the-careening-of-a-pirogue-at-suns-168f059b.jpg — wikimedia: File:Contre-jour photograph of the careening of a pirogue at sunset with sunlight through a hole in its roof Si Phan Don Laos.jpg (CC BY-SA 4.0) by Basile Morin https://creativecommons.org/licenses/by-sa/4.0
+auto/sunlight-on-the-curved-honeycomb-glass-fac-ade-of-the-hotel--6063570e.jpg — wikimedia: File:Sunlight on the curved honeycomb glass façade of the hotel Andaz mixed with interior lighting at sunset in Singapore.jpg (CC BY-SA 4.0) by Basile Morin https://creativecommons.org/licenses/by-sa/4.0
+auto/sunlight-through-clouds-and-view-of-ginkaku-ji-temple-from-a-420d786e.jpg — wikimedia: File:Sunlight through clouds and view of Ginkaku-ji Temple from above, Kyoto, Japan.jpg (CC BY-SA 4.0) by Basile Morin https://creativecommons.org/licenses/by-sa/4.0
+auto/water-molecule-0cf545ff.svg — clipart: water-molecule-174762 (CC0 1.0 (Public Domain)) by NunoPequito via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/water-molecule-h2o-1c28a3ca.svg — clipart: water-molecule-h2o-166274 (CC0 1.0 (Public Domain)) by thekua via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/a-nasa-space-sleuth-hunts-the-trail-of-earth-water-4228921f.jpg — nasa: PIA12170 (NASA public domain) by NASA/JPL-Caltech/Univ. of Colorado, Boulder https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/microgravity-b21baa71.jpg — nasa: 0003792 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/spectrum-from-embedded-star-in-herbig-haro-46-47-a52244c7.jpg — nasa: PIA04940 (NASA public domain) by NASA/JPL/Caltech https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/water-molecule-hops-on-ceres-4dda1b94.jpg — nasa: PIA21083 (NASA public domain) by NASA/JPL-Caltech/UCLA/MPS/DLR/IDA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/water-molecules-on-moon-press-conference-1ea043c1.jpg — nasa: 200909240018HQ (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/h2o-molecule-simple-73c6cb10.png — wikimedia: File:H2O molecule (simple).svg (CC0) by Hawesthoughts http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/water-molecule-1-66419787.png — wikimedia: File:Water molecule (1).svg (Public domain) by Booyabazooka at English Wikipedia
+auto/water-molecule-3d-44f16065.png — wikimedia: File:Water molecule 3D.svg (Public domain) by Dbc334 (first version); Jynto (second version)
+auto/h2o-molecules-as-water-vapor-266ce725.png — wikimedia: File:H2O Molecules as Water Vapor.png (CC BY-SA 4.0) by Lizard125 https://creativecommons.org/licenses/by-sa/4.0
+auto/water-molecule-structure-and-dipole-moment-7c4e41cf.png — wikimedia: File:Water molecule - structure and dipole moment.png (CC BY-SA 4.0) by Arcturus10 https://creativecommons.org/licenses/by-sa/4.0
+auto/colorful-water-molecule-725c9d39.jpg — openverse: ac70e706-c0f1-4969-8c00-a1221e7e3376 (CC BY 2.0) by ChiralJon https://creativecommons.org/licenses/by/2.0/
+auto/water-molecule-aframe-52410232.png — openverse: 2553c96b-fc70-4bc5-a09d-a4a12d380a0b (CC BY 4.0) by Engelbert Niehaus https://creativecommons.org/licenses/by/4.0/
+auto/water-molecule-ball-and-stick-a4ab09d2.png — openverse: 096de789-c76f-4c4c-b7fd-f5cc14a3da8d (CC BY-SA 4.0) by MsKDinh https://creativecommons.org/licenses/by-sa/4.0/
+auto/water-molecule-before-gromacs-crash-ac54cbef.jpg — openverse: f0deac8a-2fd7-4ec4-8c15-b6a864948563 (CC BY 2.0) by aotus https://creativecommons.org/licenses/by/2.0/
+auto/water-molecule-kanji-3da03d8f.png — openverse: f4c0f89c-76d5-42c7-a5d1-efd07f3aa454 (CC BY 4.0) by Engelbert Niehaus https://creativecommons.org/licenses/by/4.0/
+auto/glucose-ball-and-stick-8bbf0832.png — wikimedia: File:Glucose ball-and-stick.svg (CC0) by Carlos Francisco Cruz Fierro http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/diastereomers-relationship-between-glucose-and-talose-0af30fde.png — wikimedia: File:Diastereomers - Relationship between Glucose and Talose.png (CC BY 4.0) by DrTOsborne https://creativecommons.org/licenses/by/4.0
+auto/epimers-relationship-between-glucose-and-galactose-44579d47.png — wikimedia: File:Epimers - Relationship between glucose and galactose.png (CC BY 4.0) by DrTOsborne https://creativecommons.org/licenses/by/4.0
+auto/glucose-sensor-92c55a69.png — wikimedia: File:Glucose Sensor.png (CC BY-SA 4.0) by Seunkim95 https://creativecommons.org/licenses/by-sa/4.0
+auto/d-glucose-sugar-fbe4eac0.jpg — openverse: 346bf71c-62b6-4041-8bd9-79b431ba61ff (CC BY 2.0) by internets_dairy https://creativecommons.org/licenses/by/2.0/
+auto/sub-e-balena-8588ca0e.svg — clipart: sub-e-balena-313339 (CC0 1.0 (Public Domain)) by dordy via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/scuba-diver-a5343d43.svg — clipart: scuba-diver-298228 (CC0 1.0 (Public Domain)) by oksmith via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/oxygen-bubbles-64c56d44.jpg — wikimedia: File:Oxygen bubbles.jpg (CC0) by Tityre1 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/algae-oxygen-bubbles-5c7fec94.jpg — wikimedia: File:Algae-oxygen-bubbles.jpg (Public domain) by Jim Conrad
+auto/supersaturation-of-oxygen-5828820374-10b5af8a.jpg — wikimedia: File:Supersaturation of oxygen (5828820374).jpg (Public domain) by U.S. Fish and Wildlife Service - Midwest Region
+auto/the-bubbles-are-filled-with-oxygen-produced-by-algae-2827068-15926f01.jpg — wikimedia: File:The bubbles are filled with oxygen produced by algae (28270682006).jpg (CC BY-SA 2.0) by marsupium photography https://creativecommons.org/licenses/by-sa/2.0
+auto/iss053e096042-986c207d.jpg — nasa: iss053e096042 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/iss063e022562-bf355ec9.jpg — nasa: iss063e022562 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/ksc-2012-3040a-28737726.jpg — nasa: KSC-2012-3040a (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/launch-apollo-9-ksc-cfb25a93.jpg — nasa: S69-25878 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/the-man-who-sold-the-world-25c32972.jpg — openverse: d9a38360-d8b9-4a1c-8862-f8b7986c706c (CC0 1.0) by suRANTo dwi saputra https://creativecommons.org/publicdomain/zero/1.0/
+auto/oxygen-bubbles-from-algae-4fc15bf3.jpg — openverse: 14f7f724-9d97-4600-9546-3a3b5da5d979 (CC BY 2.0) by OakleyOriginals https://creativecommons.org/licenses/by/2.0/
+auto/oxygen-bubbles-from-underwater-algae-in-cedar-party-creek-ne-d9b4c38d.jpg — openverse: ec4332e2-dffc-452a-be36-92ca4ce7b822 (CC BY 2.0) by MidCoast Water https://creativecommons.org/licenses/by/2.0/
+auto/sh2-308-oxygen-bubble-8ea16f19.jpg — openverse: 8fae9db1-415b-46ec-96c7-b44a95778a14 (CC BY 2.0) by whale05 https://creativecommons.org/licenses/by/2.0/
+auto/uss-halibut-ssgn-587-cutaway-showing-the-intended-regulus-ii-816513fb.jpg — openverse: b5fbd69d-ecc1-45c7-bcb6-d91206efd4ce (CC BY-SA 2.0) by wbaiv https://creativecommons.org/licenses/by-sa/2.0/
+auto/jsc2024e016232-539211e3.jpg — nasa: jsc2024e016232 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/jsc2024e016235-71490a96.jpg — nasa: jsc2024e016235 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/oco-3-s-first-solar-induced-fluorescence-measurements-72d54bb8.jpg — nasa: PIA23353 (NASA public domain) by NASA/JPL-Caltech https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/carbon-uptake-and-photosynthesis-in-a-seagrass-meadow-b03b22c2.png — wikimedia: File:Carbon uptake and photosynthesis in a seagrass meadow.png (CC BY 4.0) by Cullen-Unsworth L, Jones B, Lilley R and Unsworth R https://creativecommons.org/licenses/by/4.0
+auto/flex-for-insights-into-photosynthesis-and-plant-health-esa52-44145c65.jpg — wikimedia: File:FLEX for insights into photosynthesis and plant health ESA524401.jpg (CC BY-SA 3.0 igo) by ESA/ATG medialab https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en
+auto/flex-for-insights-into-photosynthesis-and-plant-health-esa52-f4fb94db.png — wikimedia: File:FLEX for insights into photosynthesis and plant health ESA524401.png (CC BY-SA 3.0 igo) by ESA/ATG medialab https://creativecommons.org/licenses/by-sa/3.0/igo/deed.en
+auto/natural-photosynthesis-and-artificial-photosynthesis-in-porp-bf60bfa1.png — wikimedia: File:Natural Photosynthesis and Artificial Photosynthesis in Porphyrin Systems.png (CC BY-SA 4.0) by Chemist100906 https://creativecommons.org/licenses/by-sa/4.0
+auto/natural-plants-photosynthesis-4a4f3a48.jpg — wikimedia: File:Natural plants photosynthesis.jpg (CC BY-SA 4.0) by Adamu mc https://creativecommons.org/licenses/by-sa/4.0
+auto/free-high-res-texture-379-a2897634.jpg — openverse: f1a806e2-8333-4d5f-8fd6-0a3d844a0f47 (CC BY 2.0) by calebkimbrough https://creativecommons.org/licenses/by/2.0/
+auto/free-high-res-texture-380-73f722a4.jpg — openverse: 26835c04-5f67-463e-a790-06820e668edb (CC BY 2.0) by calebkimbrough https://creativecommons.org/licenses/by/2.0/
+auto/gardener-s-prayer-iphone-background-59242d4c.jpg — openverse: 98bae95d-fe96-457c-a22f-dfccb0be09b0 (CC BY 2.0) by Patrick Hoesly https://creativecommons.org/licenses/by/2.0/
+auto/green-leaf-iphone-background-aa32f466.jpg — openverse: 2df49e86-8c10-4dbe-bcb3-176692ca1625 (CC BY 2.0) by Patrick Hoesly https://creativecommons.org/licenses/by/2.0/
+auto/water-drops-9f09e99f.svg — clipart: water-drops-181250 (CC0 1.0 (Public Domain)) by refreshdesign via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/water-drops-c4091dfa.svg — clipart: water-drops-170981 (CC0 1.0 (Public Domain)) by gustavorezende via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/water-drops-5019595b.svg — clipart: water-drops-175734 (CC0 1.0 (Public Domain)) by aurium via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/anthropomorphic-water-drops-515bbf3a.svg — clipart: anthropomorphic-water-drops-231914 (CC0 1.0 (Public Domain)) by GDJ via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/water-drop-9f44932c.svg — clipart: water-drop-248051 (CC0 1.0 (Public Domain)) by jaramillosergio via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/water-drops-bb85fd93.svg — iconify: material-symbols:water-drops (Apache-2.0) https://www.apache.org/licenses/LICENSE-2.0
+auto/water-drops-outline-8dc18955.svg — iconify: material-symbols:water-drops-outline (Apache-2.0) https://www.apache.org/licenses/LICENSE-2.0
+auto/water-drops-398fface.jpg — openverse: d264d17b-1abc-4cc8-aa76-5d9b2af1e17b (CC BY-SA 2.0) by fox_kiyo https://creativecommons.org/licenses/by-sa/2.0/
+auto/water-drops-c66734a7.jpg — openverse: 5f747a68-4e1c-4434-a6bb-228f401ac1fe (CC BY 2.0) by technicolor76 https://creativecommons.org/licenses/by/2.0/
+auto/water-drops-cd4026a1.jpg — openverse: ac6ea4db-3b31-468d-b9a0-a605af3ce2db (CC BY-SA 2.0) by fox_kiyo https://creativecommons.org/licenses/by-sa/2.0/
+auto/water-drops-941cb0c0.jpg — openverse: ae3f7441-5461-43ce-9d1d-b0f4b60d6a7b (CC BY-SA 2.0) by Photoctor https://creativecommons.org/licenses/by-sa/2.0/
+auto/classic-water-drop-shot-2078fa22.jpg — openverse: 8bde951d-2bdd-4733-a740-bc1015dba51c (CC BY 2.0) by Randy Son Of Robert https://creativecommons.org/licenses/by/2.0/
+auto/orion-water-drop-test-410ee8d3.jpg — nasa: jsc2022e044984 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/orion-water-drop-test-342c087f.jpg — nasa: jsc2022e044983 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/orion-water-drop-test-f1b8da27.jpg — nasa: jsc2022e044978 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/orion-water-drop-test-ea29ebcf.jpg — nasa: jsc2022e044980 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/orion-water-drop-test-a8eecf6d.jpg — nasa: jsc2022e044975 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/drops-impact-f3d8a152.jpg — wikimedia: File:Drops Impact.jpg (CC BY-SA 4.0) by Marlon Felippe https://creativecommons.org/licenses/by-sa/4.0
+auto/libellulidae-brachythemis-contaminata-on-nelumbo-nucifera-le-9f4a414b.jpg — wikimedia: File:Libellulidae Brachythemis contaminata on Nelumbo nucifera leaf with water drops, in a pond.jpg (CC BY-SA 4.0) by Basile Morin https://creativecommons.org/licenses/by-sa/4.0
+auto/tricot-2013-water-drops-002-1d191f9f.jpg — wikimedia: File:Tricot 2013 - Water drops 002.jpg (CC BY-SA 3.0) by Xavier Tricot https://creativecommons.org/licenses/by-sa/3.0
+auto/water-drop-001-eb0f37a5.jpg — wikimedia: File:Water drop 001.jpg (CC BY 2.0) by José Manuel Suárez from Spain https://creativecommons.org/licenses/by/2.0
+auto/water-drops-in-umbrella-417e8417.jpg — wikimedia: File:Water drops in umbrella.jpg (CC BY-SA 4.0) by சீதா லெட்சுமி நாராயணன் https://creativecommons.org/licenses/by-sa/4.0
+auto/face-savoring-food-707d7a11.svg — openmoji: 1F60B (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/a-lloma-splatz-input-halle-2023-mako-f4d75718.jpg — wikimedia: File:Állomásplatz, Input Halle, 2023 Makó.jpg (CC BY-SA 3.0) by Globetrotter19 https://creativecommons.org/licenses/by-sa/3.0
+auto/care-symbols-bleaching-only-oxygen-non-chlorine-allowed-ccb12a03.svg — clipart: care-symbols-bleaching-only-oxygennon-chlorine-allowed-224085 (CC0 1.0 (Public Domain)) by Vanja via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/1ppr-peridinin-chlorophyll-protein-531e796d.png — wikimedia: File:1ppr peridinin chlorophyll protein.png (CC BY-SA 4.0) by Opabinia regalis https://creativecommons.org/licenses/by-sa/4.0
+auto/catabolism-of-glucose-7cf2c46f.png — wikimedia: File:Catabolism of Glucose.svg (CC BY-SA 4.0) by Tr4nv1v https://creativecommons.org/licenses/by-sa/4.0
+auto/cartoon-chef-illustrations-8a56eabe.svg — clipart: cartoon-chef-illustrations-310369 (CC0 1.0 (Public Domain)) by GDJ via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/main-symptoms-of-carbon-dioxide-toxicity-68c7bcfe.svg — clipart: main-symptoms-of-carbon-dioxide-toxicity-182431 (CC0 1.0 (Public Domain)) by Magirly via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/composition-of-the-atmosphere-2321ec1b.svg — clipart: composition-of-the-atmosphere-192524 (CC0 1.0 (Public Domain)) by lukas.suess via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/carbon-dioxide-landforms-5c2aa754.jpg — nasa: PIA05694 (NASA public domain) by NASA/JPL/Malin Space Science Systems https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/carbon-dioxide-landscape-7f3320ab.jpg — nasa: PIA04114 (NASA public domain) by NASA/JPL/Malin Space Science Systems https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/carbon-dioxide-landscape-eab89eb8.jpg — nasa: PIA06367 (NASA public domain) by NASA/JPL/Malin Space Science Systems https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/carbon-dioxide-mesas-2a318aed.jpg — nasa: PIA05946 (NASA public domain) by NASA/JPL/Malin Space Science Systems https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/carbon-dioxide-snowfall-on-mars-e67f534a.jpg — nasa: PIA16138 (NASA public domain) by NASA/JPL-Caltech https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/carbon-dioxide-pressure-temperature-phase-diagram-sw-73fa0b00.png — wikimedia: File:Carbon dioxide pressure-temperature phase diagram-sw.svg (CC0) by Ben Finney Mark Jacobs http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/carbon-dioxide-2d-dimensions-1a5a44b9.png — wikimedia: File:Carbon-dioxide-2D-dimensions.svg (Public domain) by Alessio Damato
+auto/co2-carbon-dioxide-icon-e66708fa.png — wikimedia: File:Co2 carbon dioxide icon.png (CC0) by Tommaso.sansone91 http://creativecommons.org/publicdomain/zero/1.0/deed.en
+auto/mauna-loa-carbon-dioxide-ar-798e1b3d.png — wikimedia: File:Mauna Loa Carbon Dioxide-ar.svg (Public domain) by Bassem Fleifel
+auto/a-container-of-liquid-carbon-dioxide-7a492c80.jpg — wikimedia: File:A container of liquid carbon dioxide.jpg (CC BY-SA 4.0) by Whoisjohngalt https://creativecommons.org/licenses/by-sa/4.0
+auto/carbon-dioxide-3d-ball-dbde8f5e.png — openverse: cf0aa914-8357-4f5a-8cd6-8b0033bd71a2 (CC0 1.0) by Jynto (talk) https://creativecommons.org/publicdomain/zero/1.0/deed.en/
+auto/carbon-dioxide-mo-diagram-6eb299fa.jpg — openverse: c397ab90-6424-44a9-9f14-50e4bf802fc6 (CC BY 2.0) by ChiralJon https://creativecommons.org/licenses/by/2.0/
+auto/cumulative-vs-annual-emissions-2006-of-carbon-dioxide-f4e6c2bb.jpg — openverse: fc76fe68-f386-4ddd-ade5-889cd6e49c1d (CC BY 2.0) by Carbon Visuals https://creativecommons.org/licenses/by/2.0/
+auto/engineers-clean-mirror-with-carbon-dioxide-snow-17d44885.jpg — openverse: 48b060dc-0827-4c16-a48f-7244fcc60dfa (CC BY 2.0) by NASA Goddard Photo and Video https://creativecommons.org/licenses/by/2.0/
+auto/nasa-s-webb-detects-carbon-dioxide-in-exoplanet-atmosphere-77653ba3.jpg — openverse: ff28685f-7171-4e82-a2e0-df0b57d341f9 (CC BY 2.0) by James Webb Space Telescope https://creativecommons.org/licenses/by/2.0/
 auto/periodic-table-carbon-dioxide-e58741bd.svg — iconify: mdi:periodic-table-carbon-dioxide (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
+auto/hydrogen-molecule-bc4a86a9.jpg — openverse: 2d360b81-06b0-4454-a31c-4c2500e927ce (CC BY 2.0) by ChiralJon https://creativecommons.org/licenses/by/2.0/
+auto/caffeine-a26f9111.jpg — openverse: e9b987dc-27d5-4e39-9af7-e81adc6415d1 (CC BY 2.0) by ynse https://creativecommons.org/licenses/by/2.0/
+auto/electronic-and-vibrational-levels-of-the-hydrogen-molecule-0dead851.png — openverse: 4ed39e51-180a-4a2b-8561-3a4570d8d42e (CC BY-SA 4.0) by Sashwattanay https://creativecommons.org/licenses/by-sa/4.0/
+auto/molecules-a326c93c.jpg — openverse: f6a1e62a-a2b2-4fa3-ae83-ea9950b26b7a (CC BY-SA 2.0) by quinn.anya https://creativecommons.org/licenses/by-sa/2.0/
+auto/cool-stars-may-have-different-prebiotic-chemical-mix-0376508a.jpg — nasa: PIA11979 (NASA public domain) by NASA/JPL-Caltech/JHU https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/ingredients-for-life-artist-concept-5bf85eda.jpg — nasa: PIA03538 (NASA public domain) by NASA/JPL-Caltech https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/the-blue-ring-nebula-4f417c84.jpg — nasa: PIA23867 (NASA public domain) by NASA/JPL-Caltech/M. Seibert (Carnegie Institution for Science)/K. Hoadley (Caltech)/GALEX Team https://www.nasa.gov/nasa-brand-center/images-and-media/
+auto/hydrogen-molecule-potential-de-f57f6166.png — wikimedia: File:Hydrogen-molecule-potential DE.svg (CC BY-SA 4.0) by MikeRun https://creativecommons.org/licenses/by-sa/4.0
+auto/hydrogen-molecule-potential-en-45fe3100.png — wikimedia: File:Hydrogen-molecule-potential EN.svg (CC BY-SA 4.0) by MikeRun https://creativecommons.org/licenses/by-sa/4.0
+auto/hydrogen-tennesside-calculated-3d-sf-46b41010.png — wikimedia: File:Hydrogen-tennesside-calculated-3D-sf.png (CC BY-SA 4.0) by LittleWhole https://creativecommons.org/licenses/by-sa/4.0
+auto/low-battery-bc76ebdb.svg — openmoji: 1FAAB (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
+auto/simple-photosynthesis-overview-ru-056fc655.png — wikimedia: File:Simple photosynthesis overview-ru.svg (CC0) by Д.Ильин http://creativecommons.org/publicdomain/zero/1.0/deed.en
 auto/factory-worker-aaa95305.svg — openmoji: 1F9D1-200D-1F3ED (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/fuel-pump-d382ea7b.svg — openmoji: 26FD (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/smiling-face-with-sunglasses-7c1e8fd4.svg — openmoji: 1F60E (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/ligh-trap-59e3e16c.jpg — wikimedia: File:Ligh Trap.jpg (CC0) by MegaMind169 http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/light-bulb-fb98f398.svg — openmoji: 1F4A1 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/nuclear-power-plant-2a0657e5.svg — openmoji: E2D4 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/flexed-biceps-e0650362.svg — openmoji: 1F4AA (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/plunger-6cef4568.svg — openmoji: 1FAA0 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/moon-cake-581f99f4.svg — openmoji: 1F96E (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/c4-photosynthesis-nad-me-type-8313696c.png — wikimedia: File:C4 photosynthesis NAD-ME type.svg (CC BY-SA 3.0) by Yikrazuul ( talk ) https://creativecommons.org/licenses/by-sa/3.0
-auto/chlorophyll-fluorescence-f787a77f.jpg — wikimedia: File:Chlorophyll Fluorescence.jpg (CC BY-SA 4.0) by G Lens Microscopist. Chris Straub, Charlie Fisher, Peter Kushaev https://creativecommons.org/licenses/by-sa/4.0
-auto/60-cell-24-volt-solar-panel-clipart-foruse-in-wiring-diagram-fd619154.jpg — wikimedia: File:60 Cell 24 Volt Solar Panel Clipart foruse in wiring diagrams and charts.jpg (CC0) by CharlesMJames http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/sugar-ebbedecc.svg — iconify: mdi:sugar (Apache-2.0) by Material Design Icons https://www.apache.org/licenses/LICENSE-2.0
-auto/clinical-thermometer-6fcbb06e.svg — openmoji: E324 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/3d-shapes-in-isometric-projection-e997aa58.png — wikimedia: File:3D shapes in isometric projection.svg (CC BY-SA 3.0) by Cmglee https://creativecommons.org/licenses/by-sa/3.0
-auto/shape-question-simple-who-wants-to-be-a-millionaire-273a1339.png — wikimedia: File:Shape Question simple (Who Wants to Be a Millionaire?).svg (CC0) by PantheraLeo1359531 http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/double-cube-regular-map-45890f0b.png — wikimedia: File:Double-cube-regular-map.png (CC BY-SA 4.0) by Tomruen https://creativecommons.org/licenses/by-sa/4.0
-auto/cube-subspaces-hasse-matrix-61cbb3ea.png — wikimedia: File:Cube subspaces Hasse matrix.svg (CC BY-SA 4.0) by Watchduck You can name the author as "T. Piesk", "Tilman Piesk" or "Watchduck". https://creativecommons.org/licenses/by-sa/4.0
-auto/glass-pyramid-forbidden-corner-2-3a87b949.jpg — wikimedia: File:Glass pyramid Forbidden Corner 2.jpg (Public domain) by Immanuel Giel
-auto/time-cube-6e8bec44.png — wikimedia: File:Time Cube.svg (CC0) by RoxySaunders http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/cube-with-rgb-faces-and-wy-comets-e0c9032e.png — wikimedia: File:Cube with RGB faces and WY comets.png (CC BY-SA 4.0) by Watchduck You can name the author as "T. Piesk", "Tilman Piesk" or "Watchduck". https://creativecommons.org/licenses/by-sa/4.0
-auto/tip-of-pyramid-of-caius-cestius-ab1cd2df.jpg — wikimedia: File:Tip of Pyramid of Caius Cestius.jpg (CC BY-SA 4.0) by Livioandronico2013 https://creativecommons.org/licenses/by-sa/4.0
-auto/5-vertices-graph-c421641a.png — wikimedia: File:5-vertices-graph.png (CC0) by Randdv259 http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/equilateral-triangle-vertices-2-colorings-f3e5d583.png — wikimedia: File:Equilateral triangle vertices 2-colorings.svg (CC0) by Grasso Luigi http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/double-polygonal-pyramid-verf-23330e23.png — wikimedia: File:Double polygonal pyramid verf.png (CC BY-SA 4.0) by Tomruen https://creativecommons.org/licenses/by-sa/4.0
-auto/ongoing-conflicts-around-the-world-in-2021-db231132.png — wikimedia: File:Ongoing conflicts around the world in 2021.svg (CC BY-SA 4.0) by wikimedia https://creativecommons.org/licenses/by-sa/4.0
-auto/magnifying-glass-tilted-left-2acd9476.svg — openmoji: 1F50D (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/fragment-of-a-leaf-from-a-uyghur-manichaean-book-mik-iii-495-a06b196b.png — wikimedia: File:Fragment of a leaf from a Uyghur-Manichaean Book (MIK III 4959).png (CC0) by Unknown author Unknown author http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/person-bouncing-ball-3e81f939.svg — openmoji: 26F9 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/circle-outline-pinhead-icon-d01e9577.png — wikimedia: File:Circle outline Pinhead icon.svg (CC0) by Quincy Morgan http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/rounded-triangle-right-outline-pinhead-icon-0dc1509e.png — wikimedia: File:Rounded triangle right outline Pinhead icon.svg (CC0) by Quincy Morgan http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/pizza-4acca92d.svg — openmoji: 1F355 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/next-track-button-c5b9988c.svg — openmoji: 23ED (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/the-two-resonance-structures-are-more-stable-and-the-compoun-b79c0de8.png — wikimedia: File:The two resonance structures are more stable and the compound on the right has no resonance so there is no delocalization.svg (CC BY-SA 4.0) by Unknown author Unknown author https://creativecommons.org/licenses/by-sa/4.0
-auto/le-mas-des-andre-s-construction-site-november-2019-017-b600171d.jpg — wikimedia: File:Le Mas des Andrés (construction site), November 2019 - 017.jpg (CC0) by Benoît Prieur http://creativecommons.org/publicdomain/zero/1.0/deed.en
-auto/american-football-50f513dc.svg — openmoji: 1F3C8 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/bowling-28a1269f.svg — openmoji: 1F3B3 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/desktop-computer-14855ea4.svg — openmoji: 1F5A5 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/pows-play-a-game-of-indoor-tennis-9c8a18b1.jpg — wikimedia: File:Pows play a game of indoor tennis.jpg (Public domain) by Unknown author Unknown author
-auto/play-button-64ba31ff.svg — openmoji: 25B6 (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/baby-bottle-c5aef048.svg — openmoji: 1F37C (CC BY-SA 4.0) by OpenMoji (HfG Schwäbisch Gmünd) https://creativecommons.org/licenses/by-sa/4.0/
-auto/city-lights-outline-egypt-s-nile-river-and-highlight-its-del-ca8e9769.jpg — nasa: iss075e0155946 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
-auto/city-lights-outline-southern-japan-from-fukuoka-to-tokyo-9853e2a8.jpg — nasa: iss073e0824492 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
-auto/city-lights-outline-the-boot-of-italy-dd2ac68e.jpg — nasa: iss074e0162703 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
-auto/city-lights-outline-the-mediterranean-sea-coast-aeca9786.jpg — nasa: iss073e0312086 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
-auto/kennedy-space-center-fla-an-overview-of-the-columbia-debris--c174b87c.jpg — nasa: KSC-03pd1673 (NASA public domain) by NASA https://www.nasa.gov/nasa-brand-center/images-and-media/
-auto/outlines-of-jainism-bha-rata-kshetra-4df0543f.png — wikimedia: File:Outlines of Jainism, Bhārata-kshetra.png (Public domain) by Jagmanderlal Jaini
-auto/outlines-of-jainism-cosmology-1dcae37f.png — wikimedia: File:Outlines of Jainism, cosmology.png (Public domain) by Jagmanderlal Jaini
-auto/outlines-1939-899b9a61.jpg — wikimedia: File:Outlines.1939.jpg (Public domain) by Photo: Agota , book cover: Les Éditions du Maghreb
-auto/plan-for-a-church-with-a-nave-recto-framing-outlines-verso-efe4b99a.jpg — met: 343224 (CC0 1.0) by Anonymous, Italian, 16th century https://creativecommons.org/publicdomain/zero/1.0/
-auto/plate-11-outlines-of-figures-landscapes-and-cattle-for-the-u-8b6f00c7.jpg — met: 738620 (CC0 1.0) by Thomas Rowlandson https://creativecommons.org/publicdomain/zero/1.0/
-auto/plate-4-outlines-of-figures-landscapes-and-cattle-for-the-us-5f6bc3a3.jpg — met: 738637 (CC0 1.0) by Thomas Rowlandson https://creativecommons.org/publicdomain/zero/1.0/
-auto/my-dissertation-presentation-outline-slide-0590e336.jpg — openverse: 1c32a2aa-72eb-44b7-9b79-4d33e2d56ec0 (CC BY 2.0) by Sean MacEntee https://creativecommons.org/licenses/by/2.0/
-auto/outline-map-showing-keriya-yutian-county-in-xinjiang-china-54c36a2d.jpg — openverse: 32260d06-da29-4a3a-9f14-5ac9bfd00ebb (CC BY 2.0) by centralasiatraveler https://creativecommons.org/licenses/by/2.0/
-auto/outlined-ac27c98a.jpg — openverse: 55210c96-4ba2-4720-aacd-2904e71b64d7 (CC BY 2.0) by garryknight https://creativecommons.org/licenses/by/2.0/
-auto/presentation-outline-c7f10b2b.jpg — openverse: f682f7c4-1b06-48d7-9666-787c42d65715 (CC BY 2.0) by Sean MacEntee https://creativecommons.org/licenses/by/2.0/
-auto/riding-a-good-outline-25dacf5c.jpg — openverse: c00aa907-ef95-4ac9-9286-ce5a07050c2c (CC BY 2.0) by Ian Sane https://creativecommons.org/licenses/by/2.0/
+auto/almost-beautiful-autumn-evening-sunlight-on-bardney-s-sugar--d6a05a7c.jpg — wikimedia: File:Almost beautiful, autumn evening sunlight on Bardney's Sugar Factory - geograph.org.uk - 5577179.jpg (CC BY-SA 2.0) by Chris https://creativecommons.org/licenses/by-sa/2.0
+auto/waterway-100d3dc0.jpg — openverse: dc2858d8-d729-462e-9e3a-0f425211beda (CC BY 2.0) by aloshbennett https://creativecommons.org/licenses/by/2.0/
+auto/boil-water-ff0e3fe6.svg — clipart: boil-water-219731 (CC0 1.0 (Public Domain)) by j4p4n via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/cno-0e789599.svg — clipart: cno-172416 (CC0 1.0 (Public Domain)) by hjbeis via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/law-of-combining-volumes-ca374a70.png — wikimedia: File:Law of combining volumes.svg (Public domain) by DennisM
+auto/mass-production-904a57cb.svg — clipart: mass-production-83845 (CC0 1.0 (Public Domain)) by juancarlos via clipart.free https://creativecommons.org/publicdomain/zero/1.0/
+auto/oman-oxygen-plant-at-seeb-usace-p15141coll5-10584-fb9bcc25.jpg — wikimedia: File:Oman oxygen plant at Seeb - USACE-p15141coll5-10584.jpeg (Public domain)
+auto/radon-entering-human-respiratory-system-0b1c45b4.svg — clipart: radon-entering-human-respiratory-system-337229 (CC0 1.0 (Public Domain)) by Juhele via clipart.free https://creativecommons.org/publicdomain/zero/1.0/

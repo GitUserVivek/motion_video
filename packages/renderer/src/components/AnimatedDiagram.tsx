@@ -13,7 +13,8 @@ import {
   springIn,
   STICKER_SHADOW,
 } from '../utils/design.js';
-import { ICON_PATHS, type ObjectType } from '../utils/icons.js';
+import type { ObjectType } from '../utils/icons.js';
+import { LabelTile } from './motion/LabelTile.js';
 import { CodePanel, Sticker } from './motion/Primitives.js';
 
 export interface DiagramItem {
@@ -316,14 +317,13 @@ export function AnimatedDiagram({
                   }}
                 />
               ) : (
-                <svg
-                  width={placement.icon * 0.78}
-                  height={placement.icon * 0.78}
-                  viewBox="0 0 100 100"
-                  xmlns="http://www.w3.org/2000/svg"
-                >
-                  {ICON_PATHS[item.icon] ?? ICON_PATHS.book}
-                </svg>
+                // No artwork: the label is the illustration, not a book glyph.
+                <LabelTile
+                  label={item.label}
+                  size={placement.icon * 0.86}
+                  fontSize={30}
+                  minFontSize={12}
+                />
               )}
             </div>
 

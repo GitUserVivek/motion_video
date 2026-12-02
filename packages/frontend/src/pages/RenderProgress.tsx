@@ -7,7 +7,13 @@ import { ProgressTracker } from '../components/ProgressTracker.js';
 import { JobAssetBoard } from '../components/JobAssetBoard.js';
 import { VideoPlayer } from '../components/VideoPlayer.js';
 import { ErrorNotice, LoadingState, errorMessage } from '../components/Feedback.js';
-import { STEP_LABELS, type SceneAssetUsage } from '@edumotion/shared';
+import {
+  STEP_LABELS,
+  JOB_RESUME_STAGES,
+  JOB_RESUME_STAGE_LABELS,
+  type SceneAssetUsage,
+  type JobResumeStage,
+} from '@edumotion/shared';
 import { ICON_PATHS } from '@edumotion/renderer/dist/utils/icons.js';
 
 const STEPS = [
@@ -65,6 +71,9 @@ export function RenderProgress(): React.ReactElement {
   const { activeJobId, setCompletedVideo, reset } = useProjectStore();
   const [actionBusy, setActionBusy] = useState<'cancel' | 'resume' | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  // A resumed job can reuse the audio, the storyboard or the confirmed artwork
+  // instead of paying for them again; `auto` starts at the earliest missing one.
+  const [resumeFrom, setResumeFrom] = useState<JobResumeStage>('auto');
 
   const jobQuery = useQuery({
     queryKey: ['job', activeJobId],
@@ -137,7 +146,7 @@ export function RenderProgress(): React.ReactElement {
     setActionBusy('resume');
     setActionError(null);
     try {
-      await api.resumeJob(activeJobId);
+      await api.resumeJob(activeJobId, resumeFrom);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['job', activeJobId] }),
         queryClient.invalidateQueries({ queryKey: ['jobs'] }),
@@ -239,16 +248,32 @@ export function RenderProgress(): React.ReactElement {
               {actionError && <ErrorNotice message={actionError} />}
 
               {['failed', 'cancelled'].includes(job.status) && (
-                <button
-                  type="button"
-                  onClick={() => void handleResume()}
-                  disabled={!!actionBusy}
-                  aria-busy={actionBusy === 'resume'}
-                  className="btn btn--primary"
-                  style={{ marginTop: 20 }}
+                <div
+                  style={{ display: 'flex', gap: 10, flexWrap: 'wrap', alignItems: 'center', marginTop: 20 }}
                 >
-                  {actionBusy === 'resume' ? '⏳ Resuming…' : '↻ Resume Job'}
-                </button>
+                  <label className="tiny" htmlFor="resume-from">Resume from</label>
+                  <select
+                    id="resume-from"
+                    value={resumeFrom}
+                    onChange={(event) => setResumeFrom(event.target.value as JobResumeStage)}
+                    disabled={!!actionBusy}
+                  >
+                    {JOB_RESUME_STAGES.map((stage) => (
+                      <option key={stage} value={stage}>
+                        {JOB_RESUME_STAGE_LABELS[stage]}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => void handleResume()}
+                    disabled={!!actionBusy}
+                    aria-busy={actionBusy === 'resume'}
+                    className="btn btn--primary"
+                  >
+                    {actionBusy === 'resume' ? '⏳ Resuming…' : '↻ Resume Job'}
+                  </button>
+                </div>
               )}
             </>
           ) : (

@@ -2,11 +2,14 @@ import React from 'react';
 import { useCurrentFrame, Img } from 'remotion';
 import { ICON_PATHS, type ObjectType } from '../utils/icons.js';
 import { fadeIn, bounce } from '../utils/animation.js';
+import { LabelTile } from './motion/LabelTile.js';
 
 export type { ObjectType } from '../utils/icons.js';export interface EducationalObjectProps {
   type?: ObjectType;
   /** Optional artwork (data URL from resources/), drawn instead of the glyph. */
   image?: string;
+  /** Drawn instead of the generic glyph when there is no artwork. */
+  label?: string;
   size?: number;
   color?: string;
   top?: string;
@@ -16,6 +19,7 @@ export type { ObjectType } from '../utils/icons.js';export interface Educational
 }export function EducationalObject({
   type = 'book',
   image,
+  label,
   size = 100,
   color: _color,
   top = '50%',
@@ -24,6 +28,7 @@ export type { ObjectType } from '../utils/icons.js';export interface Educational
   animation = 'bounce',
 }: EducationalObjectProps): React.ReactElement {
   const frame = useCurrentFrame();
+  const text = typeof label === 'string' ? label.trim() : '';
   const opacity = fadeIn(frame, startFrame, 20);
   const scale = animation === 'bounce'
     ? bounce(frame, startFrame, 30)
@@ -71,6 +76,9 @@ export type { ObjectType } from '../utils/icons.js';export interface Educational
             objectFit: 'contain',
           }}
         />
+      ) : text ? (
+        // Items such as "CO₂" have no artwork; the label is their picture.
+        <LabelTile label={text} size={size * 0.78} fontSize={30} minFontSize={11} />
       ) : (
         <svg width={size} height={size} viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
           {ICON_PATHS[type] ?? ICON_PATHS.book}

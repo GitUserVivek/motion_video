@@ -13,8 +13,9 @@ import {
   springIn,
   STICKER_SHADOW,
 } from '../utils/design.js';
-import { ICON_PATHS, type ObjectType } from '../utils/icons.js';
+import type { ObjectType } from '../utils/icons.js';
 import { Sticker } from './motion/Primitives.js';
+import { LabelTile } from './motion/LabelTile.js';
 
 export interface ConceptDiagramItem {
   icon: ObjectType;
@@ -201,14 +202,8 @@ export function ConceptDiagram({
                       }}
                     />
                   ) : (
-                    <svg
-                      width={icon}
-                      height={icon}
-                      viewBox="0 0 100 100"
-                      xmlns="http://www.w3.org/2000/svg"
-                    >
-                      {ICON_PATHS[item.icon] ?? ICON_PATHS.book}
-                    </svg>
+                    // No artwork: draw the label instead of a generic book glyph.
+                    <LabelTile label={item.label} size={icon} fontSize={34} minFontSize={14} />
                   )}
                 </div>
 

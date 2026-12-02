@@ -71,6 +71,9 @@ fi
 if [[ -d /usr/local/nvidia/lib64 ]]; then
   export LD_LIBRARY_PATH="/usr/local/nvidia/lib64:${LD_LIBRARY_PATH:-}"
 fi
+if [[ -d /usr/local/cuda/lib64 ]]; then
+  export LD_LIBRARY_PATH="/usr/local/cuda/lib64:${LD_LIBRARY_PATH:-}"
+fi
 
 echo ""
 echo "============================================"

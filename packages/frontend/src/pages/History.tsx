@@ -5,7 +5,13 @@ import { api } from '../api/client.js';
 import { VideoPlayer } from '../components/VideoPlayer.js';
 import { ErrorNotice, LoadingState, errorMessage } from '../components/Feedback.js';
 import { useProjectStore } from '../store/projectStore.js';
-import { STEP_LABELS, type VideoListItem } from '@edumotion/shared';
+import {
+  STEP_LABELS,
+  JOB_RESUME_STAGES,
+  JOB_RESUME_STAGE_LABELS,
+  type VideoListItem,
+  type JobResumeStage,
+} from '@edumotion/shared';
 
 export function History(): React.ReactElement {
   const navigate = useNavigate();
@@ -13,6 +19,7 @@ export function History(): React.ReactElement {
   const setActiveJob = useProjectStore((state) => state.setActiveJob);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [resuming, setResuming] = useState<string | null>(null);
+  const [resumeStage, setResumeStage] = useState<Record<string, JobResumeStage>>({});
   const [playing, setPlaying] = useState<VideoListItem | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
@@ -66,7 +73,7 @@ export function History(): React.ReactElement {
     setResuming(jobId);
     setActionError(null);
     try {
-      await api.resumeJob(jobId);
+      await api.resumeJob(jobId, resumeStage[jobId] ?? 'auto');
       await qc.invalidateQueries({ queryKey: ['jobs'] });
       setActiveJob(jobId);
       navigate('/render');
@@ -226,16 +233,35 @@ export function History(): React.ReactElement {
                   </div>
                   <pre className="error-pre">{job.error ?? 'No error message recorded.'}</pre>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => void handleResume(job.jobId)}
-                  disabled={resuming === job.jobId}
-                  aria-busy={resuming === job.jobId}
-                  className="btn btn--secondary btn--small"
-                  style={{ flexShrink: 0 }}
-                >
-                  {resuming === job.jobId ? '…' : '↻ Resume'}
-                </button>
+                <div style={{ display: 'flex', gap: 8, flexShrink: 0, alignItems: 'center' }}>
+                  <select
+                    value={resumeStage[job.jobId] ?? 'auto'}
+                    onChange={(event) =>
+                      setResumeStage((current) => ({
+                        ...current,
+                        [job.jobId]: event.target.value as JobResumeStage,
+                      }))
+                    }
+                    disabled={resuming === job.jobId}
+                    aria-label={`Stage to resume job ${job.jobId} from`}
+                    className="btn--small"
+                  >
+                    {JOB_RESUME_STAGES.map((stage) => (
+                      <option key={stage} value={stage}>
+                        {JOB_RESUME_STAGE_LABELS[stage]}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => void handleResume(job.jobId)}
+                    disabled={resuming === job.jobId}
+                    aria-busy={resuming === job.jobId}
+                    className="btn btn--secondary btn--small"
+                  >
+                    {resuming === job.jobId ? '…' : '↻ Resume'}
+                  </button>
+                </div>
               </div>
             ))}
           </div>

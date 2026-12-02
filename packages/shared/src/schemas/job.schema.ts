@@ -59,6 +59,17 @@ export const JOB_RESUME_STAGES = [
 
 export type JobResumeStage = (typeof JOB_RESUME_STAGES)[number];
 
+/** Labels for the resume picker, in `JOB_RESUME_STAGES` order. */
+export const JOB_RESUME_STAGE_LABELS: Record<JobResumeStage, string> = {
+  auto: 'Earliest missing step',
+  audio: 'Audio & captions',
+  analysis: 'Content analysis',
+  storyboard: 'Storyboard',
+  assets: 'Artwork search',
+  approval: 'Artwork choices',
+  render: 'Render only',
+};
+
 export const JobResumeRequestSchema = z.object({
   from: z.enum(JOB_RESUME_STAGES).optional(),
 });

@@ -12,6 +12,7 @@ import {
   springIn,
 } from '../utils/design.js';
 import { ICON_PATHS, type ObjectType } from '../utils/icons.js';
+import { LabelTile } from './motion/LabelTile.js';
 
 export interface ProcessStep {
   label: string;
@@ -161,7 +162,9 @@ export function ProcessFlow({
                   width: iconBox,
                   height: iconBox,
                   flexShrink: 0,
-                  background: color,
+                  // Downloaded art is often light line work; on the card's accent
+                  // colour a yellow plant icon vanished into a plain square.
+                  background: step.image ? PAPER : color,
                   border: BORDER,
                   borderRadius: 14,
                   boxShadow: CARD_SHADOW_SM,
@@ -180,7 +183,7 @@ export function ProcessFlow({
                       objectFit: 'contain',
                     }}
                   />
-                ) : step.iconName ? (
+                ) : step.iconName && step.iconName !== 'book' ? (
                   <svg
                     width={iconBox * 0.7}
                     height={iconBox * 0.7}
@@ -189,6 +192,8 @@ export function ProcessFlow({
                   >
                     {ICON_PATHS[step.iconName] ?? ICON_PATHS.book}
                   </svg>
+                ) : step.label ? (
+                  <LabelTile label={step.label} size={iconBox * 0.78} fontSize={26} minFontSize={11} />
                 ) : step.icon ? (
                   step.icon
                 ) : (

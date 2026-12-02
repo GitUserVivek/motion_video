@@ -697,6 +697,104 @@ async function attachAnimatedDiagramImages(
   return changed ? { ...child, props: { ...child.props, items: next } } : child;
 }
 
+/**
+ * ObjectGroup items are plain glyph ids by default, so an unillustrated group
+ * rendered the same "book" glyph for every item — the document-emoji row in
+ * review. Give each item real artwork when the library has a verified match and
+ * record the pick, so the artwork board can offer the pictures for the slot too.
+ */
+async function attachObjectGroupImages(
+  child: SceneChild,
+  narration: string,
+  keyTerms: string[],
+  used: Set<string>,
+  record?: AssetRecorder,
+  fallback: TopicObjectType = 'book',
+  sceneId?: string,
+): Promise<SceneChild> {
+  const items = child.props['items'];
+  if (!Array.isArray(items)) return child;
+
+  let changed = false;
+  const next: unknown[] = [];
+  for (const raw of items) {
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+      next.push(raw);
+      continue;
+    }
+    const item = raw as Record<string, unknown>;
+    if (hasEmbeddedImage(item['image'])) {
+      next.push(raw);
+      continue;
+    }
+
+    const label = typeof item['label'] === 'string' ? item['label'] : '';
+    const icon = typeof item['type'] === 'string' ? item['type'] : fallback;
+    const image = await verifiedArtwork({
+      label: label || icon,
+      icon,
+      narration,
+      keyTerms,
+      used,
+      record,
+      fallback,
+      ...(sceneId ? { sceneId } : {}),
+    });
+    if (!image) {
+      next.push(raw);
+      continue;
+    }
+    changed = true;
+    next.push({ ...item, image: image.dataUrl, imageAlt: image.alt });
+  }
+
+  return changed ? { ...child, props: { ...child.props, items: next } } : child;
+}
+
+/**
+ * Built-in glyphs only work as decoration, and decoration is what the review
+ * complained about: a row of unillustrated ObjectGroup items is the same
+ * "book" glyph repeated (the document emoji), and an unlabelled glyph beside a
+ * real diagram is a stray sticker. Drop both so a scene shows pictures it can
+ * name, never placeholder icons.
+ */
+export function pruneGlyphFiller(children: SceneChild[]): SceneChild[] {
+  const hasTopicVisual = children.some(
+    (child) => child.component !== 'EducationalObject' && TOPIC_COMPONENTS.has(child.component),
+  );
+  const kept: SceneChild[] = [];
+  for (const child of children) {
+    if (child.component === 'ObjectGroup') {
+      const raw = child.props['items'];
+      const items = Array.isArray(raw) ? raw : [];
+      const illustrated = items.filter(
+        (item) =>
+          typeof item === 'object' &&
+          item !== null &&
+          hasEmbeddedImage((item as Record<string, unknown>)['image']),
+      );
+      if (illustrated.length < 2) continue;
+      kept.push(
+        illustrated.length === items.length
+          ? child
+          : { ...child, props: { ...child.props, items: illustrated } },
+      );
+      continue;
+    }
+    if (child.component === 'EducationalObject') {
+      const label = child.props['label'];
+      const labelled = typeof label === 'string' && label.trim() !== '';
+      if (!labelled && hasTopicVisual) continue;
+    }
+    kept.push(child);
+  }
+  // Never strip a scene down to nothing: if pruning would remove its only
+  // visual, keep the plan as it was and let the renderer draw what it has.
+  const stillIllustrated = kept.some((child) => TOPIC_COMPONENTS.has(child.component));
+  const wasIllustrated = children.some((child) => TOPIC_COMPONENTS.has(child.component));
+  return wasIllustrated && !stillIllustrated ? children : kept;
+}
+
 async function attachProcessFlowImages(
   child: SceneChild,
   narration: string,
@@ -1451,6 +1549,19 @@ export async function attachSceneArtwork(
         continue;
       }
 
+      if (child.component === 'ObjectGroup') {
+        nextChildren.push(await attachObjectGroupImages(
+          child,
+          displayText,
+          keyTerms,
+          used,
+          record,
+          fallback,
+          scene.id,
+        ));
+        continue;
+      }
+
       if (child.component === 'SplitScreenComparison') {
         nextChildren.push(await attachSplitScreenImages(
           child,
@@ -1525,7 +1636,7 @@ export async function attachSceneArtwork(
     }
 
     assetUses.push(...picks.map((pick) => ({ sceneIndex: index, ...pick })));
-    scenes.push({ ...scene, children: nextChildren });
+    scenes.push({ ...scene, children: pruneGlyphFiller(nextChildren) });
   }
 
   return { storyboard: { ...storyboard, scenes }, assetUses };
@@ -1581,6 +1692,20 @@ export async function ensureSceneVisuals(
         );
         continue;
       }
+      if (child.component === 'ObjectGroup') {
+        enriched.push(
+          await attachObjectGroupImages(
+            child,
+            `${brief} ${narration}`,
+            keyTerms,
+            new Set(),
+            record,
+            fallback,
+            scene.id,
+          ),
+        );
+        continue;
+      }
       if (child.component !== 'EducationalObject') {
         enriched.push(child);
         continue;
@@ -1627,7 +1752,7 @@ export async function ensureSceneVisuals(
     const extra: SceneChild[] = [];
 
     // Every scene names the idea it teaches.
-    if (!children.some((child) => child.component === 'AnimatedText')) {
+    if (!enriched.some((child) => child.component === 'AnimatedText')) {
       const heading = headingFor(narration);
       if (heading) {
         extra.push({
@@ -1643,7 +1768,7 @@ export async function ensureSceneVisuals(
       }
     }
 
-    if (!children.some((child) => TOPIC_COMPONENTS.has(child.component))) {
+    if (!enriched.some((child) => TOPIC_COMPONENTS.has(child.component))) {
       const items = await buildConceptItems(
         narration,
         script,
