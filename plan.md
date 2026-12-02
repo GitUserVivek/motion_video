@@ -562,3 +562,12 @@ satisfy a stage.
 | Existing video generation keeps working | 0, 7, 10 |
 | Automated tests pass | every phase, final gate 10 |
 | Real Qwen3-14B generation succeeds | 10, 11 |
+
+---
+
+## 9. Progress log
+
+| Phase | Commit | State |
+| --- | --- | --- |
+| — | `scripts: install edge-tts when no TTS engine is present` | done (start.sh, run.sh) |
+| 0 | this commit | done: fixtures, measured legacy baseline, `STORYBOARD_PIPELINE` flag |

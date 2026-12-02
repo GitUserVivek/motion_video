@@ -146,6 +146,58 @@ export const config = {
     timeoutMs: parseInt(process.env['LLM_TIMEOUT_MS'] ?? '180000', 10),
   },
 
+  /**
+   * Multi-stage storyboard generation (see plan.md). Every value is env-backed
+   * so a constrained host can serialise the pipeline without a code change.
+   */
+  storyboard: {
+    // 'legacy' keeps the single-call planner; 'multi-stage' runs the staged
+    // pipeline. Flipped to 'multi-stage' once the staged path is complete.
+    pipeline: process.env['STORYBOARD_PIPELINE'] === 'multi-stage'
+      ? 'multi-stage' as const
+      : 'legacy' as const,
+    // Grammar-constrained JSON; 'prompt' falls back to asking for JSON in prose.
+    structuredOutput: process.env['STORYBOARD_STRUCTURED_OUTPUT'] === 'prompt'
+      ? 'prompt' as const
+      : 'grammar' as const,
+    // Attempts per stage, including the first one.
+    stageAttempts: parseInt(process.env['STORYBOARD_STAGE_ATTEMPTS'] ?? '3', 10),
+    // Per-stage generation budget; the model timeout is the default.
+    stageTimeoutMs: parseInt(
+      process.env['STORYBOARD_STAGE_TIMEOUT_MS'] ?? process.env['LLM_TIMEOUT_MS'] ?? '180000',
+      10,
+    ),
+    // Targeted repairs: one invalid component / one invalid scene.
+    componentRepairAttempts: parseInt(
+      process.env['STORYBOARD_COMPONENT_REPAIR_ATTEMPTS'] ?? '2',
+      10,
+    ),
+    sceneRepairAttempts: parseInt(process.env['STORYBOARD_SCENE_REPAIR_ATTEMPTS'] ?? '2', 10),
+    // Scenes generated in parallel. 1 serialises the pipeline; the LLM service
+    // already queues chats on its single context, so this is a scheduling knob.
+    maxParallelScenes: Math.max(
+      1,
+      parseInt(process.env['STORYBOARD_MAX_PARALLEL_SCENES'] ?? '2', 10),
+    ),
+    // Shortest scene the allocator may produce, and the longest one it splits.
+    minSceneFrames: Math.max(1, parseInt(process.env['STORYBOARD_SCENE_MIN_FRAMES'] ?? '24', 10)),
+    maxSceneSeconds: Math.max(1, parseInt(process.env['STORYBOARD_SCENE_MAX_SECONDS'] ?? '8', 10)),
+    temperatures: {
+      understanding: parseFloat(process.env['STORYBOARD_TEMP_UNDERSTANDING'] ?? '0.2'),
+      scenePlan: parseFloat(process.env['STORYBOARD_TEMP_SCENE_PLAN'] ?? '0.3'),
+      visual: parseFloat(process.env['STORYBOARD_TEMP_VISUAL'] ?? '0.6'),
+      components: parseFloat(process.env['STORYBOARD_TEMP_COMPONENTS'] ?? '0.1'),
+      animation: parseFloat(process.env['STORYBOARD_TEMP_ANIMATION'] ?? '0.2'),
+    },
+    maxTokens: {
+      understanding: parseInt(process.env['STORYBOARD_MAX_TOKENS_UNDERSTANDING'] ?? '1200', 10),
+      scenePlan: parseInt(process.env['STORYBOARD_MAX_TOKENS_SCENE_PLAN'] ?? '1500', 10),
+      visual: parseInt(process.env['STORYBOARD_MAX_TOKENS_VISUAL'] ?? '600', 10),
+      components: parseInt(process.env['STORYBOARD_MAX_TOKENS_COMPONENTS'] ?? '1200', 10),
+      animation: parseInt(process.env['STORYBOARD_MAX_TOKENS_ANIMATION'] ?? '700', 10),
+    },
+  },
+
   storage: {
     rootDir: ROOT_DIR,
     // Every job gets its own folder here: output/<jobId>/{video.mp4,audio.wav,…}.
