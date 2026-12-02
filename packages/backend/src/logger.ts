@@ -112,6 +112,11 @@ function toAscii(text: string): string {
 
 /** ASCII fallback tag for a scope, e.g. `[REND]` instead of a camera emoji. */
 function asciiTag(scope: string): string {
+  // Stage scopes are already short, readable tags (`STAGE-1`); truncating them
+  // to four characters would collapse every stage into `[STAG]`, which makes a
+  // pipeline log impossible to follow.
+  if (/^STAGE-\d$/.test(scope)) return `[${scope}]`;
+
   const tag = ASCII_SCOPE[scope] ?? scope.slice(0, 4).toUpperCase().padEnd(4, ' ');
   return `[${tag}]`;
 }
