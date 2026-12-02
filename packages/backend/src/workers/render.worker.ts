@@ -2,7 +2,13 @@ import { getDb } from '../db/db.js';
 import { ttsService } from '../services/tts.service.js';
 import { subtitleService } from '../services/subtitle.service.js';
 import { storyboardService } from '../services/storyboard.service.js';
-import { applyPinnedArtwork, attachSceneArtwork } from '../services/storyboard.visuals.js';
+import { applyPinnedArtwork, attachSceneArtwork, type SceneAssetUse } from '../services/storyboard.visuals.js';
+import {
+  inspectJobArtifacts,
+  isReusedStage,
+  resolveResumeStage,
+  PIPELINE_STAGES,
+} from '../services/job.resume.js';
 import { scriptAssetPicksService } from '../services/script.asset.picks.js';
 import { collectJobArtwork } from '../services/job.artwork.js';
 import {
@@ -27,13 +33,19 @@ import { logError, logInfo, logStep, logSuccess, logWarn } from '../logger.js';
 import fs from 'fs';
 import {
   ASPECT_RATIOS,
+  ContentAnalysisSchema,
+  StoryboardPlanSchema,
   VOICES,
   defaultVoiceFor,
   languageName,
   normalizeLanguage,
   resolveTtsVoice,
+  type ContentAnalysis,
+  type JobResumeStage,
+  type StoryboardPlan,
+  type SubtitleEntry,
+  type VideoConfig,
 } from '@edumotion/shared';
-import type { VideoConfig } from '@edumotion/shared';
 
 const POLL_INTERVAL_MS = 2000;
 /** How long a job waits for the user to confirm every picture before rendering
@@ -50,6 +62,8 @@ interface JobRow {
   config_json: string;
   retry_count: number;
   status: string;
+  /** Stage the caller asked to resume from; null means "auto". */
+  resume_from?: string | null;
 }
 
 interface ScriptRow {
@@ -128,6 +142,24 @@ async function processJob(job: JobRow): Promise<void> {
 
   const script = scriptRow.content;
 
+  // Resume support. A requeued job starts at the stage the caller asked for, or
+  // at the earliest stage whose artifact is missing, and reuses every artifact
+  // before it from output/<jobId>/ instead of regenerating the audio, the
+  // analysis or the storyboard.
+  const artifacts = inspectJobArtifacts(job.id);
+  const startStage = resolveResumeStage(
+    (job.resume_from as JobResumeStage | null | undefined) ?? 'auto',
+    artifacts,
+  );
+  if (startStage !== 'audio') {
+    const reused = PIPELINE_STAGES.slice(0, PIPELINE_STAGES.indexOf(startStage));
+    logStep(
+      'Worker',
+      `Job ${job.id} resuming from ${startStage} (reusing: ${reused.join(', ')})`,
+      '⏩',
+    );
+  }
+
   // 2. Generate TTS audio. Everything for this job is written to
   // output/<jobId>/, so audio, subtitles, report and video stay together.
   ensureJobDir(job.id);
@@ -145,90 +177,151 @@ async function processJob(job: JobRow): Promise<void> {
     'Worker',
     `Job ${job.id} voice: ${requestedVoice} (${languageName(videoConfig.language)}) -> ${ttsVoice.voice}`,
   );
-  const {
-    audioPath: finalAudioPath,
-    durationMs,
-    subtitles: measuredSubtitles,
-  } = await ttsService.synthesize(
-    script,
-    ttsVoice.voice,
-    audioPath,
-    ttsVoice.engine,
-  );
-  logSuccess('Worker', `Job ${job.id} audio ready (${(durationMs / 1000).toFixed(1)}s)`);
+  let finalAudioPath = audioPath;
+  let durationMs: number;
+  let subtitles: SubtitleEntry[];
+  let subtitleSource: 'measured' | 'estimated' = 'measured';
+
+  if (startStage !== 'audio' && artifacts.audio && artifacts.subtitles) {
+    // Resume: the narration and its measured caption timings are already on
+    // disk. The last cue end is the audio length the framing was based on.
+    subtitles = JSON.parse(
+      fs.readFileSync(jobFiles.subtitlesJson(job.id), 'utf-8'),
+    ) as SubtitleEntry[];
+    durationMs = subtitles.reduce((end, cue) => Math.max(end, cue.endMs), 0);
+    logSuccess(
+      'Worker',
+      `Job ${job.id} resume: reusing ${(durationMs / 1000).toFixed(1)}s of audio and ${subtitles.length} caption(s)`,
+    );
+    updateJob(job.id, 'processing', 20, 'aligning_subtitles');
+  } else {
+    const synthesized = await ttsService.synthesize(
+      script,
+      ttsVoice.voice,
+      audioPath,
+      ttsVoice.engine,
+    );
+    finalAudioPath = synthesized.audioPath;
+    durationMs = synthesized.durationMs;
+    const measuredSubtitles = synthesized.subtitles;
+    logSuccess('Worker', `Job ${job.id} audio ready (${(durationMs / 1000).toFixed(1)}s)`);
+    logStep('Worker', `Job ${job.id} [2/8] subtitle alignment`, '📝');
+
+    updateJob(job.id, 'processing', 20, 'aligning_subtitles');
+
+    // 3. Generate subtitles
+    // edge-tts reports real word boundaries; only estimate from the audio length
+    // when the engine cannot provide them (e.g. espeak).
+    subtitleSource =
+      measuredSubtitles && measuredSubtitles.length > 0 ? 'measured' : 'estimated';
+    const subtitleCues = measuredSubtitles && measuredSubtitles.length > 0
+      // edge-tts reports one cue per word; group them into readable phrases while
+      // keeping the per-word timings for caption highlighting.
+      ? subtitleService.groupWordCues(measuredSubtitles)
+      : subtitleService.generateSubtitles(script, durationMs);
+    // Split sentence-level or very long cues into readable phrases before they
+    // are clipped to scenes. Without this a 19-word Marathi sentence stays on
+    // screen for 12 seconds, and a scene boundary can reduce it to one word.
+    const readableCues = subtitleService.splitLongCues(subtitleCues);
+    // Some engines emit phrase cues whose timestamps overlap by a few frames.
+    // Resolve that before writing SRT or injecting scene captions.
+    subtitles = subtitleService.normalizeCueTimeline(readableCues);
+    logSuccess(
+      'Subtitles',
+      `Job ${job.id}: ${subtitles.length} cue(s) from ${subtitleSource} timings`,
+    );
+    const srtPath = jobFiles.subtitlesSrt(job.id);
+    const jsonSubPath = jobFiles.subtitlesJson(job.id);
+    subtitleService.writeSrt(subtitles, srtPath);
+    subtitleService.writeJson(subtitles, jsonSubPath);
+  }
   if (stopIfCancelled(job.id, 'audio synthesis')) return;
-  logStep('Worker', `Job ${job.id} [2/8] subtitle alignment`, '📝');
-
-  updateJob(job.id, 'processing', 20, 'aligning_subtitles');
-
-  // 3. Generate subtitles
-  // edge-tts reports real word boundaries; only estimate from the audio length
-  // when the engine cannot provide them (e.g. espeak).
-  const subtitleSource: 'measured' | 'estimated' =
-    measuredSubtitles && measuredSubtitles.length > 0 ? 'measured' : 'estimated';
-  const subtitleCues = measuredSubtitles && measuredSubtitles.length > 0
-    // edge-tts reports one cue per word; group them into readable phrases while
-    // keeping the per-word timings for caption highlighting.
-    ? subtitleService.groupWordCues(measuredSubtitles)
-    : subtitleService.generateSubtitles(script, durationMs);
-  // Split sentence-level or very long cues into readable phrases before they
-  // are clipped to scenes. Without this a 19-word Marathi sentence stays on
-  // screen for 12 seconds, and a scene boundary can reduce it to one word.
-  const readableCues = subtitleService.splitLongCues(subtitleCues);
-  // Some engines emit phrase cues whose timestamps overlap by a few frames.
-  // Resolve that before writing SRT or injecting scene captions.
-  const subtitles = subtitleService.normalizeCueTimeline(readableCues);
-  logSuccess(
-    'Subtitles',
-    `Job ${job.id}: ${subtitles.length} cue(s) from ${subtitleSource} timings`,
-  );
-  const srtPath = jobFiles.subtitlesSrt(job.id);
-  const jsonSubPath = jobFiles.subtitlesJson(job.id);
-  subtitleService.writeSrt(subtitles, srtPath);
-  subtitleService.writeJson(subtitles, jsonSubPath);
 
   // 3b. Understand the approved narration. This is the single source of truth
   // for the storyboard, so a topic guess from the project title cannot leak a
   // wrong domain into the visuals. Research is best-effort and never blocks.
-  updateJob(job.id, 'processing', 22, 'analyzing_content');
-  logStep('Worker', `Job ${job.id} [3/8] content analysis`, '🧠');
-  const contentAnalysis = await contentAnalysisService.analyze({
-    script,
-    jobId: job.id,
-    research: true,
-  });
-  logSuccess(
-    'Content',
-    `Job ${job.id}: ${contentAnalysis.domain}, ${contentAnalysis.keyTerms.length} key term(s), ` +
-      `${contentAnalysis.claims.filter((claim) => claim.status === 'supported').length}/` +
-      `${contentAnalysis.claims.length} claim(s) supported`,
-  );
+  let contentAnalysis: ContentAnalysis;
+  if (isReusedStage(startStage, 'analysis') && artifacts.analysis) {
+    contentAnalysis = ContentAnalysisSchema.parse(
+      JSON.parse(fs.readFileSync(jobFiles.contentAnalysis(job.id), 'utf-8')),
+    );
+    updateJob(job.id, 'processing', 22, 'analyzing_content');
+    logSuccess('Content', `Job ${job.id} resume: reusing the saved content analysis`);
+  } else {
+    updateJob(job.id, 'processing', 22, 'analyzing_content');
+    logStep('Worker', `Job ${job.id} [3/8] content analysis`, '🧠');
+    contentAnalysis = await contentAnalysisService.analyze({
+      script,
+      jobId: job.id,
+      research: true,
+    });
+    logSuccess(
+      'Content',
+      `Job ${job.id}: ${contentAnalysis.domain}, ${contentAnalysis.keyTerms.length} key term(s), ` +
+        `${contentAnalysis.claims.filter((claim) => claim.status === 'supported').length}/` +
+        `${contentAnalysis.claims.length} claim(s) supported`,
+    );
+  }
   if (stopIfCancelled(job.id, 'content analysis')) return;
 
   updateJob(job.id, 'processing', 30, 'planning_storyboard');
 
   // 4. Plan storyboard
-  logStep('Worker', `Job ${job.id} [4/8] storyboard planning (LLM)`, '🗂️');
-  const planned = await storyboardService.planStoryboard(
-    job.id,
-    script,
-    videoConfig,
-    durationMs,
-    subtitles,
-    contentAnalysis,
-  );
-  logSuccess(
-    'Storyboard',
-    `Job ${job.id}: planned ${planned.storyboard.scenes.length} scene(s) / ${planned.storyboard.totalFrames} frame(s)`,
-  );
+  let storyboard: StoryboardPlan;
+  let assetUses: SceneAssetUse[] = [];
+  const reuseStoryboard = isReusedStage(startStage, 'storyboard') && artifacts.storyboard;
+  if (reuseStoryboard) {
+    storyboard = StoryboardPlanSchema.parse(
+      JSON.parse(fs.readFileSync(jobFiles.storyboard(job.id), 'utf-8')),
+    );
+    const savedAssets = db.prepare('SELECT assets_json FROM jobs WHERE id = ?').get(job.id) as
+      | { assets_json?: string | null }
+      | undefined;
+    if (savedAssets?.assets_json) {
+      try {
+        assetUses = JSON.parse(savedAssets.assets_json) as SceneAssetUse[];
+      } catch {
+        assetUses = [];
+      }
+    }
+    logSuccess(
+      'Storyboard',
+      `Job ${job.id} resume: reusing ${storyboard.scenes.length} planned scene(s) / ${storyboard.totalFrames} frame(s)`,
+    );
+  } else {
+    logStep('Worker', `Job ${job.id} [4/8] storyboard planning (LLM)`, '🗂️');
+    const planned = await storyboardService.planStoryboard(
+      job.id,
+      script,
+      videoConfig,
+      durationMs,
+      subtitles,
+      contentAnalysis,
+    );
+    storyboard = planned.storyboard;
+    logSuccess(
+      'Storyboard',
+      `Job ${job.id}: planned ${storyboard.scenes.length} scene(s) / ${storyboard.totalFrames} frame(s)`,
+    );
+  }
   if (stopIfCancelled(job.id, 'storyboard planning')) return;
 
+  // 4b–4d only run when the storyboard was just planned. On resume the saved
+  // storyboard already carries its artwork, and the confirmation board still
+  // holds every slot and the user's picks.
+  const styleProfile = buildStyleProfile({
+    animationTheme: videoConfig.animationTheme,
+    analysis: contentAnalysis,
+  });
+  let discoveryQueries: string[] = [];
+  let userAssets: Awaited<ReturnType<typeof userAssetService.loadForJob>> = [];
+  if (!reuseStoryboard) {
   // 4b. Optional images uploaded by the user on Review Script. Analyze them
   // once, then let the scene matcher attach only the ones whose caption or
   // keywords explain that specific scene. The data URLs are inlined for the
   // renderer, so no network or source path is needed at render time.
   updateJob(job.id, 'processing', 33, 'analyzing_user_assets');
-  const userAssets = await userAssetService.loadForJob(job.script_id);
+  userAssets = await userAssetService.loadForJob(job.script_id);
   if (userAssets.length > 0) {
     logInfo(
       'Assets',
@@ -242,18 +335,12 @@ async function processJob(job: JobRow): Promise<void> {
   // deliberately after planning: a whole-script keyword list used to download
   // generic icons that had nothing to do with the scene.
   updateJob(job.id, 'processing', 34, 'discovering_scene_assets');
-  // One visual style for the whole video: flat vectors must not be mixed with
-  // stock photos unless the analysis explicitly asks for photographic imagery.
-  const styleProfile = buildStyleProfile({
-    animationTheme: videoConfig.animationTheme,
-    analysis: contentAnalysis,
-  });
   logInfo('Assets', `Job ${job.id} visual style: ${styleProfile.style} — ${styleProfile.rationale}`);
 
   // The video's own subject anchors part words such as "faces" and "edges" to
   // what they are parts of, so the search names "cube faces" rather than the
   // human faces and platform edges those words find on their own.
-  const assetAnchor = planned.storyboard.scenes
+  const assetAnchor = storyboard.scenes
     .flatMap((scene) => scene.keyTerms ?? [])
     .map((term) => term.trim().toLowerCase())
     .find((term) => term.length > 1 && !isPartTerm(term)) ?? '';
@@ -261,7 +348,7 @@ async function processJob(job: JobRow): Promise<void> {
 
   // Each scene is turned into an explicit visual requirement (concept, forms,
   // several queries, preferred formats) from its own words — no topic tables.
-  const storyboardRequirements = buildStoryboardRequirements(planned.storyboard.scenes, {
+  const storyboardRequirements = buildStoryboardRequirements(storyboard.scenes, {
     anchor: assetAnchor,
     style: styleProfile,
     limit: 2,
@@ -305,7 +392,7 @@ async function processJob(job: JobRow): Promise<void> {
   );
   const sceneDiscovery = await assetDiscovery.ensureAssetsForQueries(
     sceneQueries,
-    Math.min(18, Math.max(6, planned.storyboard.scenes.length * 2)),
+    Math.min(18, Math.max(6, storyboard.scenes.length * 2)),
     {
       style: styleProfile,
       assetTypes: storyboardRequirements.assetTypes,
@@ -315,8 +402,9 @@ async function processJob(job: JobRow): Promise<void> {
   if (sceneDiscovery.errors.length > 0) {
     logWarn('Assets', `Job ${job.id}: discovery had ${sceneDiscovery.errors.length} error(s)`);
   }
+  discoveryQueries = sceneDiscovery.queries;
   resetAssetCache();
-  const attached = await attachSceneArtwork(planned.storyboard, contentAnalysis, userAssets);
+  const attached = await attachSceneArtwork(storyboard, contentAnalysis, userAssets);
 
   // 4d. Artwork the user picked on Review Script wins over the automatic match:
   // the pick was made for the exact word the scene explains. Picks are matched
@@ -330,8 +418,9 @@ async function processJob(job: JobRow): Promise<void> {
       `Job ${job.id}: applied ${pinned.uses.length} chosen artwork pick(s)`,
     );
   }
-  let storyboard = pinned.storyboard;
-  let assetUses = [...attached.assetUses, ...pinned.uses];
+  storyboard = pinned.storyboard;
+  assetUses = [...attached.assetUses, ...pinned.uses];
+  }
   logSuccess('Assets', `Job ${job.id}: ${assetUses.length} visual(s) attached`);
   if (stopIfCancelled(job.id, 'artwork discovery')) return;
 
@@ -388,7 +477,7 @@ async function processJob(job: JobRow): Promise<void> {
   );
   const downloadedManifest = assetDiscovery.getManifest().filter(
     (entry) =>
-      selectedAssetIds.has(entry.relativePath) || sceneDiscovery.queries.includes(entry.query),
+      selectedAssetIds.has(entry.relativePath) || discoveryQueries.includes(entry.query),
   );
   try {
     fs.mkdirSync(jobFiles.dir(job.id), { recursive: true });
@@ -397,7 +486,7 @@ async function processJob(job: JobRow): Promise<void> {
       JSON.stringify(
         {
           createdAt: new Date().toISOString(),
-          queries: sceneDiscovery.queries,
+          queries: discoveryQueries,
           downloaded: downloadedManifest,
           selections: assetUses,
           accepted: jobArtwork.accepted,
@@ -421,26 +510,41 @@ async function processJob(job: JobRow): Promise<void> {
   // first point where the user can be shown the real pictures. Publish one slot
   // per tile (with three candidates and the built-in glyph) and wait for the
   // confirmation before any render work starts.
-  const approval = buildApprovalDoc({
-    storyboard,
-    uses: assetUses,
-    analysis: contentAnalysis,
-    durationMs,
-    subtitleSource,
-    audioPath: finalAudioPath,
-  });
-  saveApproval(job.id, approval);
-  db.prepare("UPDATE jobs SET assets_json = ?, updated_at = datetime('now') WHERE id = ?")
-    .run(JSON.stringify(assetUses), job.id);
-  const slotCount = approval.scenes.reduce((total, scene) => total + scene.slots.length, 0);
-  updateJob(job.id, 'awaiting_assets', 38, 'awaiting_asset_approval');
-  logStep(
-    'Assets',
-    `Job ${job.id}: ${slotCount} artwork slot(s) across ${approval.scenes.length} scene(s) waiting for confirmation`,
-    '👀',
-  );
-
-  const approvalOutcome = await waitForArtworkApproval(job.id);
+  let approvalOutcome: 'confirmed' | 'cancelled' | 'timeout' = 'timeout';
+  const savedApproval = loadApproval(job.id);
+  if (reuseStoryboard && savedApproval) {
+    // Resume: the board belongs to this exact frozen storyboard. Rebuilding it
+    // would discard the user's picks and change every slot key.
+    logStep(
+      'Assets',
+      `Job ${job.id} resume: reusing the saved artwork board (${savedApproval.status})`,
+      '👀',
+    );
+    updateJob(job.id, 'awaiting_assets', 38, 'awaiting_asset_approval');
+    approvalOutcome = savedApproval.status === 'confirmed'
+      ? 'confirmed'
+      : await waitForArtworkApproval(job.id);
+  } else {
+    const approval = buildApprovalDoc({
+      storyboard,
+      uses: assetUses,
+      analysis: contentAnalysis,
+      durationMs,
+      subtitleSource,
+      audioPath: finalAudioPath,
+    });
+    saveApproval(job.id, approval);
+    db.prepare("UPDATE jobs SET assets_json = ?, updated_at = datetime('now') WHERE id = ?")
+      .run(JSON.stringify(assetUses), job.id);
+    const slotCount = approval.scenes.reduce((total, scene) => total + scene.slots.length, 0);
+    updateJob(job.id, 'awaiting_assets', 38, 'awaiting_asset_approval');
+    logStep(
+      'Assets',
+      `Job ${job.id}: ${slotCount} artwork slot(s) across ${approval.scenes.length} scene(s) waiting for confirmation`,
+      '👀',
+    );
+    approvalOutcome = await waitForArtworkApproval(job.id);
+  }
   if (approvalOutcome === 'cancelled') {
     logWarn('Assets', `Job ${job.id} cancelled while waiting for artwork approval`);
     return;
@@ -729,7 +833,13 @@ async function waitForArtworkApproval(
     const row = db.prepare('SELECT status FROM jobs WHERE id = ?').get(jobId) as
       | { status: string }
       | undefined;
-    if (!row || row.status === 'cancelled') return 'cancelled';
+    if (row?.status === 'cancelled') return 'cancelled';
+    // A row that briefly cannot be read is not a cancellation. Treating it as
+    // one abandoned a job mid-approval and left it in awaiting_assets with no
+    // worker; the deadline below still bounds the wait.
+    if (!row) {
+      logWarn('Assets', `Job ${jobId}: job row unreadable while waiting for artwork; still waiting`);
+    }
     if (loadApproval(jobId)?.status === 'confirmed') return 'confirmed';
     await new Promise((resolve) => setTimeout(resolve, ASSET_APPROVAL_POLL_MS));
   }
@@ -741,7 +851,7 @@ async function runWorkerCycle(): Promise<void> {
 
   const db = getDb();
   const job = db.prepare(`
-    SELECT id, project_id, script_id, config_json, retry_count, status
+    SELECT id, project_id, script_id, config_json, retry_count, status, resume_from
     FROM jobs
     WHERE status = 'pending' AND retry_count <= ?
     ORDER BY created_at ASC

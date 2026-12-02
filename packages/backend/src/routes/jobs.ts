@@ -7,7 +7,7 @@ import type {
   SceneAssetUsage,
 } from '@edumotion/shared';
 import { AppError } from '../middleware/errorHandler.js';
-import { JobAssetPicksRequestSchema } from '@edumotion/shared';
+import { JobAssetPicksRequestSchema, JobResumeRequestSchema } from '@edumotion/shared';
 import {
   loadApproval,
   saveApproval,
@@ -244,33 +244,53 @@ router.post('/:jobId/cancel', (req, res) => {
   res.json({ success: true });
 });
 
+/**
+ * Re-queue a job, optionally from a specific stage.
+ *
+ * `from: "approval"` keeps the storyboard, the artwork board and the user's
+ * picks and goes straight to validation and rendering; `auto` (the default)
+ * starts at the earliest stage whose artifact is missing. Only `pending` jobs are
+ * refused — they are already in the queue.
+ */
 router.post('/:jobId/resume', (req, res) => {
+  const parsed = JobResumeRequestSchema.safeParse(req.body ?? {});
+  if (!parsed.success) {
+    throw new AppError(
+      'INVALID_RESUME_STAGE',
+      'Choose a valid stage to resume from.',
+      400,
+      parsed.error.errors,
+    );
+  }
+
   const db = getDb();
   const row = db.prepare('SELECT id, status FROM jobs WHERE id = ?').get(req.params['jobId']) as
     | { id: string; status: string }
     | undefined;
 
   if (!row) throw new AppError('JOB_NOT_FOUND', 'Job not found', 404);
-  if (!['failed', 'cancelled'].includes(row.status)) {
-    throw new AppError('CANNOT_RESUME', `Cannot resume job with status: ${row.status}`, 400);
+  if (row.status === 'pending') {
+    throw new AppError('ALREADY_QUEUED', 'This job is already queued.', 409);
   }
 
+  const from = parsed.data.from ?? 'auto';
   db.prepare(`
     UPDATE jobs
     SET status = 'pending',
         progress = 0,
-        current_step = 'pending',
+        current_step = ?,
         error = NULL,
         retry_count = 0,
         scenes_completed = 0,
         scenes_total = 0,
         assets_json = NULL,
+        resume_from = ?,
         updated_at = datetime('now')
     WHERE id = ?
-  `).run(req.params['jobId']);
-  logInfo('Job', `Resumed ${req.params['jobId']}`);
+  `).run(`resume:${from}`, from, req.params['jobId']);
+  logInfo('Job', `Resumed ${req.params['jobId']} from ${from}`);
 
-  res.json({ success: true });
+  res.json({ success: true, data: { jobId: req.params['jobId'], from } });
 });
 
 export default router;

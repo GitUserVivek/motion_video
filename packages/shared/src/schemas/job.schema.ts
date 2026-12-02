@@ -38,3 +38,27 @@ export const GenerateVideoRequestSchema = z.object({
   scriptId: z.string().uuid(),
   config: VideoConfigSchema,
 });
+
+/**
+ * Stages a job can be resumed from.
+ *
+ * Every stage after the first one has an artifact in `output/<jobId>/`, so a
+ * resumed job reuses what it already produced instead of paying for the audio,
+ * the analysis or the storyboard again. `auto` starts at the earliest stage
+ * whose artifact is missing.
+ */
+export const JOB_RESUME_STAGES = [
+  'auto',
+  'audio',
+  'analysis',
+  'storyboard',
+  'assets',
+  'approval',
+  'render',
+] as const;
+
+export type JobResumeStage = (typeof JOB_RESUME_STAGES)[number];
+
+export const JobResumeRequestSchema = z.object({
+  from: z.enum(JOB_RESUME_STAGES).optional(),
+});

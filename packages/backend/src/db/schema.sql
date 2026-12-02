@@ -30,6 +30,9 @@ CREATE TABLE IF NOT EXISTS jobs (
   error         TEXT,
   config_json   TEXT NOT NULL DEFAULT '{}',
   retry_count   INTEGER NOT NULL DEFAULT 0,
+  -- Stage a requeued job resumes from (see services/job.resume.ts). NULL means
+  -- the worker picks the stage from the artifacts already in output/<jobId>/.
+  resume_from   TEXT,
   created_at    TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at    TEXT NOT NULL DEFAULT (datetime('now'))
 );
