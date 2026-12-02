@@ -40,6 +40,76 @@ export const ComponentNameSchema = z.enum([
 
 export type ComponentName = z.infer<typeof ComponentNameSchema>;
 
+/**
+ * Contract constants shared by the planner and the renderer.
+ *
+ * These lists used to exist in three places: the stage schemas in the backend
+ * and the renderer's `sanitizeProps` each kept their own copy. A value added on
+ * one side only made the other side silently drop or coerce valid output, so
+ * the single source of truth lives here next to the component union both sides
+ * already agree on.
+ */
+
+/** What a scene is doing for the viewer. */
+export const SCENE_PURPOSES = [
+  'hook',
+  'define',
+  'process',
+  'compare',
+  'example',
+  'data',
+  'explain',
+  'recap',
+  'ending',
+] as const;
+
+export type ScenePurpose = (typeof SCENE_PURPOSES)[number];
+
+/**
+ * The visual patterns visual direction may recommend. Each one has a component
+ * that composes it; a pattern without a renderer must not be offered.
+ */
+export const VISUAL_PATTERNS = [
+  'process-flow',
+  'comparison',
+  'timeline',
+  'callout',
+  'diagram',
+  'number',
+  'question',
+  'summary',
+] as const;
+
+export type VisualPattern = (typeof VISUAL_PATTERNS)[number];
+
+/** How busy a frame may get. */
+export const VISUAL_COMPLEXITIES = ['low', 'medium', 'high'] as const;
+
+export type VisualComplexity = (typeof VISUAL_COMPLEXITIES)[number];
+
+/** Background textures BackgroundScene can paint. */
+export const BACKGROUND_PATTERNS = ['none', 'dots', 'grid', 'waves'] as const;
+
+export type BackgroundPattern = (typeof BACKGROUND_PATTERNS)[number];
+
+/** Captions are produced by the backend from the subtitle track, never by the model. */
+export const SUBTITLE_COMPONENT = 'Subtitle';
+
+/** Every scene is rooted in one of these two; EndScreen closes the video. */
+export const BACKGROUND_ROOT_COMPONENT = 'BackgroundScene';
+export const END_SCREEN_COMPONENT = 'EndScreen';
+
+/**
+ * Components a scene may nest under its root. The root components themselves
+ * and Subtitle are excluded: the backend owns the scene shell and the captions.
+ */
+export const SCENE_CHILD_COMPONENTS: ComponentName[] = ComponentNameSchema.options.filter(
+  (name) =>
+    name !== SUBTITLE_COMPONENT &&
+    name !== BACKGROUND_ROOT_COMPONENT &&
+    name !== END_SCREEN_COMPONENT,
+);
+
 // Enhanced educational object types
 export const EducationalObjectTypeSchema = z.enum([
   'book', 'apple', 'globe', 'atom', 'lightbulb', 'calculator', 'pencil', 'star',

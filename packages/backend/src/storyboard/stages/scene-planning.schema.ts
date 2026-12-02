@@ -1,19 +1,9 @@
+import { SCENE_PURPOSES, type ScenePurpose } from '@edumotion/shared';
 import { z } from 'zod';
 
-/** What a scene is doing for the viewer. */
-export const SCENE_PURPOSES = [
-  'hook',
-  'define',
-  'process',
-  'compare',
-  'example',
-  'data',
-  'explain',
-  'recap',
-  'ending',
-] as const;
-
-export type ScenePurpose = (typeof SCENE_PURPOSES)[number];
+// Defined in @edumotion/shared so the renderer and the planner cannot drift.
+export { SCENE_PURPOSES };
+export type { ScenePurpose };
 
 export const ScenePurposeSchema = z.enum(SCENE_PURPOSES);
 

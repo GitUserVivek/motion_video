@@ -6,6 +6,7 @@ import {
   resolveSceneAssetQueries,
 } from '../contracts/asset-query.rules.js';
 import { zodToGbnfSchema } from '../contracts/schema-to-gbnf.js';
+import { mapWithConcurrency } from '../pipeline/concurrency.js';
 import { runStage } from '../pipeline/retry.js';
 import type { ContentOutline } from './content-understanding.schema.js';
 import { logStageNote } from './stage.logger.js';
@@ -164,31 +165,6 @@ export async function runVisualDirectionStage(
     attempts: run.attempts.length,
     repaired: run.repaired,
   };
-}
-
-/** Run stages in order with a bounded number of scenes in flight. */
-async function mapWithConcurrency<T, R>(
-  items: T[],
-  limit: number,
-  fn: (item: T) => Promise<R>,
-): Promise<R[]> {
-  const results = new Array<R>(items.length);
-  let next = 0;
-
-  const workers = Array.from(
-    { length: Math.min(Math.max(1, limit), items.length) },
-    async () => {
-      for (;;) {
-        const index = next++;
-        const item = items[index];
-        if (!item || index >= items.length) return;
-        results[index] = await fn(item);
-      }
-    },
-  );
-
-  await Promise.all(workers);
-  return results;
 }
 
 /**

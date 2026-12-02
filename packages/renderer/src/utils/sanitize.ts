@@ -1,4 +1,6 @@
 import {
+  ANIMATION_THEMES,
+  BACKGROUND_PATTERNS,
   INSTRUCTOR_IDS,
   PALETTE_IDS,
   type ComponentName,
@@ -28,8 +30,11 @@ const OBJECT_TYPES = new Set<string>([
 const OBJECT_ANIMATIONS = new Set(['fadeIn', 'bounce', 'none']);
 const CHARACTER_STATES = new Set(['idle', 'wave', 'point', 'thinking']);
 const INSTRUCTOR_ID_SET = new Set<string>(INSTRUCTOR_IDS);
-const THEMES = new Set(['educational', 'modern', 'playful', 'minimal']);
-const PATTERNS = new Set(['none', 'dots', 'grid', 'waves']);
+// Shared with the planner so a theme or pattern added there is not silently
+// rewritten to the default here. Only the source of the list changed: the
+// coercion below is unchanged.
+const THEMES = new Set<string>(ANIMATION_THEMES);
+const PATTERNS = new Set<string>(BACKGROUND_PATTERNS);
 const PALETTES = new Set<string>(PALETTE_IDS);
 const ALIGNMENTS = new Set(['left', 'center', 'right']);
 

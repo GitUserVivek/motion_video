@@ -350,23 +350,35 @@ negative examples are rejected by unit tests; no duplicate queries across scenes
 ### Phase 5 — Stage 4: component generation + contract registry
 
 Tasks
-- [ ] `contracts/component-contracts.ts`: one entry per `ComponentName` with
-  required/optional props, enums, numeric ranges, defaults, max children, allowed
-  children, background/EndScreen rules, subtitle prohibition.
-- [ ] Parity test: registry ≡ `ComponentNameSchema` ≡ renderer `COMPONENT_MAP`;
+- [x] `contracts/component-contracts.ts`: one entry per `ComponentName` with
+  required/optional props, enums, numeric ranges, defaults, max children,
+  allowed children, background/EndScreen rules, subtitle prohibition.
+- [x] Parity test: registry ≡ `ComponentNameSchema` ≡ renderer `COMPONENT_MAP`;
   fails the build if a component is added on one side only.
-- [ ] `component-generation.prompt.ts`: registry excerpt (not free text) + visual
+- [x] `component-generation.prompt.ts`: registry excerpt (not free text) + visual
   direction + theme + aspect ratio; rules: only registered components, exact prop
   contracts, never invent properties, keep the root `BackgroundScene`, final scene
   `EndScreen`, never emit `Subtitle` children, no redundant visuals.
-- [ ] `component-generation.stage.ts`: per-scene call, contract validation,
+- [x] `component-generation.stage.ts`: per-scene call, contract validation,
   targeted repair of only the invalid component (`STORYBOARD_COMPONENT_REPAIR_
   ATTEMPTS=2`) with the contract + validation error in the repair prompt.
-- [ ] Emit the shared contract constants from
+- [x] Emit the shared contract constants from
   `packages/shared/src/schemas/storyboard.schema.ts` and make
   `packages/renderer/src/utils/sanitize.ts` read them (no duplicate lists).
   Behaviour of `sanitizeProps()` must not change — verified by its existing usage
   and by the renderer fixture test.
+
+Implementation notes
+- The root shell is chosen in TypeScript (`rootComponentFor(isLastScene)`), not by
+  the model: `EndScreen` on the final scene, `BackgroundScene` everywhere else. A
+  reply that proposes the other root is corrected with a logged note instead of
+  a retry.
+- The root's `theme` always comes from the video config, so two scenes of one
+  job cannot disagree about it.
+- Optional props are filled with their contract default during coercion, so the
+  stored storyboard does not depend on the renderer's fallbacks.
+- `mapWithConcurrency` moved to `pipeline/concurrency.ts` (stage 3 and stage 4
+  both use it) instead of being duplicated per stage.
 
 Exit criteria: parity test green; all fixture scenes validate against the
 registry; previously-retried storyboards now pass on attempt 1 (measured in
@@ -574,4 +586,5 @@ satisfy a stage.
 | 1 | `storyboard: add grammar-constrained output and the stage runtime` | done: `chatWithMeta`, `zodToGbnfSchema`, `runStage`, stage logging |
 | 2 | `storyboard: add stage 1, content understanding` | done: outline schema/prompt/stage, `ContentAnalysis` mapping, fact check |
 | 3 | `storyboard: add stage 2 scene planning and deterministic frames` | done: scene schema/prompt/stage, coverage repair, `pipeline/frames.ts` |
-| 4 | this commit | done: visual direction schema/prompt/stage, asset query rules, stage tests |
+| 4 | `storyboard: add stage 3, visual direction` | done: visual direction schema/prompt/stage, asset query rules, stage tests |
+| 5 | `storyboard: add stage 4 component generation and the contract registry` | done: component contracts + parity test, stage 4 prompt/stage with targeted repair, shared contract constants |

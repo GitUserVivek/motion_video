@@ -1,4 +1,9 @@
-import { PALETTE_IDS } from '@edumotion/shared';
+import {
+  BACKGROUND_PATTERNS,
+  PALETTE_IDS,
+  VISUAL_COMPLEXITIES,
+  VISUAL_PATTERNS,
+} from '@edumotion/shared';
 import { z } from 'zod';
 
 /**
@@ -12,29 +17,14 @@ import { z } from 'zod';
  */
 
 /**
- * The visual patterns a scene may recommend, and the component stage 4 builds
- * for each one. The list is deliberately the same size as the component set
- * that teaches a single idea, so a scene cannot ask for a pattern the renderer
- * has no composition for.
+ * The visual patterns a scene may recommend. They live in @edumotion/shared
+ * (with scene purposes and background patterns) so stage 3 and the component
+ * contracts stage 4 builds from them cannot drift apart.
  */
-export const VISUAL_PATTERN_IDS = [
-  'process-flow', // ordered steps → ProcessFlow
-  'comparison', // two sides against each other → SplitScreenComparison
-  'timeline', // dated / historical sequence → Timeline
-  'callout', // one part pointed out and labelled → AnnotatedCallout
-  'diagram', // how parts make a whole / a cycle → ConceptDiagram
-  'number', // one quantity is the point → AnimatedNumber
-  'question', // a question put to the viewer → QuestionCard
-  'summary', // a recap card → SummaryScene
-] as const;
+export const VISUAL_PATTERN_IDS = VISUAL_PATTERNS;
 
-export type VisualPattern = (typeof VISUAL_PATTERN_IDS)[number];
-
-/** Background textures the renderer can paint (see BackgroundScene). */
-export const BACKGROUND_PATTERNS = ['none', 'dots', 'grid', 'waves'] as const;
-
-/** How busy the frame may get; a hook should not be as dense as a diagram. */
-export const VISUAL_COMPLEXITIES = ['low', 'medium', 'high'] as const;
+export { BACKGROUND_PATTERNS, VISUAL_COMPLEXITIES };
+export type { VisualPattern } from '@edumotion/shared';
 
 export const VisualDirectionSchema = z.object({
   /** One sentence describing the frame to a person who cannot see it. */
