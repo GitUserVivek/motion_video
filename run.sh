@@ -19,7 +19,7 @@ echo "============================================"
 echo " Anupam Classes — Full Start"
 echo "============================================"
 
-# ---------- 1/5 Node ----------
+# ---------- 1/6 Node ----------
 node_ok() {
   "$1" -e 'process.exit(+process.versions.node.split(".")[0] >= 20 ? 0 : 1)' >/dev/null 2>&1
 }
@@ -56,8 +56,36 @@ if [[ "$NODE_BIN" != "node" ]] && command -v npm20 >/dev/null 2>&1; then
   NPM_BIN=npm20
 fi
 
-# ---------- 2/5 npm dependencies ----------
-echo "[1/5] Checking npm dependencies..."
+# ---------- 2/6 TTS engine ----------
+# The backend synthesises narration with edge-tts (espeak is the fallback); with
+# neither installed every video job dies at the audio step, so make sure one of
+# them exists before the servers start.
+tts_available() {
+  command -v edge-tts >/dev/null 2>&1 && return 0
+  python3 -m edge_tts --version >/dev/null 2>&1 && return 0
+  python -m edge_tts --version >/dev/null 2>&1 && return 0
+  command -v espeak-ng >/dev/null 2>&1 && return 0
+  command -v espeak >/dev/null 2>&1 && return 0
+  return 1
+}
+install_edge_tts() {
+  command -v python3 >/dev/null 2>&1 || return 1
+  python3 -m pip install --quiet --disable-pip-version-check edge-tts >/dev/null 2>&1 ||
+    python3 -m pip install --quiet --disable-pip-version-check --user edge-tts >/dev/null 2>&1
+  tts_available
+}
+echo "[1/6] Checking TTS engine..."
+if tts_available; then
+  echo -e "  ${GREEN}OK: TTS engine found${NC}"
+elif install_edge_tts; then
+  echo -e "  ${GREEN}OK: installed edge-tts${NC}"
+else
+  echo -e "  ${YELLOW}WARNING: no TTS engine (edge-tts/espeak) — video jobs will fail at audio synthesis${NC}"
+  echo "           Install manually: pip install edge-tts"
+fi
+
+# ---------- 3/6 npm dependencies ----------
+echo "[2/6] Checking npm dependencies..."
 if [[ -x node_modules/.bin/tsup && -d node_modules/vite ]]; then
   echo -e "  ${GREEN}OK: already installed${NC}"
 else
@@ -79,11 +107,11 @@ if [[ -f "$RE_CHROME" && ! -x "$RE_CHROME" ]]; then
   echo -e "  ${GREEN}OK: fixed Remotion Chrome execute bit${NC}"
 fi
 
-# ---------- 3/5 CUDA llama.cpp build ----------
+# ---------- 4/6 CUDA llama.cpp build ----------
 # `npm install` replaces node-llama-cpp's directory and drops its localBuilds,
 # which on this host holds the CUDA build we rely on. Restore it from the
 # backup archive instead of rebuilding for CPU/Vulkan.
-echo "[2/5] Checking CUDA llama.cpp build..."
+echo "[3/6] Checking CUDA llama.cpp build..."
 LLAMA_DIR="node_modules/node-llama-cpp/llama"
 CUDA_BACKUP="llama-cpp-cuda-t4-backup.tar.gz"
 if [[ ! -d "$LLAMA_DIR" ]]; then
@@ -98,8 +126,8 @@ else
   echo -e "  ${YELLOW}WARNING: no localBuilds and no $CUDA_BACKUP — llama.cpp will rebuild on first load${NC}"
 fi
 
-# ---------- 4/5 ngrok + servers ----------
-echo "[3/5] Checking ngrok..."
+# ---------- 5/6 ngrok + servers ----------
+echo "[4/6] Checking ngrok..."
 NGROK_BIN="${NGROK_BIN:-$(command -v ngrok || true)}"
 if [[ -z "$NGROK_BIN" || ! -x "$NGROK_BIN" ]]; then
   case "$(uname -m)" in
@@ -146,7 +174,7 @@ else
   echo -e "  ${YELLOW}WARNING: ngrok binary or token in ng.json missing; public tunnel skipped${NC}"
 fi
 
-echo "[4/5] Starting backend and frontend..."
+echo "[5/6] Starting backend and frontend..."
 if curl -sf --max-time 3 http://localhost:3001/api/health >/dev/null 2>&1 &&
    curl -sf --max-time 3 http://localhost:5173 >/dev/null 2>&1; then
   echo -e "  ${GREEN}OK: already running${NC}"
@@ -168,10 +196,10 @@ else
   fi
 fi
 
-# ---------- 5/5 public tunnel ----------
+# ---------- 6/6 public tunnel ----------
 PUBLIC_URL=""
 if [[ "$PUBLIC_TUNNEL" == "true" ]]; then
-  echo "[5/5] Starting ngrok tunnel..."
+  echo "[6/6] Starting ngrok tunnel..."
   if pgrep -f "[n]grok start app" >/dev/null 2>&1; then
     echo "  Tunnel already running"
   else
@@ -203,7 +231,7 @@ if [[ "$PUBLIC_TUNNEL" == "true" ]]; then
     echo -e "  ${YELLOW}WARNING: tunnel did not report a URL — see logs/ngrok.log${NC}"
   fi
 else
-  echo "[5/5] Public tunnel skipped"
+  echo "[6/6] Public tunnel skipped"
 fi
 
 echo ""

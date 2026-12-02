@@ -78,6 +78,34 @@ echo " Anupam Classes — Starting Services"
 echo "============================================"
 echo ""
 
+# ---------- 1. TTS engine ----------
+# The backend synthesises narration with edge-tts (espeak is the fallback); with
+# neither installed every video job dies at the audio step, so make sure one of
+# them exists before the servers start.
+tts_available() {
+  command -v edge-tts >/dev/null 2>&1 && return 0
+  python3 -m edge_tts --version >/dev/null 2>&1 && return 0
+  python -m edge_tts --version >/dev/null 2>&1 && return 0
+  command -v espeak-ng >/dev/null 2>&1 && return 0
+  command -v espeak >/dev/null 2>&1 && return 0
+  return 1
+}
+install_edge_tts() {
+  command -v python3 >/dev/null 2>&1 || return 1
+  python3 -m pip install --quiet --disable-pip-version-check edge-tts >/dev/null 2>&1 ||
+    python3 -m pip install --quiet --disable-pip-version-check --user edge-tts >/dev/null 2>&1
+  tts_available
+}
+echo "[1/4] Checking TTS engine..."
+if tts_available; then
+  echo -e "  ${GREEN}OK: TTS engine found${NC}"
+elif install_edge_tts; then
+  echo -e "  ${GREEN}OK: installed edge-tts${NC}"
+else
+  echo -e "  ${YELLOW}WARNING: no TTS engine (edge-tts/espeak) — video jobs will fail at audio synthesis${NC}"
+  echo "           Install manually: pip install edge-tts"
+fi
+
 # Always stop any existing instances first to avoid EADDRINUSE
 echo "  Clearing any existing processes..."
 fuser -k 3001/tcp 2>/dev/null || true
@@ -86,19 +114,19 @@ pkill -9 -f "backend/dist/index.js" 2>/dev/null || true
 pkill -9 -f "vite" 2>/dev/null || true
 sleep 1
 
-# ---------- 1. Build ----------
+# ---------- 2. Build ----------
 # Always rebuild: dist/ is what runs, and a stale build silently executes old
 # code (that is how the TTS/WAV bug survived a source fix). build:backend also
 # rebuilds the shared package through its prebuild hook.
-echo "[1/3] Building backend..."
+echo "[2/4] Building backend..."
 if ! npm run build:backend; then
   echo -e "  ${RED}ERROR: backend build failed — fix the errors above${NC}"
   exit 1
 fi
 echo -e "  ${GREEN}OK: Ready${NC}"
 
-# ---------- 2. Start backend ----------
-echo "[2/3] Starting backend server (port 3001)..."
+# ---------- 3. Start backend ----------
+echo "[3/4] Starting backend server (port 3001)..."
 # `--env-file-if-exists` needs Node 20.6+. On Node 18 fall back to loading the
 # same file through the shell so the backend still gets its configuration.
 ENV_ARGS=()
@@ -130,8 +158,8 @@ if [[ "$READY" == "false" ]]; then
   tail -5 logs/backend.log || true
 fi
 
-# ---------- 3. Start frontend ----------
-echo "[3/3] Starting frontend dev server (port 5173)..."
+# ---------- 4. Start frontend ----------
+echo "[4/4] Starting frontend dev server (port 5173)..."
 VITE_BACKEND_URL="${BACKEND_URL:-http://localhost:3001}" \
   npm run dev --workspace=packages/frontend >> logs/frontend.log 2>&1 &
 FRONTEND_PID=$!
