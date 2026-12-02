@@ -3,7 +3,10 @@ import {
   getLlama,
   JinjaTemplateChatWrapper,
   LlamaChatSession,
+  LlamaJsonSchemaGrammar,
   type ChatWrapper,
+  type GbnfJsonSchema,
+  type LlamaGrammar,
   type Llama,
   type LlamaModel,
   type LlamaContext,
@@ -20,6 +23,29 @@ export interface LlmChatOptions {
   temperature?: number;
   top_p?: number;
   num_predict?: number;
+  /**
+   * Grammar that constrains the generated tokens. A JSON schema is the common
+   * case: asking for JSON in the prompt is a request, a grammar is a guarantee,
+   * and a truncated or chatty reply cannot happen when the sampler can only emit
+   * tokens the grammar allows.
+   */
+  grammar?: LlamaGrammar;
+  /** JSON schema to build a grammar from when `grammar` is not supplied. */
+  jsonSchema?: GbnfJsonSchema;
+  /** Sampling seed; the same seed and prompt give the same reply. */
+  seed?: number;
+  /** Generation budget override, e.g. a stage timeout. */
+  timeoutMs?: number;
+}
+
+/** One reply plus what it cost, so a stage can log tokens and stop reason. */
+export interface LlmChatResult {
+  text: string;
+  durationMs: number;
+  inputTokens: number;
+  outputTokens: number;
+  /** Why generation stopped: `maxTokens` means the reply was truncated. */
+  stopReason: string;
 }
 
 /**
@@ -81,6 +107,8 @@ class LlmService {
    * released instead of failing with "No sequences left".
    */
   private chatQueue: Promise<unknown> = Promise.resolve();
+  /** Compiled per JSON schema, so a retry does not rebuild its grammar. */
+  private grammarCache = new WeakMap<object, LlamaGrammar>();
   /**
    * Set once the GPU path has produced undecodable output. The model is then
    * reloaded on CPU and stays there: a broken kernel does not heal, and a
@@ -185,7 +213,18 @@ class LlmService {
     this.initialized = true;
     console.log('[LLM] Model loaded and ready');
   }  async chat(messages: LlmMessage[], options?: LlmChatOptions): Promise<string> {
-    const run = async (): Promise<string> => {
+    return (await this.chatWithMeta(messages, options)).text;
+  }
+
+  /**
+   * Same serialised chat as `chat()`, plus the reply's cost. Stages need tokens
+   * and the stop reason to tell a truncated reply from a finished one.
+   */
+  async chatWithMeta(
+    messages: LlmMessage[],
+    options?: LlmChatOptions,
+  ): Promise<LlmChatResult> {
+    const run = async (): Promise<LlmChatResult> => {
       /** "empty" and "garbage" fail the same check but mean opposite things. */
       const reject = (reply: string): 'empty' | 'garbage' => {
         const kind = reply.trim() ? 'garbage' : 'empty';
@@ -197,16 +236,16 @@ class LlmService {
       };
 
       const first = await this.runChat(messages, options);
-      if (!looksUndecodable(first)) return first;
-      const kind = reject(first);
+      if (!looksUndecodable(first.text)) return first;
+      const kind = reject(first.text);
 
       // One greedy retry on the same backend first. A single degenerate stop —
       // an immediate EOS, a sampler hiccup — looks exactly like a broken GPU
       // from here, and reloading on CPU costs minutes of every later call, so
       // the cheap explanation is ruled out before the expensive one.
       const retry = await this.runChat(messages, { ...options, temperature: 0.05 });
-      if (!looksUndecodable(retry)) return retry;
-      reject(retry);
+      if (!looksUndecodable(retry.text)) return retry;
+      reject(retry.text);
 
       // An empty reply is not a broken kernel: the model either stopped at once
       // or spent its whole budget inside a reasoning block, which LlamaChatSession
@@ -216,7 +255,7 @@ class LlmService {
       if (kind === 'garbage' && this.llama?.gpu && !this.gpuDisabled) {
         await this.reloadOnCpu();
         const cpuReply = await this.runChat(messages, { ...options, temperature: 0.05 });
-        if (!looksUndecodable(cpuReply)) return cpuReply;
+        if (!looksUndecodable(cpuReply.text)) return cpuReply;
         console.warn('[LLM] CPU reply was also undecodable');
       }
 
@@ -252,11 +291,18 @@ class LlmService {
     await this.ensureInitialized();
   }
 
-  private async runChat(messages: LlmMessage[], options?: LlmChatOptions): Promise<string> {
+  private async runChat(
+    messages: LlmMessage[],
+    options?: LlmChatOptions,
+  ): Promise<LlmChatResult> {
     await this.ensureInitialized();
 
     const context = this.context;
     if (!context) throw new Error('LLM context is not available');
+
+    // Grammar construction compiles a regex, so one per distinct schema object
+    // is kept: a stage retry reuses its grammar instead of rebuilding it.
+    const grammar = this.resolveGrammar(options);
 
     // Each chat takes one context sequence and must always give it back —
     // otherwise the second request fails with "No sequences left".
@@ -288,9 +334,9 @@ class LlmService {
 
       // CPU generation is several times slower than the GPU path, so the same
       // 3-minute budget would abort a long reply before it finishes.
-      const timeoutMs = this.gpuDisabled
-        ? config.localLlm.timeoutMs * 4
-        : config.localLlm.timeoutMs;
+      const baseTimeout = options?.timeoutMs ?? config.localLlm.timeoutMs;
+      const timeoutMs = this.gpuDisabled ? baseTimeout * 4 : baseTimeout;
+      const startedAt = Date.now();
       // Abort the generation itself on timeout, so the sequence is released
       // instead of continuing to generate in the background.
       const controller = new AbortController();
@@ -300,6 +346,9 @@ class LlmService {
       );
 
       let reply = '';
+      let stopReason = 'eogToken';
+      const inputBefore = sequence.tokenMeter.usedInputTokens;
+      const outputBefore = sequence.tokenMeter.usedOutputTokens;
       try {
         for (let i = 0; i < userMessages.length; i++) {
           const msg = userMessages[i];
@@ -313,13 +362,17 @@ class LlmService {
               stopOnAbortSignal: true,
             });
           } else {
-            reply = await session.prompt(msg.content, {
+            const result = await session.promptWithMeta(msg.content, {
               maxTokens: options?.num_predict ?? config.localLlm.maxTokens,
               temperature: options?.temperature ?? 0.7,
               topP: options?.top_p ?? 0.9,
+              ...(options?.seed !== undefined ? { seed: options.seed } : {}),
+              ...(grammar ? { grammar } : {}),
               signal: controller.signal,
               stopOnAbortSignal: true,
             });
+            reply = result.responseText;
+            stopReason = result.stopReason;
           }
         }
       } catch (err) {
@@ -331,7 +384,13 @@ class LlmService {
         clearTimeout(timer);
       }
 
-      return reply;
+      return {
+        text: reply,
+        durationMs: Date.now() - startedAt,
+        inputTokens: Math.max(0, sequence.tokenMeter.usedInputTokens - inputBefore),
+        outputTokens: Math.max(0, sequence.tokenMeter.usedOutputTokens - outputBefore),
+        stopReason,
+      };
     } finally {
       // Release the sequence ourselves and await it: the context reclaims the
       // slot through an async lock, so the next queued chat must not race it.
@@ -341,6 +400,20 @@ class LlmService {
         await sequence.dispose();
       }
     }
+  }
+
+  /** Compile (once) the grammar that constrains a structured stage reply. */
+  private resolveGrammar(options?: LlmChatOptions): LlamaGrammar | undefined {
+    if (options?.grammar) return options.grammar;
+    const schema = options?.jsonSchema;
+    if (!schema || !this.llama) return undefined;
+
+    const cached = this.grammarCache.get(schema);
+    if (cached) return cached;
+
+    const grammar = new LlamaJsonSchemaGrammar(this.llama, schema as never);
+    this.grammarCache.set(schema, grammar);
+    return grammar;
   }
 
   isModelAvailable(): boolean {
