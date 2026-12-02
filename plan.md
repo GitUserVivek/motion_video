@@ -329,19 +329,19 @@ is 100 %.
 ### Phase 4 — Stage 3: visual direction
 
 Tasks
-- [ ] `visual-direction.schema.ts`: per-scene fields listed in §3.1 with bounded
+- [x] `visual-direction.schema.ts`: per-scene fields listed in §3.1 with bounded
   array lengths (2–3 key terms, 1–3 queries).
-- [ ] `visual-direction.prompt.ts`: English queries, 2–4 meaningful words, must
+- [x] `visual-direction.prompt.ts`: English queries, 2–4 meaningful words, must
   name a visible subject with domain context, diagram words preferred; the
   `ProcessFlow`/`SplitScreenComparison`/`Timeline`/`AnnotatedCallout`/
   `ConceptDiagram`/`AnimatedNumber`/`QuestionCard`/`SummaryScene` selection rules
   from the spec; no invented objects.
-- [ ] `visual-direction.stage.ts`: per-scene execution, bounded concurrency.
-- [ ] `contracts/asset-query.rules.ts`: validation reusing existing helpers
+- [x] `visual-direction.stage.ts`: per-scene execution, bounded concurrency.
+- [x] `contracts/asset-query.rules.ts`: validation reusing existing helpers
   (`compactQuery`, `isPartTerm`, stopword/fragment checks); reject narration
   fragments and abstract terms; dedupe across scenes; prefer analysis
   `visualCandidates` when the model's query is empty.
-- [ ] Keep `scene.keyTerms` / `scene.assetQueries` as the output field names so
+- [x] Keep `scene.keyTerms` / `scene.assetQueries` as the output field names so
   `asset.discovery.ts` and `ensureSceneVisuals()` need no change.
 
 Exit criteria: every fixture scene has ≥ 1 valid distinct query; the spec's
@@ -571,3 +571,7 @@ satisfy a stage.
 | --- | --- | --- |
 | — | `scripts: install edge-tts when no TTS engine is present` | done (start.sh, run.sh) |
 | 0 | this commit | done: fixtures, measured legacy baseline, `STORYBOARD_PIPELINE` flag |
+| 1 | `storyboard: add grammar-constrained output and the stage runtime` | done: `chatWithMeta`, `zodToGbnfSchema`, `runStage`, stage logging |
+| 2 | `storyboard: add stage 1, content understanding` | done: outline schema/prompt/stage, `ContentAnalysis` mapping, fact check |
+| 3 | `storyboard: add stage 2 scene planning and deterministic frames` | done: scene schema/prompt/stage, coverage repair, `pipeline/frames.ts` |
+| 4 | this commit | done: visual direction schema/prompt/stage, asset query rules, stage tests |
